@@ -4,6 +4,8 @@ spec.yaml（設計条件）と data/site_gsi.json（国土地理院の地図・�
 敷地・外構・建物の要素を生成する。図面・法規チェック・3D はすべてこのモデルから導出する。
 
 座標: mm。原点 = 建物の X1・Y1 壁芯交点。X=東, Y=北, Z=上（Z=0 は設計GL＝南側道路面）。
+
+v5.0: 間取りは src/layout_v50.py の表から生成する（壁芯 15.70×14.15m の長方形）。v4.47 以前は docs/history/layout_v447.json（コードは git 履歴 392cdeb）。
 """
 from __future__ import annotations
 
@@ -108,6 +110,7 @@ class House:
         self._local_thick()
         self._rooms_and_partitions()
         self._openings_rc()
+        self._net_areas()
         self._stairs()
         self._entrance()
         self._gym_equipment()
@@ -268,215 +271,114 @@ class House:
             op = d[2] if len(d) > 2 else "swing"
             sw = d[3] if len(d) > 3 else 1
             hg = d[4] if len(d) > 4 else 0
-            name = {"swing": "木製片開き戸", "sliding": "木製引戸", "double": "遮音ドア（両開き）"}[op]
-            w.add(Opening("door", u0, u1, z0, z0 + 2000, floor, "I", name, "sliding" if op == "sliding" else "swing",
+            name = {"swing": "木製片開き戸", "sliding": "木製引戸", "double": "遮音ドア（両開き）", "opening": "開口"}[op]
+            w.add(Opening("door", u0, u1, z0, z0 + 2000, floor, "I", name, op if op in ("sliding", "opening") else "swing",
                           swing=sw, hinge=hg))
         self.walls.append(w)
         return w
 
     def _rooms_and_partitions(self):
-        """部屋割り（v4.44）: 壁芯 X1–X4・Y1–Y4 = 0 / 5,425 / 10,825 / 16,250（両方向とも 5.425／5.40／5.425 に均等化）。
+        """部屋割り（v5.0）: src/layout_v50.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
 
-        列 W x125–5,300 ／ C x5,550–10,700 ／ E x10,950–16,125、行 S y125–5,300 ／ M y5,550–10,700 ／ N y10,950–16,125（区画内法 5,175／5,150／5,175）
-        v4.44: LDK＋キッチン 33.3畳、寝室 +1畳、2F の書庫・シャワー・脱衣所・リネン庫・WIC と 1F の収納（洗面）を撤去、廊下はすべて内法 1,100。
-        v4.45: 1F トイレを 1 か所（手洗い付）に、LDK＋キッチン 28.03畳（キッチン北端 y9,050）、接続開口 1,600→4,300（2.69 倍）、
-               2F 多目的室・多目的ホールを撤去（未割当 5 室＋廊下 3 室。床面積は外形を変えないので「未割当」として残す）。
-        v4.46: 施主の手書き（A-03・A-04）に寄せる。1F 北東＝主寝室＋居室A・廊下・収納、機械室（1 室）と蓄電室をジム北端（y8,700〜10,700）へ、
-               ランドリーの南を廊下（北西）に切り分け。2F＝図書室を南西へ、北東に居室C・E、中央にトイレ 1 か所、北西 居室B、西 居室D 拡大。
-               居室・主寝室は 6〜8畳（9.72〜12.96m²）。寝室 6 室（1F 2・2F 4）。
-        """
+        壁芯 X1–X4 = 0 / 5,500 / 10,300 / 15,700、Y1–Y4 = 0 / 5,100 / 9,150 / 14,150。
+        列 W x100–5,400 ／ C x5,600–10,200 ／ E x10,400–15,600、行 S y100–5,000 ／ M y5,200–9,050 ／ N y9,250–14,050（区画内法）。
+        蓄電室は h.rooms に入れず h.battery_room（_battery_room）。"""
+        import layout_v50 as LV
+        self.LV = LV
         R, L = self._room, self._lgs
-        # ================= 1F
-        f = "1F"
-        self.ldk = R("リビング・ダイニング", f, (175, 225, 5300, 5300), True, label=(3000, 3000))
-        kit = R("キッチン", f, (125, 5300, 5300, 9050), False)          # v4.45: 北端 y10,700→9,050（LDK＋K 45.42m²＝28.03畳）
+        short = {"トイレ（手洗い付）": "トイレ手洗", "PS・DS": "PS"}
+        for name, f, rect, hab, kind in LV.ROOMS:
+            if name == "蓄電室":
+                continue
+            r = R(name, f, rect, hab)
+            r.kind = kind
+            if name.startswith("廊下"):
+                r.label_name = "廊下"
+            elif name.startswith("未割当"):
+                r.label_name = "未割当"
+            elif name.startswith("収納"):
+                r.label_name = "収納"
+            elif name in short:
+                r.label_name = short[name]
+            elif name.startswith("前室"):
+                r.label_name = "前室"
+        byname = lambda f, n: [r for r in self.rooms if r.floor == f and r.name == n][0]
+        self.ldk = byname("1F", "リビング・ダイニング")
+        kit = byname("1F", "キッチン")
+        self.ldk.label_at = (3000, 2800)
+        self.ldk.daylight_with = [kit]                         # 採光は LDK 全体（キッチンの窓を含む）
         self.ldk.daylight_area = self.ldk.area + kit.area
         self.ldk.daylight_name = "LDK（キッチン含む）"
-        dx1 = self.spec["genkan"]["doma_x1"]                     # v4.44 土間の東端 9,150（x0 は 6,025）
-        R("玄関収納", f, (5550, 125, 5925, 5300), label=(5737, 3400))
-        R("玄関土間", f, (6025, 125, dx1, 2000), label=(7350, 1100))
-        R("式台（框1）", f, (6025, 2000, dx1, 2400), label=(7350, 2200))
-        R("ホール", f, (6025, 2400, dx1, 5300), label=(7350, 3900))
-        self.genkan = dict(doma=(6025, 125, dx1, 2000), shikidai=(6025, 2000, dx1, 2400), step=180)
-        self.shoe = (6025, 125, 6475, 1875)          # 下足入れ（造作）
-        self.bench = tuple(self.spec["genkan"]["bench"])       # 腰掛けベンチ
-        self.gym = R("ジム", f, (10950, 125, 16125, 8600), True, label=(13000, 4000))      # v4.46 北端 y10,700→8,600（機械室・蓄電室がジム北端へ）
-        # v4.24 ジム拡張部（ホール東側 1.35m を LGS 遮音二重壁で仕切る）。名前に「ホール」を含めない（lighting の部分一致対策）
-        ga = self.spec["gym_annex"]
-        self.gym_annex = R("ジム（拡張部）", f, tuple(ga["rect"]), False, label=tuple(ga["label"]))
-        self.gym_annex.label_name = "ジム拡張部"                            # 図面の室名（幅 1.35m に収める）
-        self.gym.daylight_area = self.gym.area + self.gym_annex.area       # 後で蓄電室分を引いた area を使うため _battery_room で再計算
-        self.gym.daylight_name = "ジム（拡張部含む）"
-        wx, wy = ga["wall_x"], ga["wall_y"]
-        z0 = self.fl[f]
-        wpx = L(f, "y", wx, ga["wall_y0"], 5300, t=ga["wall_t"])           # ①ホールとの境（独立間柱の遮音二重壁 t200。Y2 の内面まで）
-        assert wy is None
-        u0, u1 = ga["door_u"]
-        self.gym_door = wpx.add(Opening("door", u0, u1, z0, z0 + ga["door_h"], f, "I", ga["door_name"], "swing", swing=1, hinge=ga.get("door_hinge", 0)))
-        wd_ = ga.get("window")                                             # v4.27 で撤去（window: null）
-        self.gym_window = None
-        if wd_:
-            self.gym_window = wpx.add(Opening("window", wd_["u"][0], wd_["u"][1], z0 + wd_["sill"], z0 + wd_["head"], f, "I", "室内窓（遮音FIX・合わせ複層）", "fixed"))
-            self.gym_window.glass = True
-        # v4.45 キッチンの北の帯: 西端に廊下（西）（キッチン→Y3 の戸→ホール・階段2）、残りは未割当
-        L(f, "x", 9100, 125, 5300, [(225, 1125, "swing", 1, 0)])            # キッチン↔廊下（西）。片開き W900、廊下側へ開く
-        L(f, "y", 1275, 9150, 10700, [(9400, 10200, "swing", 1, 0)])        # 廊下（西）→未割当（1F 西）
-        R("廊下（西）", f, (125, 9150, 1225, 10700), label=(675, 9350))
-        R("未割当（1F 西）", f, (1325, 9150, 5300, 10700)).label_name = "未割当"
-        # --- C 列 南〜中
-        R("ホール・階段1", f, (5550, 5550, 8750, 6650), label=(7150, 6100))
-        R("階段1前", f, (5550, 6650, 7550, 7200), label=(6550, 6925))
-        L(f, "y", 7600, 7200, 10700)
-        R("廊下（中央）", f, (7650, 6650, 8750, 10700), label=(8200, 9000))
-        R("トイレ（手洗い付）", f, (8850, 5550, 10700, 7600))
-        R("PS-3", f, (8850, 7700, 10700, 8160))
-        R("納戸", f, (8850, 8260, 10700, 10700))
-        L(f, "y", 8800, 5550, 10700, [(5650, 6450, "swing", 1, 0), (9000, 9800, "swing", 1, 0)])
-        L(f, "x", 7650, 8850, 10700)
-        L(f, "x", 8210, 8850, 10700)
-        # --- 北の行
-        R("ホール・階段2", f, (125, 10950, 2125, 13100), label=(1125, 12000)).label_name = "ホール2"
-        R("廊下（北西）", f, (2225, 10950, 5300, 12050)).label_name = "廊下"            # v4.46 ランドリーの南を廊下 1,100 に切り分け
-        R("ランドリー・室内干し", f, (2225, 12150, 5300, 16125), label=(3750, 14100))   # v4.46 収納（ランドリー）を統合 12.22m²
-        L(f, "y", 2175, 10950, 16125, [(11200, 12000, "sliding")])      # ホール・階段2 → 廊下（北西）
-        L(f, "x", 12100, 2225, 5300, [(2350, 3150, "sliding")])         # 廊下（北西）｜ランドリー（施主画像の黒線＝出入口）
-        R("廊下（北）", f, (5550, 10950, 10700, 12050), label=(8100, 11500))
-        R("洗面・脱衣", f, (5550, 12150, 7650, 16125))
-        R("浴室", f, (7750, 12150, 10700, 15650))
-        R("PS-2", f, (7750, 15750, 10700, 16125))
-        L(f, "x", 12100, 5550, 10700, [(5850, 6650, "swing", 1, 0)])
-        L(f, "y", 7700, 12150, 16125, [(12900, 13700, "sliding")])
-        L(f, "x", 15700, 7750, 10700)
-        # v4.46 1F 北東（E-N 区画）: 主寝室＋居室A（各 6〜8畳）。廊下（北東）・収納（北東）。機械室の統合は下
-        R("廊下（北東）", f, (10950, 10950, 12050, 14600)).label_name = "廊下"
-        self.room_A = R("居室A", f, (12150, 10950, 16125, 13487), True)
-        R("主寝室", f, (12150, 13587, 16125, 16125), True)
-        R("収納（北東）", f, (10950, 14700, 12050, 16125)).label_name = "収納"
-        L(f, "y", 12100, 10950, 16125, [(11900, 12700, "swing", 1, 0), (13700, 14500, "swing", 1, 0)])
-        L(f, "x", 13537, 12150, 16125)
-        L(f, "x", 14650, 10950, 12050, [(11100, 11900, "sliding")])
-        # v4.47 旧機械室（ジム北端 y8,700〜10,700）は未割当（1F 北東）へ。機械室は 2F 東へ移した。蓄電室は 1F のまま
-        R("未割当（1F 北東）", f, (10950, 8700, 13875, 10700)).label_name = "未割当"
-        mr = self.spec["mech_rooms"]
-        sd = mr["spare_door"]
-        w89 = L(f, "x", mr["wall_x_y"], 10950, mr["wall_mid"], [(sd["u"][0], sd["u"][1], "swing", sd["swing"], 0)])
-        w89.openings[0].name = sd["name"]                                       # v4.47 ジム→未割当（1F 北東）の木製片開き戸（機械室の戸ではない）
-        L(f, "y", mr["wall_mid"], 8700, 10700)                                  # 未割当（1F 北東）｜蓄電室
-        self.mech_doors = []                                                    # v4.47 機械室の扉 MD-1 は 2F（_openings_rc で追加）
-        # ================= 2F
-        f = "2F"
-        R("図書室", f, (125, 125, 5300, 5300), True)                                       # v4.46 南西へ移設 26.78m²
-        R("未割当（2F 南）", f, (5550, 125, 10700, 5300)).label_name = "未割当"
-        self.theater = R("シアター", f, (10950, 125, 16125, 6539), False, label=(13500, 3300))
-        R("前室（音響ロック）", f, (10950, 6639, 16125, 8659))
-        wth = L(f, "x", 6589, 10950, 16125, [(12225, 13825, "double", 1, 0)])
-        L(f, "x", 8709, 10950, 16125)
-        R("廊下（南西）", f, (125, 5550, 5300, 6650), label=(2700, 6100))
-        R("廊下（南中央）", f, (5550, 5550, 8750, 6650), label=(7150, 6100))
-        R("階段1前", f, (5550, 6650, 7550, 7200), label=(6550, 6925))
-        R("居室D", f, (125, 6750, 3000, 10700), True)                                      # v4.46 収納（北）を吸収 11.36m²
-        R("収納（西）", f, (3100, 6750, 4100, 9500)).label_name = "収納"
-        R("廊下（西・前）", f, (3100, 9600, 4200, 10700), label=(3650, 10150)).label_name = ""
-        R("廊下（西）", f, (4200, 6750, 5300, 10700), label=(4750, 8700))
-        L(f, "x", 6700, 125, 4150)
-        L(f, "y", 4150, 6750, 9550, [(7000, 7800, "sliding")])                              # 収納（西）の戸
-        L(f, "y", 3050, 6750, 10700, [(9750, 10550, "swing", 1, 1)])                        # 居室D の東の壁（戸は北東・室内開き）
-        L(f, "x", 9550, 3050, 4150)                                                         # 収納（西）｜廊下（西・前）
-        R("廊下（中央）", f, (7650, 6750, 8750, 10700), label=(8200, 8700))
-        R("トイレ（手洗い付）", f, (8850, 8260, 10700, 10700))                              # v4.46 北へ移設 4.51m²
-        R("PS-3", f, (8850, 7700, 10700, 8160))
-        R("ホール（東）", f, (8850, 5550, 10700, 7600))                                     # v4.46 旧トイレ手洗の位置（廊下へ開放）
-        L(f, "y", 8800, 7650, 10700, [(9800, 10600, "swing", -1, 1)])                       # 廊下（中央）｜トイレ（戸は室内開き）
-        L(f, "x", 8210, 8850, 10700)                                                        # PS-3｜トイレ
-        L(f, "x", 7650, 8850, 10700)                                                        # ホール（東）｜PS-3
-        R("ホール・階段2", f, (125, 10950, 2125, 13100), label=(1125, 12000))
-        R("廊下（北西）", f, (2225, 10950, 5300, 12050), label=(3750, 11500))
-        R("居室B", f, (2225, 12150, 5300, 16125), True)                                     # v4.46 旧 未割当（2F 北西）
-        R("廊下（北）", f, (5550, 10950, 10700, 12050), label=(8100, 11500))               # v4.46 新位置（X2・X3 の開口を通る）
-        R("未割当（2F 北）", f, (5550, 12150, 10700, 15550)).label_name = "未割当"
-        R("未割当（2F 北・奥）", f, (5550, 15650, 7650, 16125), label=(6600, 15900)).label_name = ""
-        R("PS-2", f, (7750, 15650, 10700, 16125))
-        L(f, "y", 2175, 10950, 16125, [(11000, 11800, "swing", 1, 0)])
-        L(f, "x", 12100, 2225, 5300, [(2350, 3150, "swing", 1, 0)])                         # 居室B の戸（室内開き）
-        L(f, "x", 12100, 5550, 10700, [(5700, 6500, "swing", 1, 0)])                        # 廊下（北）｜未割当（2F 北）
-        L(f, "y", 7700, 15600, 16125)
-        L(f, "x", 15600, 7750, 10700)
-        # v4.46 2F 北東: 居室C・居室E、廊下（東）・収納（東）。v4.47 東端の未割当（2F 東）は機械室へ
-        R("廊下（東）", f, (10950, 10950, 14450, 12050), label=(12700, 11500))
-        R("居室C", f, (10950, 12150, 13487, 16125), True)
-        R("居室E", f, (13587, 12150, 16125, 16125), True)
-        R("収納（東）", f, (14550, 10950, 16125, 12050)).label_name = "収納"
-        R("機械室", f, (10950, 8759, 16125, 10700))                                       # v4.47 旧 未割当（2F 東）。直天井・床は防水塗装
-        L(f, "x", 12100, 10950, 16125, [(11900, 12700, "swing", 1, 0), (13650, 14450, "swing", 1, 0)])
-        L(f, "y", 13537, 12150, 16125)
-        L(f, "y", 14500, 10950, 12050, [(11100, 11900, "sliding")])
-        # v4.47 Y3 の RC 開口を閉じ、機械室の扉 MD-1 は RC 壁に直接（LGS は不要）
-        short = {"廊下（西）": "廊下", "廊下（中央）": "廊下", "廊下（南西）": "廊下", "廊下（南中央）": "廊下", "廊下（北西）": "廊下", "廊下（北）": "廊下",
-                 "廊下（東）": "廊下", "ホール（東）": "ホール", "トイレ（手洗い付）": "トイレ手洗"}      # 図面の室名（幅 1,100 前後の室に収める。v4.44・v4.46）
-        for r in self.rooms:
-            if r.name in short and not hasattr(r, "label_name"):
-                r.label_name = short[r.name]
-        self._band_areas()
+        g = self.spec["genkan"]
+        self.genkan = dict(doma=(g["doma_x0"], 100, g["doma_x1"], 1800), shikidai=(g["doma_x0"], 1800, g["doma_x1"], 2150), step=g["step"])
+        self.shoe = None                                       # v5.0 下足入れは玄関収納（ウォークイン）に統合
+        self.bench = tuple(g["bench"])
+        self.gym = byname("1F", "ジム")
+        self.theater = byname("2F", "シアター")
+        names = {("1F", "x", 10800, 1200): "UB 折戸（浴室）", ("1F", "y", 6650, 5400): "点検扉（DS）", ("2F", "y", 6650, 5400): "点検扉（DS）",
+                 ("2F", "x", 6650, 10700): "遮音ドア（Ts-50・シアター側へ）"}
+        self.mech_doors = []
+        self.battery_walls = []
+        for f, ax, c, a, b, t, doors, snd, note in LV.PARTS:
+            if snd == "1h":
+                continue                                       # 蓄電室の LGS 1h は _battery_room
+            ds = []
+            for (u0, u1, kind, sw) in doors:
+                ds.append((u0, u1, kind, sw if sw else 1, 0))
+            w = L(f, ax, c, a, b, ds, t=t)
+            w.sound = snd
+            w.note = note
+            for op in w.openings:
+                op.name = names.get((f, ax, c, op.u0), "開口" if op.operation == "opening" else op.name)
 
-    def _band_areas(self):
-        """v4.28: 部屋の面積 ＝ 壁芯内法の矩形 − 増し打ち（local_thick）の帯。area_override が無い室だけ。"""
+    def _net_areas(self):
+        """室の面積 ＝ 矩形 − 矩形にかかる RC の実部（開口を除く）− 内包する別室の外形（蓄電室・トイレ）。仕様 §2「面積の数え方」。"""
+        inc = {("1F", "ジム"): [self.spec["battery"]["outer"]], ("1F", "玄関ホール"): [(7800, 3350, 10200, 5000)]}
         for r in self.rooms:
-            if r.area_override is not None:
-                continue
-            bands = []
-            for w in self.walls:
-                if w.floor != r.floor or w.cat != "wall":
-                    continue
-                for (e0, e1, te, sg) in w.extra:
-                    lo, hi = sorted((w.c + sg * w.t / 2, w.c + sg * (w.t / 2 + te)))
-                    bands.append(sbox(e0, lo, e1, hi) if w.axis == "x" else sbox(lo, e0, hi, e1))
-            if not bands:
-                continue
             rp = sbox(*r.rect)
-            bu = unary_union(bands)
-            if rp.intersection(bu).area > 1:
-                r.area_override = rp.difference(bu).area / 1e6
+            solids = []
+            for w in self.walls:
+                if w.floor != r.floor or w.cat != "wall" or w.mat != "concrete":
+                    continue
+                u = w.a
+                for a_, b_ in sorted((op.u0, op.u1) for op in w.openings) + [(w.b, w.b)]:
+                    if a_ > u:
+                        solids.append(sbox(u, w.c - w.t / 2, a_, w.c + w.t / 2) if w.axis == "x" else sbox(w.c - w.t / 2, u, w.c + w.t / 2, a_))
+                    u = max(u, b_)
+            for rc in inc.get((r.floor, r.name), []):
+                solids.append(sbox(*rc))
+            net = rp.difference(unary_union(solids)) if solids else rp
+            if abs(net.area - rp.area) > 1:
+                r.area_override = net.area / 1e6
+
+
 
     def _gym_equipment(self):
-        """ジム機器（エニタイムフィットネス等の商業ジム相当）。(名称, 矩形, 高さ, 重量kg の目安)。
-        v4.26: 配置は spec の gym_layout（機械室・蓄電室との離隔 800）。3D 用の従来配置は _battery_room で equipment_cg に残す。"""
+        """ジム機器（spec の gym_layout。蓄電室の外形との離隔 800・搬入路 R1・R2 に置かない）。(名称, 矩形, 高さ, 重量kg の目安)。"""
         self.equipment = [(n, tuple(r), hh, kg) for n, r, hh, kg in self.spec["gym_layout"]["equipment"]]
-        self.equipment.append(("ストレッチマット", tuple(self.spec["gym_annex"]["mat"]), 20, 5))
-        self.treadmill_zone = (13250, 2400, 15150, 4400)             # v4.44 ジム本体 x10,950〜
-        self.equipment_cg = [(n, tuple(r), hh, kg) for n, r, hh, kg in self.spec["gym_layout"]["equipment"]]
-        self.equipment_cg.append(("ストレッチマット", tuple(self.spec["gym_annex"]["mat"]), 20, 5))
+        self.equipment_cg = list(self.equipment)
+        self.treadmill_zone = (10500, 4900, 12450, 5400)          # トレッドミル後方の安全帯
 
     def _battery_room(self):
-        """蓄電室（v4.23、1階南半分・ジムの北東角）。CG・3D・他の図面を変えないため、h.rooms／h.walls には入れず
-        h.battery_room・h.battery_walls（LGS＋強化PB 1時間耐火、扉は防火設備）として別に持つ（A-03 だけが描く）。
-        ジムの面積は area_override で差し引き、機器は spec の gym_layout（離隔 800）。南の壁は y6,125（Y2 通り）の x16,250〜17,800、東端は Y2 の RC 壁端部に突き付ける。3D 用には従来の機器配置を equipment_cg に残す。"""
+        """蓄電室（v5.0: 1F E-M 北東、ジムの北端）。h.rooms には入れず h.battery_room・h.battery_walls（LGS＋強化PB 1時間耐火、扉は特定防火設備）として別に持つ。
+        南の壁 y7,000（x13,350〜15,600）・西の壁 x13,400（y6,950〜9,050）は h.walls にも入れる（3D・図面の壁と同じ描画）。ジムの面積は _net_areas で外形を差し引く。"""
         b = self.spec["battery"]
         x0, y0, x1, y1 = b["rect"]
         f = "1F"
-        z0 = self.fl[f]
-        z1 = self.fl["2F"] - self.slab_t
         iw, idp = b["inner"]
         self.battery_room = Room("蓄電室", f, (x0, y0, x1, y1), False, ((x0 + x1) / 2, (y0 + y1) / 2), 0, area_override=iw * idp / 1e6)
-        # v4.27: 面積 ＝ 矩形 − 増し打ちの帯（S・E の local_thick。w.extra から求める）。v4.46: 蓄電室・ジム収納はジムの外（北端 y8,600 より北）
-        bands = []
-        ws_, we_ = self.rc_walls["1F"]["S"], self.rc_walls["1F"]["E"]
-        gx0, gy0, gx1, gy1 = self.gym.rect
-        for (e0, e1, te, sg) in ws_.extra:
-            bands.append(sbox(max(e0, gx0), gy0, min(e1, gx1), gy0 + te))
-        for (e0, e1, te, sg) in we_.extra:
-            bands.append(sbox(gx1 - te, max(e0, gy0), gx1, min(e1, gy1)))
-        gsh = sbox(gx0, gy0, gx1, gy1)
-        if bands:
-            gsh = gsh.difference(unary_union(bands))
-        self.gym.area_override = gsh.area / 1e6
         self.gym.label_at = (13000, 4000)
-        self.gym.daylight_area = self.gym.area + self.gym_annex.area
-        # v4.46 南の壁（ジムとの境 y8,650）に特定防火設備の扉。西の壁（x13,925）は機械室との境として h.walls の LGS が兼ねる。北は Y3 の RC
-        wy = b["fire_door"]["wall"]
-        ws = Wall("x", wy, self.spec["mech_rooms"]["wall_mid"], x1, self.pt, z0, z1, "partition", "lgs", floor=f, side="I")
-        u0, u1 = b["fire_door"]["u"]
-        self.battery_door = ws.add(Opening("door", u0, u1, z0, z0 + 2000, f, "I", self.spec["mech_rooms"]["battery_door_name"], "swing", swing=-1, hinge=0))
-        self.battery_walls = [ws]
+        fd = b["fire_door"]
+        for ff, ax, c, a, b_, t, doors, snd, note in self.LV.PARTS:
+            if snd != "1h":
+                continue
+            w = self._lgs(ff, ax, c, a, b_, [], t=t)
+            w.sound = snd
+            w.note = note
+            for (u0, u1, kind, sw) in doors:
+                z0 = self.fl[f]
+                self.battery_door = w.add(Opening("door", u0, u1, z0, z0 + 2000, f, "I", self.spec["mech_rooms"]["battery_door_name"], "swing", swing=sw, hinge=0, fire=True))
+            self.battery_walls.append(w)
 
     def _door(self, lv, wname, u0, u1, name="木製片開き戸", op="swing", swing=1, hinge=0, h=2000, fire=False):
         w = self.rc_walls[lv][wname]
@@ -518,54 +420,37 @@ class House:
         return op
 
     def _openings_rc(self):
-        D, G = self._door, self._gap
-        # ---------------- 1F
-        self.entrance = self._ext_door("1F", "S", 7600, 8600, 2300, "玄関ドア（断熱・防犯CP）")
-        self._glass_door("GD-1", "1F", "X2", 2800, 4000, "ガラス上吊り引戸（合わせ強化）", -1)      # 左（西）: LDK 側の面に取付
-        xo = self.spec["gym_annex"]["x3_opening"]               # v4.25 の考え方（南端 215 戻し）。北端は 4,850
-        G("1F", "X3", xo[0], xo[1], h=xo[2], name="開口（ジム↔拡張部）")
-        G("1F", "X2", 5700, 6550, name="開口（キッチン↔ホール）")
-        D("1F", "X2", 11100, 11900, op="sliding", name="木製引戸")                  # ランドリー↔廊下（北）
-        D("1F", "X2", 14300, 15100, op="sliding", name="木製引戸")                  # ランドリー↔洗面・脱衣（v4.46 施主画像で北寄りへ移す。W800）
-        D("1F", "X3", 11050, 11850, swing=1, hinge=1)                                # 廊下（北）→廊下（北東）（v4.46）
-        G("1F", "Y2", 1000, 5300, name="開口（ダイニング↔キッチン）")      # v4.45: W1,600→4,300（2.69 倍）。袖壁 875、東は X2 の RC 面まで
-        self._glass_door("GD-2", "1F", "Y2", 6225, 8475, "ガラスFIX＋上吊り引戸（合わせ強化）", +1)  # 正面（北）: ホール・階段1 側の面に取付
-        self.rc_walls["1F"]["Y2"].add(Opening("door", 11300, 14000, self.fl["1F"], self.fl["1F"] + 2600, "1F", "I", "開口（ジム）", "opening"))
-        D("1F", "Y3", 225, 1125, op="sliding", name="木製引戸")                  # v4.45: 廊下（西）の幅に合わせ W900
-        G("1F", "Y3", 7650, 8750, name="開口（通路↔廊下）")
-        # v4.46 ジム→機械室前の扉 Y3 u14,750〜15,550 は RC で閉じる（施主画像のマゼンタ）
-        cw = self.spec["ldk_window"]
-        self._window("1F", "S", cw["S"][0], cw["S"][1], cw["sill"], cw["head"] - cw["sill"], "FIX窓（LDK・南）")
-        if cw.get("W"):
-            self._window("1F", "W", cw["W"][0], cw["W"][1], cw["sill"], cw["head"] - cw["sill"], "FIX窓（LDK・西）")
-        self._window("1F", "E", 700, 2900, 2000, 650, "FIX高窓（ジム）")
-        self._window("1F", "E", 3100, 5200, 2000, 650, "FIX高窓（ジム）")
-        self._window("1F", "N", 5800, 7400, 1500, 800, "FIX高窓（洗面・脱衣）")
-        self._window("1F", "E", 11500, 13100, 800, 1100, "FIX窓（居室A）")                      # v4.46 1F 北東の寝室
-        self._window("1F", "N", 12500, 14100, 800, 1100, "FIX窓（主寝室）")                   # v4.47 東→北（同寸）。X4 の Y 方向壁を増やして偏心率を下げる
-        # ---------------- 2F
-        for u0, u1 in ((2900, 3700), (6000, 6800)):
-            D("2F", "Y2", u0, u1, swing=-1)                                          # 南の図書室・未割当（2F 南）へ（v4.46。他の 3 か所は RC で閉じる）
-        self._gap("2F", "Y2", 11300, 15800, h=2600, name="開口（シアター・遮音天井）")
-        G("2F", "X2", 5550, 6650, name="開口（廊下）")
-        G("2F", "X2", 10950, 12050, name="開口（廊下）")                              # v4.46 廊下（北西）↔廊下（北）（v4.45 で閉じた X2 を W1,100 で開け直す）
-        G("2F", "X3", 10950, 12050, name="開口（廊下）")                              # v4.46 廊下（北）↔廊下（東）
-        D("2F", "X3", 6750, 7550, "遮音ドア（Ts-35）", swing=1, hinge=0)           # ホール（東）→前室（v4.46 u7,750〜8,550 から南へ移す）
-        G("2F", "Y3", 4200, 5300, name="開口（通路↔廊下）")
-        G("2F", "Y3", 7650, 8750, name="開口（通路↔廊下）")
-        for md in self.spec["mech_rooms"]["doors"]:                                  # v4.47 Y3 の大開口を RC で閉じ、機械室の扉 MD-1（W1,000・南の機械室側へ内開き）
-            op = D("2F", md["wall"], md["u"][0], md["u"][1], md["name"], swing=md["swing"], hinge=0)
-            self.mech_doors.append((md["id"], md["room"], op))
-        for u0, u1 in ((600, 1800), (2800, 4000)):                                       # 図書室（南面）
-            self._window("2F", "S", u0, u1, 800, 1100, "FIX窓（図書室）")
-        for u0, u1 in ((6000, 7200), (9000, 10200)):                                     # 未割当（2F 南）
-            self._window("2F", "S", u0, u1, 800, 1100, "FIX窓（未割当）")
-        self._window("2F", "W", *self.spec["north_row"]["room_a_2f_window_u"], 1000, 800, "FIX窓（居室D）")
-        self._window("2F", "W", 2000, 3600, 800, 1100, "FIX窓（図書室）")
-        self._window("2F", "E", 13400, 15000, 800, 1100, "FIX窓（居室E）")
-        self._window("2F", "N", 11600, 13200, 800, 1100, "FIX窓（居室C）")
-        self._window("2F", "N", 3000, 4600, 800, 1100, "FIX窓（居室B）")
-        # v4.40 外の防水扉（FDN S x4,200〜5,000）は廃止。点検は屋内の床点検口と人通口（long_life、_pit）
+        """RC の扉・開口・窓（layout_v50.OPENINGS・WINDOWS の表から）。"""
+        LV = self.LV
+        gd = {(g["wall"], g["u"][0]): (k, g) for k, g in self.spec["glass_doors"].items() if k.startswith("GD-")}
+        swings = {"2F": {("Y3", 10600): (-1, 0), ("X2", 7000): (-1, 0)}, "1F": {("X3", 2250): (1, 0)}}
+        for f, wall, u0, u1, hh, name in LV.OPENINGS:
+            key = (wall, u0)
+            if f == "1F" and key in gd:
+                k, g = gd[key]
+                self.gd_ops = getattr(self, "gd_ops", {})
+                self.gd_ops[k] = self._glass_door(k, f, wall, u0, u1, "ガラス上吊り引戸（合わせ強化）", g["side_n"] if "side_n" in g else (-1 if g["side"] in ("W", "S") else 1))
+                self.gd_ops[k].gd_key = k
+                continue
+            if name.startswith("玄関ドア"):
+                self.entrance = self._ext_door(f, wall, u0, u1, hh, "玄関ドア（断熱・防犯CP）")
+            elif name.startswith("開口"):
+                self._gap(f, wall, u0, u1, h=hh, name=name)
+            elif name.startswith("木製引戸"):
+                self._door(f, wall, u0, u1, "木製引戸", op="sliding", h=hh)
+            elif name.startswith("鋼製遮音・気密扉"):
+                md = self.spec["mech_rooms"]["doors"][0]
+                sw, hg = swings[f].get((wall, u0), (1, 0))
+                op = self._door(f, wall, u0, u1, md["name"], swing=md["swing"], hinge=0, h=hh)
+                self.mech_doors.append((md["id"], md["room"], op))
+            elif name.startswith("遮音ドア"):
+                sw, hg = swings[f].get((wall, u0), (1, 0))
+                nm = "遮音ドア（Ts-45・搬入兼用）" if "Ts-45" in name else "遮音ドア（Ts-40・前室 1 枚目）"
+                self._door(f, wall, u0, u1, nm, swing=sw, hinge=hg, h=hh)
+            else:
+                self._door(f, wall, u0, u1, "木製片開き戸", swing=1, hinge=0, h=hh)
+        for f, side, u0, u1, sill, hh, name in LV.WINDOWS:
+            self._window(f, side, u0, u1, sill, hh, name.replace("AW-LS", "").replace("AW-LW", "").strip())
         self._pit()
 
     def _pit(self):
@@ -579,18 +464,20 @@ class House:
         self.pit_cells = {c + r: (cols[c][0], rows[r][0], cols[c][1], rows[r][1]) for r in "SMN" for c in "WCE"}
 
     def stair_end(self, s):
-        """階段 s の昇り終わりの壁面（y）。階段1 は Y3 の内面 10,700（v4.44）、階段2 は北壁の内面 16,125。"""
-        return self.gy[2] - 125 if s.name == "階段1" else self.D - 125
+        """階段 s の昇り終わりの壁面（y）。階段1 は南へ昇り Y2 の北面 5,200、階段2 は北壁の内面 14,050（v5.0）。"""
+        return self.gy[1] + self.t / 2 if s.name == "階段1" else self.D - self.t / 2
 
     def _stairs(self):
         H = self.H["1F"]
-        sp = self.spec.get("stairs", {"s1": {"risers": 18, "tread": 260}, "s2": {"risers": 18, "tread": 240}})
-        s1 = Stair("階段1", 5550, 7550, 7200, +1, "1F", self.fl["1F"], H, sp["s1"]["risers"], sp["s1"]["tread"])
-        s2 = Stair("階段2", 125, 2125, 13100, +1, "1F", self.fl["1F"], H, sp["s2"]["risers"], sp["s2"]["tread"])
-        self.boxes += s1.boxes(self.gy[2] - 125)
-        self.boxes += s2.boxes(self.D - 125)
-        s1.hole = (5550, 7200, 7550, self.gy[2] - 125)
-        s2.hole = (125, 13100, 2125, self.D - 125)
+        sp = self.spec["stairs"]
+        e = self.t / 2
+        s1c, s2c = self.LV.STAIRS
+        s1 = Stair(s1c[0], s1c[1], s1c[2], s1c[3], s1c[4], "1F", self.fl["1F"], H, sp["s1"]["risers"], sp["s1"]["tread"])
+        s2 = Stair(s2c[0], s2c[1], s2c[2], s2c[3], s2c[4], "1F", self.fl["1F"], H, sp["s2"]["risers"], sp["s2"]["tread"])
+        self.boxes += s1.boxes(self.stair_end(s1))
+        self.boxes += s2.boxes(self.stair_end(s2))
+        s1.hole = (s1.x0, self.stair_end(s1), s1.x1, s1.y_entry)
+        s2.hole = (s2.x0, s2.y_entry, s2.x1, self.stair_end(s2))
         self.stairs = [s1, s2]
         for s in self.stairs:
             xm = (s.x0 + s.x1) / 2
@@ -598,7 +485,6 @@ class House:
             # 上下の階段の間は 2FL+1,100 まで立ち上げた手すり壁（すき間なし・2階で吹抜け側への転落を防ぐ）
             self.boxes.append(Box(xm - 50, y0, self.fl["1F"], xm + 50, y1, self.fl["2F"] + 1100, "partition", "lgs",
                                   level="1F", tag="手すり壁"))
-        e = self.t / 2
         outer = (-e, -e, self.W + e, self.D + e)
         g = self.genkan
         for key, dz in (("doma", 2 * g["step"]), ("shikidai", g["step"])):
@@ -616,7 +502,7 @@ class House:
         n = 4
         r = rise / n
         T = 300
-        x0, x1 = 7600, 8800                 # v4.43 不変。v4.41: 汚水の建物出口（x7,000）の管から 300 以上離すため、ポーチの西端を x7,300（階段幅 1.2m）
+        x0, x1 = 7950, 9150                 # v5.0 玄関ドア u8,000〜9,100 の中心に（階段幅 1.2m）。汚水の建物出口（x7,000）の管から 650 離れ（≧300）
         y_land = -self.t / 2 - self.ins
         land_d = 2000
         self.boxes.append(Box(x0 - 300, y_land - land_d, self.fgl, x1 + 300, y_land, porch_z, "stair", level="EXT", tag="玄関ポーチ"))
@@ -915,6 +801,9 @@ class House:
                     prefix = "AW" if op.exterior else "IW"      # IW＝室内窓（v4.25 ホール↔ジム）
                 elif "ガラス" in op.name and op.glass is True:
                     prefix = "GD"
+                    if getattr(op, "gd_key", None):                  # v5.0 GD-1・GD-2 は spec の glass_doors のキー
+                        groups.setdefault((prefix, op.gd_key, round(op.width), round(op.height), op.exterior), []).append(op)
+                        continue
                 elif "玄関" in op.name or "点検" in op.name:
                     prefix = "SD"
                 elif "遮音" in op.name:
@@ -929,6 +818,8 @@ class House:
             prefix = key[0]
             counters[prefix] = counters.get(prefix, 0) + 1
             label = {"FIX窓（LDK・南）": "AW-LS", "FIX窓（LDK・西）": "AW-LW"}.get(key[1])
+            if prefix == "GD" and key[1].startswith("GD-"):
+                label = key[1]
             if label is None:
                 label = f"{prefix}-{counters[prefix]}"
             else:
@@ -1058,13 +949,9 @@ class House:
 
     # ------------------------------------------------------------------ v4.26 離隔・軌跡の判定
     def mech_zones(self):
-        """機械室と蓄電室の壁の面までの矩形（開口側＝ジム側の面）。壁芯 ± 厚/2 から求める。v4.46: ジム北端 y8,650 の壁の南面（8,600）まで。
-        v4.47 キー mech は 1F の未割当（1F 北東＝旧機械室）の外形。施主指示の離隔 800 はこの壁の面に対して引き続き適用する。"""
-        mr = self.spec["mech_rooms"]
-        face = mr["wall_x_y"] - self.pt / 2                                  # v4.46 機械室・蓄電室の南面（y8,600）
-        bx0, by0, bx1, by1 = self.battery_room.rect
-        return dict(mech=sbox(10950, face, mr["wall_mid"] + self.pt / 2, 10700),
-                    battery=sbox(mr["wall_mid"] - self.pt / 2, face, bx1, by1))
+        """蓄電室（LGS の面＝外形）の矩形。v5.0 の機械室は 2F（1F にはない）。離隔 800 はこの外形に対して適用する。"""
+        bo = self.spec["battery"]["outer"]
+        return dict(battery=sbox(*bo))
 
     def swing_zone(self, op, c_hinge, side):
         """開き戸の 1/4 円の軌跡。c_hinge=(x, y) 蝶番、side=(sx, sy) 開く向き。"""
@@ -1074,33 +961,40 @@ class House:
         return Point(cx, cy).buffer(r, 64).intersection(q)
 
     def clearance_report(self):
-        """機械室・蓄電室の壁の面とジム機器・家具の離隔（施主指示 ≧800）、扉の軌跡・搬入通路・有効面積を判定する。"""
+        """蓄電室の外形とジム機器・家具の離隔（施主指示 ≧800）、扉の軌跡・搬入通路・機械室の通路・ラック前の空きを判定する。"""
         gl = self.spec["gym_layout"]
         need = gl["clearance"]
         z = self.mech_zones()
-        solid = unary_union([z["mech"], z["battery"]])
+        solid = z["battery"]
         items = [(n, sbox(*r)) for n, r, *_ in self.equipment if n != "ストレッチマット"]
         items.append(("J-K1 測定カウンター", sbox(*gl["counter"])))
         items.append(("J-M1 鏡", sbox(*gl["mirror"])))
         dist = [(n, g.distance(solid)) for n, g in items]
         mn = min(dist, key=lambda t: t[1])
         d = self.battery_door
-        bx0, by0 = self.battery_room.rect[:2]
-        bsw = self.swing_zone(d, (d.u0, self.spec["battery"]["fire_door"]["wall"] - self.pt / 2), (1, -1))      # 蓄電室扉: ジム側（南）へ外開き。蝶番は u0
-        bsw_hits = [n for n, g in items if g.intersects(bsw)]
+        w = d.wall                                                            # 蓄電室の扉: 西の LGS（x13,400）からジム側（西）へ外開き。蝶番は u0
+        bsw = self.swing_zone(d, (w.c + d.swing * self.pt / 2, d.u0), (d.swing, 1))
+        bsw_hits = [n for n, g in items if g.intersection(bsw).area > 1]
         lane_hits = [(k, n) for k, r in gl["lanes"].items() for n, g in items if g.intersection(sbox(*r)).area > 1]
-        zone = unary_union([solid.buffer(need, join_style=2)]).intersection(unary_union([sbox(*self.gym.rect), sbox(*self.gym_annex.rect)])).difference(solid)
-        usable = self.gym.area + self.gym_annex.area - zone.area / 1e6
-        # 機械室の扉（内開き）の軌跡と機器
+        ds = sbox(*gl["door_swing"])
+        lane_hits += [("遮音ドア軌跡", n) for n, g in items if g.intersection(ds).area > 1]
+        zone = solid.buffer(need, join_style=2).intersection(sbox(*self.gym.rect)).difference(solid)
+        usable = self.gym.area - zone.area / 1e6
+        # 機械室の扉 MD-1（X2、機械室＝西側へ内開き）の軌跡と機器
         mr = self.spec["mech_rooms"]
         mech_sw = {}
-        for (did, room, op) in self.mech_doors:                               # v4.47 機械室の扉 MD-1（2F Y3、南＝機械室側へ内開き）
-            sw = self.swing_zone(op, (op.u0 if op.hinge == 0 else op.u1, op.wall.c + op.swing * op.wall.t / 2), (1 if op.hinge == 0 else -1, op.swing))
+        for (did, room, op) in self.mech_doors:
+            ww = op.wall
+            hp = (ww.c + op.swing * ww.t / 2, op.u0 if op.hinge == 0 else op.u1)
+            sw = self.swing_zone(op, hp, (op.swing, 1 if op.hinge == 0 else -1))
             mech_sw[did] = [e[2] for e in mr["equipment"] if sbox(*e[3]).intersects(sw) and e[1] == room and (len(e) < 6 or e[5] < 2000)]
-        fl_ = [e[3][1] for e in mr["equipment"] if e[1] == "機械室" and (len(e) < 6 or e[5] == 0)]          # v4.47 床置きの南端
-        mech_aisle = (min(fl_) - mr["rect"][1]) if fl_ else 9999
+        fl_ = [e[3] for e in mr["equipment"] if e[1] == "機械室" and (len(e) < 6 or e[5] == 0)]
+        mrr = sbox(*mr["rect"])
+        # 床置き機器の前の通路: 機械室の壁（内法の矩形）と他の床置き機器の最小距離の最小値（機器どうし・壁との離れ）
+        mech_aisle = (min(a[1] for a in fl_) - mr["rect"][1]) if fl_ else 9999       # 床置き機器の南端と機械室の南壁面の間（機器の前の通路）
         racks = [e for e in mr["equipment"] if e[0].startswith("MB-") and "ラック" in e[2]]
-        rack_front = min(e[3][1] - (self.spec["battery"]["fire_door"]["wall"] + self.pt / 2 + 350) for e in racks)      # v4.46 南の壁の内面 8,700＋PCS の張出し・通路 350＝9,050 から北の棚の前面まで
+        pcs = [e for e in mr["equipment"] if e[0].startswith("MB-") and "PCS" in e[2]]
+        rack_front = min(e[3][1] for e in racks) - max(e[3][3] for e in pcs)       # PCS（南の壁沿い）の北面からラックの前面まで
         return dict(min=mn, items=dist, need=need, battery_swing_hits=bsw_hits, lane_hits=lane_hits, zone_area=zone.area / 1e6,
                     usable=usable, mech_swing_hits=mech_sw, mech_aisle=mech_aisle, rack_front=rack_front, zone=zone, battery_swing=bsw)
 
@@ -1154,4 +1048,6 @@ class House:
                     lo, hi = max(op.u0, y0 - m), min(op.u1, y1 + m)
                 if near and hi > lo:
                     tot += getattr(op, "glass", op.width * op.height / 1e6) * (hi - lo) / op.width
+        for r2 in getattr(room, "daylight_with", []):                  # v5.0 採光を合算する室（LDK のキッチン）
+            tot += self.room_windows(r2)
         return tot

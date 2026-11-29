@@ -91,87 +91,82 @@ def items(h):
     def add(i, fl, room, name, kind, rect, H, mat, z0=None, base="plinth", **kw):
         out.append(Item(i, fl, room, name, kind, tuple(float(v) for v in rect), FL[fl] if z0 is None else z0, H, mat, base, **kw))
 
-    # ---- 1F LDK（指定商品 2 点・チェアはこの 1 脚だけ）。v4.44: 通り芯の均等化でキッチンは x125〜5300・y5300〜10700（Y2 の開口 x1,000〜5,100）
-    tx, ty = 2337.5, 3150.0           # v4.45: テーブルを LDK へ戻す（x1,450〜3,225・y2,725〜3,575）。西の LDK-C2 と 275、南の LDK-C1 前面と 1,500、北は Y2 面まで 1,725
-    add("L-T1", "1F", "リビング・ダイニング", T["name"], "table_osb", (tx - T["w"] / 2, ty - T["d"] / 2, tx + T["w"] / 2, ty + T["d"] / 2), T["h"], "osb",
+    # ---- v5.0 家具の全再配置（仕様 §5.10・§5.12）。座標は layout_v50 の室内法。1F LD は x100〜5,400・y100〜5,000、キッチンは y5,200〜9,050
+    tx, ty = 2687.5, 3125.0           # 食卓 1,775×850（仕様の y3,300〜4,200 は北端と Y2 面の間が 800 で通路 1,100 に足りないため y2,700〜3,550 へ）
+    add("L-T1", "1F", LDK, T["name"], "table_osb", (tx - T["w"] / 2, ty - T["d"] / 2, tx + T["w"] / 2, ty + T["d"] / 2), T["h"], "osb",
         base="legs690", product="table_osb")
-    # チェアはテーブルの東の短辺側に、西（テーブル）向きに置く（v4.45: 西は LDK-C2 との間が狭い）。さらに −8° 振る（rot −98°）
     ccx = tx + T["w"] / 2 + 60 + C["d"] / 2
-    add("L-C1", "1F", "リビング・ダイニング", C["name"], "school_chair", (ccx - C["w"] / 2, ty - C["d"] / 2, ccx + C["w"] / 2, ty + C["d"] / 2), C["h"], "chair_wood",
+    add("L-C1", "1F", LDK, C["name"], "school_chair", (ccx - C["w"] / 2, ty - C["d"] / 2, ccx + C["w"] / 2, ty + C["d"] / 2), C["h"], "chair_wood",
         base="legs", chair=True, rot=-98.0, product="school_chair")
-    add("L-S1", "1F", LDK, "サイドボード（台輪）", "cabinet", (4850, 225, 5300, 2475), 700, "case_ash")
-    add("L-K1", "1F", LDK, "リビング収納（天井まで・開き戸＋天袋 FL+2,200〜・W825）", "tall", (175, 4850, 1000, 5300), h.ch["1F"], "case_ash", hjoint=2200.0)
-    add("LDK-C1", "1F", LDK, "窓辺の造作収納 南（FL+700・奥行 1,000・オーク天板 t40・前面は引出し・奥は跳ね上げ蓋）", "sill_storage", (175, 225, 4000, 1225), 700, "sill_panel", base="none", front="+y",
+    add("L-S1", "1F", LDK, "サイドボード（台輪。TV 面は X2 の RC 面）", "cabinet", (4950, 100, 5400, 1900), 700, "case_ash")
+    add("L-K1", "1F", LDK, "リビング収納（天井まで・開き戸＋天袋 FL+2,200〜・W900）", "tall", (100, 4550, 1000, 5000), h.ch["1F"], "case_ash", hjoint=2200.0)
+    add("LDK-C1", "1F", LDK, "窓辺の造作収納 南（FL+700・奥行 1,000・オーク天板 t40・前面は引出し・奥は跳ね上げ蓋）", "sill_storage", (100, 100, 4000, 1100), 700, "sill_panel", base="none", front="+y",
         slot=None, note="v4.36 施主指示で台→収納。仕様は要施主確認")
-    add("LDK-C2", "1F", LDK, "窓辺の造作収納 西（同上・L 字でつながる）", "sill_storage", (175, 1225, 1175, 4000), 700, "sill_panel", base="none", front="+x",
+    add("LDK-C2", "1F", LDK, "窓辺の造作収納 西（同上・L 字でつながる）", "sill_storage", (100, 1100, 1100, 4000), 700, "sill_panel", base="none", front="+x",
         slot=None, note="v4.36 施主指示で台→収納。v4.38 クアッドガラスで吹出しを廃止")
-    add("L-K2", "1F", LDK, "リビング収納 南（天井まで・D825・開き戸 2 枚＋天袋・可動棚・人感 LED）", "tall", (175, 4000, 1000, 4850), h.ch["1F"], "case_ash", front="+x", leaves=2, hjoint=2200.0)
-    add("L-K3", "1F", LDK, "リビング収納 東（天井まで・引違い戸 2 枚（上吊り）・可動棚・背面 130 は GD-1 の戸袋）", "tall", (4850, 4050, 5300, 4700), h.ch["1F"], "case_ash", front="-x", pocket=130.0, leaves=2, hjoint=0.0)
-    add("L-A1", "1F", LDK, "アートパネル（サイドボードの上に立て掛け）", "art", (5170, 700, 5200, 1600), 640, "art", z0=FL["1F"] + 700, base="stack", stack=True)
-    # ---- キッチン（v4.45: 一式を dy −1,650、アイランドは南へ、東カウンター L1,750。v4.44: v4.43 の背面側の一式を dx −475・dy −1,300、アイランドは W2,275・dy −1,200、KS-W は撤去）
-    add("K-I1", "1F", "キッチン", "アイランドキッチン W2,275（IH 3口・一体成形シンク・ダウンドラフト換気、南＝LDK を向いて調理）", "island", (1325, 6200, 3600, 7200), 900, "olive_case")
-    add("KB-W", "1F", "キッチン", "背面のふかし壁（ステンレス）", "kb_wall", (1325, 9000, 5300, 9050), h.ch["1F"], "stainless", base="none")
-    add("KB-C", "1F", "キッチン", "背面カウンター（下部オープン棚・L 字の北辺）", "kb_counter", (2025, 8400, 5300, 9000), 900, "stainless", base="legs25", front="-y")
-    add("KB-C2", "1F", "キッチン", "L 字の東カウンター（下部オープン棚・D500）", "kb_counter", (4800, 6650, 5300, 8400), 900, "stainless", base="legs25", front="-x")
-    add("KB-R", "1F", "キッチン", "壁付けレール φ12（台所用具）", "kb_rail", (2825, 8950, 4725, 9000), 12, "stainless", z0=FL["1F"] + KO.RAIL_Z, base="wallfix", stack=True)
-    add("KB-N", "1F", "キッチン", "施錠式ナイフケース W450×H300×D80（FL+1,250〜1,550）", "kb_knife_case", (2175, 8920, 2625, 9000), 300, "steel_black", z0=FL["1F"] + KO.KNIFE_Z[0],
+    add("L-A1", "1F", LDK, "アートパネル（サイドボードの上に立て掛け）", "art", (5370, 500, 5400, 1400), 640, "art", z0=FL["1F"] + 700, base="stack", stack=True)
+    # ---- キッチン（アイランド (1300, 6300, 4000, 7300)。通路 北 1,100・南 1,100・西 1,200・東 1,400）
+    add("K-I1", "1F", "キッチン", "アイランドキッチン W2,700（IH 3口・一体成形シンク・ダウンドラフト換気、南＝LD を向いて調理）", "island", (1300, 6300, 4000, 7300), 900, "olive_case", front="-y")
+    add("KB-W", "1F", "キッチン", "背面のふかし壁（ステンレス）", "kb_wall", (100, 9000, 3400, 9050), h.ch["1F"], "stainless", base="none")
+    add("KB-C", "1F", "キッチン", "背面カウンター（下部オープン棚。Y3 の RC 面）", "kb_counter", (800, 8400, 3400, 9000), 900, "stainless", base="legs25", front="-y")
+    add("KB-R", "1F", "キッチン", "壁付けレール φ12（台所用具）", "kb_rail", (1000, 8950, 3200, 9000), 12, "stainless", z0=FL["1F"] + KO.RAIL_Z, base="wallfix", stack=True)
+    add("KB-N", "1F", "キッチン", "施錠式ナイフケース W450×H300×D80（FL+1,250〜1,550）", "kb_knife_case", (1100, 8920, 1550, 9000), 300, "steel_black", z0=FL["1F"] + KO.KNIFE_Z[0],
         base="wallfix", stack=True, note="包丁の扱い（施錠ケース／磁石バー／引出し）は要施主確認")
-    add("KB-S", "1F", "キッチン", "吊り棚 1 段（天端 FL+1,550・落下防止バー）", "kb_shelves", (2725, 8700, 4825, 9000), 72, "stainless", z0=FL["1F"] + KO.KS_TIERS[0],
+    add("KB-S", "1F", "キッチン", "吊り棚 1 段（天端 FL+1,550・落下防止バー）", "kb_shelves", (1700, 8700, 3300, 9000), 72, "stainless", z0=FL["1F"] + KO.KS_TIERS[0],
         base="wallfix", stack=True)
-    add("KB-F", "1F", "キッチン", "冷蔵庫＋上部ふさぎ板", "kb_fridge", (1325, 8400, 2025, 9000), h.ch["1F"], "stainless", base="none")
-    # ---- 玄関・ホール（v4.44: 玄関収納は GD-1 の降り口 y2,700〜4,100 を空けた造作）
-    add("G-S1", "1F", "玄関土間", "下足入れ（造作・天井まで・扉付き・電波遮断キーボックス内蔵）", "tall", h.shoe, FL["1F"] + h.ch["1F"] - DOMA, "case_ash", z0=DOMA, front="+x")
+    add("KB-F", "1F", "キッチン", "冷蔵庫＋上部ふさぎ板（背面カウンターの西端）", "kb_fridge", (100, 8400, 800, 9000), h.ch["1F"], "stainless", base="none")
+    # ---- 玄関まわり（玄関収納はウォークイン＝下足入れを統合。キーボックスは収納内）
+    add("G-S1", "1F", "玄関収納", "下足入れ（造作・天井まで・扉付き・電波遮断キーボックス内蔵）ウォークイン収納の西壁沿い", "tall", (5600, 100, 5950, 2050), h.ch["1F"], "case_ash", front="+x")
     add("G-B1", "1F", "玄関土間", "腰掛けベンチ（造作、座 H420＋クッション）", "bench", h.bench, 420, "case_ash", z0=DOMA, seat=True, front="+y", note="座る家具。要施主確認")
-    add("H-S2", "1F", "玄関収納", "コート収納（造作・天井まで）", "tall", (5550, 4100, 5925, 5300), h.ch["1F"], "case_ash", front="+x")
-    add("H-S4", "1F", "ホール・階段1", "階段1 下の収納（H1,500・両開き戸・棚 1 段＋キャスター付きワゴン 2・人感 LED・内装不燃）", "tall", (6600, 8500, 7550, 9540), 1500, "case_ash", front="-y", under="階段1", leaves=2)
+    add("H-S2", "1F", "玄関ホール", "コート収納（造作・天井まで）", "tall", (5600, 4350, 5950, 5000), h.ch["1F"], "case_ash", front="+x")
     # ---- ジム（機器は h.equipment）
-    add("J-M1", "1F", "ジム", "鏡（突っ張り枠・飛散防止フィルム。S 壁の内面・トレッドミルの正面）", "mirror", tuple(h.spec["gym_layout"]["mirror"]), 2000, "mirror", z0=FL["1F"] + 300, base="frame", stack=True)
+    add("J-M1", "1F", "ジム", "鏡（突っ張り枠・飛散防止フィルム。X3 の RC 面・トレッドミルの正面）", "mirror", tuple(h.spec["gym_layout"]["mirror"]), 2000, "mirror", z0=FL["1F"] + 300, base="frame", stack=True)
     add("J-K1", "1F", "ジム", "測定コーナーのカウンター（体組成計は床、血圧計は天板）", "cabinet", tuple(h.spec["gym_layout"]["counter"]), 900, "case_ash")
-    # ---- 水回り
-    add("T1-W", "1F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (9700, 7100, 10200, 7600), 800, "ceramic", base="none")
-    add("T1-H", "1F", "トイレ（手洗い付）", "手洗いカウンター（一体成形・浮かせ）", "counter_float", (10400, 5550, 10700, 6550), 850, "solid_surface", base="float650")
-    # v4.40 PS（パイプスペース）: LGS＋耐水PB・EP、点検扉 1 枚（FL+60〜2,700）。2F の排水・給水を通す（long_life.ps、48章）
+    # ---- 水回り・PS・DS
+    add("T1-W", "1F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (8800, 4500, 9300, 5000), 800, "ceramic", base="none")
+    add("T1-H", "1F", "トイレ（手洗い付）", "手洗いカウンター（一体成形・浮かせ）", "counter_float", (7900, 4000, 8200, 5000), 850, "solid_surface", base="float650")
     for pid, room, rect, front, note in h.spec["long_life"]["ps"]:
-        add(pid, "1F", room, f"PS（パイプスペース）LGS＋耐水PB・点検扉 1 枚 FL+60〜2,700・{note}", "ps", tuple(rect), h.ch["1F"], "wet_panel",
-            base="none", front=front, leaves=1, hjoint=0.0)
-    add("W1-C", "1F", "洗面・脱衣", "洗面カウンター（一体成形ボウル・浮かせ。鏡は突っ張り枠で天井まで）", "counter_float", (5550, 12950, 6100, 14250), 850, "solid_surface", base="float650")
-    add("W1-S", "1F", "洗面・脱衣", "リネン収納（天井まで）", "tall", (6000, 15675, 7650, 16125), h.ch["1F"], "case_ash")
-    add("B1-U", "1F", "浴室", "ユニットバスの浴槽（エプロン一体）", "tub", (8900, 14450, 10700, 15250), 550, "tub", base="unit")
-    add("R-WD", "1F", "ランドリー・室内干し", "ドラム式洗濯乾燥機 ×2（W640×D720×H1060 各）", "washer2", (2225, 15405, 3525, 16125), 1060, "appliance_white", base="none", qty=2)
-    add("R-SK", "1F", "ランドリー・室内干し", "作業カウンター＋スロップシンク", "cabinet", (3525, 15475, 4375, 16125), 900, "solid_surface")
-    add("R-DK", "1F", "ランドリー・室内干し", "掃除ロボットのドック（1階、自動ゴミ収集・給排水直結）", "dock", (2225, 13400, 2675, 13900), 600, "appliance_white", base="none")
-    add("R-HP", "1F", "ランドリー・室内干し", "物干しパイプ（天井付け・取外し式）×2", "hang_pole", (2400, 12600, 4900, 13400), 30, "stainless", z0=FL["1F"] + h.ch["1F"] - 450,
+        for fl in (("1F", "2F") if pid in ("DS-1", "PS-T") else ("1F",)):
+            add(pid + ("" if fl == "1F" else "-2F"), fl, room, f"PS・DS（パイプスペース）LGS＋耐水PB・点検扉 1 枚 FL+60〜2,700・{note}", "ps", tuple(rect), h.ch[fl], "wet_panel",
+                base="none", front=front, leaves=1, hjoint=0.0)
+    add("W1-C", "1F", "洗面・脱衣", "洗面カウンター W1,800（一体成形ボウル・浮かせ。鏡は突っ張り枠で天井まで。Y3 の RC 面）", "counter_float", (100, 9250, 1900, 9800), 850, "solid_surface", base="float650")
+    add("B1-U", "1F", "浴室", "ユニットバスの浴槽（エプロン一体）", "tub", (1500, 13250, 3300, 14050), 550, "tub", base="unit")
+    add("R-WD", "1F", "ランドリー", "ドラム式洗濯乾燥機 ×2（W640×D720×H1060 各。防振架台）", "washer2", (3400, 13330, 4700, 14050), 1060, "appliance_white", base="none", qty=2)
+    add("R-SK", "1F", "ランドリー", "作業カウンター＋スロップシンク", "cabinet", (4700, 13430, 5400, 14050), 900, "solid_surface")
+    add("R-DK", "1F", "ランドリー", "掃除ロボットのドック（1階、自動ゴミ収集・給排水直結）", "dock", (3400, 10400, 3850, 10850), 600, "appliance_white", base="none")
+    add("R-HP", "1F", "ランドリー", "物干しパイプ（天井付け・取外し式）×2", "hang_pole", (3700, 11200, 5300, 12600), 30, "stainless", z0=FL["1F"] + h.ch["1F"] - 450,
         base="ceiling", qty=2, stack=True)
-    add("R-S1", "1F", "ホール・階段2", "階段2 下の収納（H2,350・両開き戸・チャイルドロック・スチール可動棚・人感 LED・内装不燃）", "tall", (1175, 13100, 2125, 13900), 2350, "case_ash", front="-y", under="階段2", leaves=2, hjoint=0.0)
-    add("M1-A", "2F", "機械室", "浄水器・ネットワークラック（簡易ボリューム。空調・排煙機は天吊りで別掲。v4.47 2F 機械室へ）", "machine", (14100, 9725, 15650, 10700), 2000, "machine", base="none")
-    # ---- 2F
-    # v4.46 寝室 6 室（1F 主寝室・居室A、2F 居室B・C・D・E）。ID の 1 階は先頭に 1
-    add("1MB-B1", "1F", "主寝室", "ベッド セミダブル 1200×2000（1台、頭は北の壁）", "bed", (14600, 14125, 15800, 16125), 520, "case_oak", base="legs260", head="+y")
-    add("1MB-N1", "1F", "主寝室", "ナイトテーブル", "cabinet", (14150, 15675, 14600, 16125), 450, "case_ash")
-    add("1MB-C1", "1F", "主寝室", "チェスト", "cabinet", (12150, 15300, 12600, 16125), 700, "case_ash")
-    add("1A-B1", "1F", "居室A", "ベッド シングル 1000×2000（頭は北）", "bed", (15125, 10950, 16125, 12950), 520, "case_oak", base="legs260", head="+y")
-    add("1A-C1", "1F", "居室A", "チェスト", "cabinet", (12150, 13037, 12600, 13487), 700, "case_ash")
-    add("B-B1", "2F", "居室B", "ベッド シングル", "bed", (4300, 14125, 5300, 16125), 520, "case_oak", base="legs260", head="+y")
-    add("B-C1", "2F", "居室B", "チェスト", "cabinet", (2225, 15675, 3025, 16125), 700, "case_ash")
-    add("C-B1", "2F", "居室C", "ベッド シングル", "bed", (12487, 14125, 13487, 16125), 520, "case_oak", base="legs260", head="+y")
-    add("C-C1", "2F", "居室C", "チェスト", "cabinet", (10950, 13300, 11750, 13750), 700, "case_ash")
-    add("E-B1", "2F", "居室E", "ベッド シングル", "bed", (15125, 14125, 16125, 16125), 520, "case_oak", base="legs260", head="+y")
-    add("E-C1", "2F", "居室E", "チェスト", "cabinet", (13587, 13300, 14387, 13750), 700, "case_ash")
-    add("D-B1", "2F", "居室D", "ベッド シングル", "bed", (1500, 6750, 2500, 8750), 520, "case_oak", base="legs260", head="-y")
-    add("D-C1", "2F", "居室D", "チェスト", "cabinet", (125, 10250, 925, 10700), 700, "case_ash")
-    add("TH-S", "2F", "シアター", "スクリーン 120型（16:9・2,657×1,494、南の壁の前）", "screen", (12150, 125, 14950, 225), 1700, "screen", z0=FL["2F"] + 700, base="frame", stack=True)
-    add("TH-A", "2F", "シアター", "AV ボード（スピーカー内蔵）", "cabinet", (11950, 125, 15150, 575), 450, "theater_case")
-    add("TH-F", "2F", "シアター", "箱型ソファ 3人掛け（背・肘あり、台輪で床まで塞ぐ）", "sofa", (12040, 3500, 15040, 4450), 780, "sofa_olive", seat=True, front="-y",
+    # ---- 寝室（1F 主寝室・居室1、2F 居室A〜D）
+    add("1MB-B1", "1F", "主寝室", "ベッド セミダブル 1400×2000（頭は北の壁）", "bed", (14200, 12050, 15600, 14050), 520, "case_oak", base="legs260", head="+y")
+    add("1MB-N1", "1F", "主寝室", "ナイトテーブル", "cabinet", (13750, 13600, 14200, 14050), 450, "case_ash")
+    add("1MB-C1", "1F", "主寝室", "チェスト", "cabinet", (12950, 13600, 13750, 14050), 700, "case_ash")
+    add("11-B1", "1F", "居室1", "ベッド シングル 1000×2000（頭は北）", "bed", (9200, 12050, 10200, 14050), 520, "case_oak", base="legs260", head="+y")
+    add("11-C1", "1F", "居室1", "チェスト", "cabinet", (8150, 13600, 8950, 14050), 700, "case_ash")
+    add("A-B1", "2F", "居室A", "ベッド シングル（頭は北）", "bed", (2800, 1800, 3800, 3800), 520, "case_oak", base="legs260", head="+y")
+    add("A-C1", "2F", "居室A", "チェスト", "cabinet", (4600, 100, 5400, 550), 700, "case_ash")
+    add("B-B1", "2F", "居室B", "ベッド シングル", "bed", (1750, 12050, 2750, 14050), 520, "case_oak", base="legs260", head="+y")
+    add("B-C1", "2F", "居室B", "チェスト", "cabinet", (100, 13600, 900, 14050), 700, "case_ash")
+    add("C-B1", "2F", "居室C", "ベッド シングル", "bed", (14600, 12050, 15600, 14050), 520, "case_oak", base="legs260", head="+y")
+    add("C-C1", "2F", "居室C", "チェスト", "cabinet", (12950, 13600, 13750, 14050), 700, "case_ash")
+    add("D-B1", "2F", "居室D", "ベッド シングル", "bed", (9200, 12050, 10200, 14050), 520, "case_oak", base="legs260", head="+y")
+    add("D-C1", "2F", "居室D", "チェスト", "cabinet", (8150, 13600, 8950, 14050), 700, "case_ash")
+    # ---- 2F シアター・図書室・機械室・トイレ
+    add("TH-S", "2F", "シアター", "スクリーン 120型（16:9・2,657×1,494、南の壁の前）", "screen", (11670, 100, 14330, 200), 1700, "screen", z0=FL["2F"] + 700, base="frame", stack=True)
+    add("TH-A", "2F", "シアター", "AV ボード（スピーカー内蔵）", "cabinet", (11500, 100, 14500, 550), 450, "theater_case")
+    add("TH-F", "2F", "シアター", "箱型ソファ 4人掛け 前列（背・肘あり、台輪で床まで塞ぐ）", "sofa", (11400, 2200, 14600, 3150), 780, "sofa_olive", seat=True, front="-y",
         note="座る家具。要施主確認")
-    add("LB-S1", "2F", "図書室", "本棚（天井まで突っ張り・背面連結）西（南）", "bookcase", (125, 600, 475, 1850), h.ch["2F"], "case_oak")
-    add("LB-S3", "2F", "図書室", "本棚（天井まで突っ張り・背面連結）西（北）", "bookcase", (125, 3700, 475, 5300), h.ch["2F"], "case_oak")
-    add("LB-S2", "2F", "図書室", "本棚（天井まで突っ張り・背面連結）北", "bookcase", (475, 4950, 2700, 5300), h.ch["2F"], "case_oak")
-    add("LB-B1", "2F", "図書室", "窓下の造作ベンチ（収納兼用、座 H420、からし色のクッション）", "bench", (600, 125, 1800, 575), 420, "case_oak", seat=True, front="+y", note="座る家具。要施主確認")
-    add("LB-T1", "2F", "図書室", "閲覧台（立って読む H950）", "cabinet", (2600, 2000, 4100, 2800), 950, "case_oak")
-    add("LB-P1", "2F", "図書室", "鉢植え（フィカス）φ400", "plant", (4900, 4900, 5300, 5300), 1500, "leaf", base="pot")
-    add("D2-DK", "2F", "廊下（北）", "掃除ロボットのドック（2階。トイレの給排水から壁越しに直結）", "dock", (6700, 11600, 7150, 12050), 600, "appliance_white", base="none")
-    add("T3-W", "2F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (9700, 10200, 10200, 10700), 800, "ceramic", base="none")
-    add("T3-H", "2F", "トイレ（手洗い付）", "手洗いカウンター（浮かせ）", "counter_float", (10400, 8260, 10700, 9260), 850, "solid_surface", base="float650")
+    add("TH-F2", "2F", "シアター", "箱型ソファ 4人掛け 後列", "sofa", (11400, 3450, 14600, 4400), 780, "sofa_olive", seat=True, front="-y",
+        note="座る家具。要施主確認")
+    add("LB-S1", "2F", "図書室", "本棚（天井まで突っ張り・背面連結）東（居室A との遮音を兼ねる壁面書架）", "bookcase", (2350, 100, 2700, 3800), h.ch["2F"], "case_oak")
+    add("LB-S3", "2F", "図書室", "本棚（天井まで突っ張り・背面連結）西", "bookcase", (100, 1900, 450, 3200), h.ch["2F"], "case_oak")
+    add("LB-B1", "2F", "図書室", "窓下の造作ベンチ（収納兼用、座 H420、からし色のクッション）", "bench", (600, 100, 1800, 550), 420, "case_oak", seat=True, front="+y", note="座る家具。要施主確認")
+    add("LB-T1", "2F", "図書室", "閲覧台（立って読む H950）", "cabinet", (900, 2000, 2000, 2600), 950, "case_oak")
+    for e in h.spec["mech_rooms"]["equipment"]:                  # 2F 機械室の床置き機器（簡易ボリューム。空調・排煙機は天吊りで別掲）
+        if e[1] == "機械室" and e[5] == 0:
+            add(e[0], "2F", "機械室", e[2][:30], "machine", tuple(e[3]), e[4], "machine", base="none", stack=True)
+    add("D2-DK", "2F", "収納（中央）", "掃除ロボットのドック（2階。DS-1 の給排水から直結）", "dock", (5600, 8300, 6050, 8750), 600, "appliance_white", base="none")
+    add("T3-W", "2F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (9700, 4500, 10200, 5000), 800, "ceramic", base="none")
+    add("T3-H", "2F", "トイレ（手洗い付）", "手洗いカウンター（浮かせ）", "counter_float", (8600, 4700, 9400, 5000), 850, "solid_surface", base="float650")
     # ---- 切替: 座る家具をまとめて外す（シアターのソファ・図書室のベンチ・玄関ベンチ）
     if not sp.get("optional_seating", True):
         out = [i for i in out if not i.seat]
@@ -287,7 +282,7 @@ def check(h, its):
             if wp.intersection(p).area > 1:
                 errs.append((it.id, "壁と重なる"))
                 break
-        if not it.stack and it.base != "ceiling" and it.z0 < h.fl[it.floor] + 1900:
+        if not it.stack and it.base != "ceiling" and it.kind != "ps" and it.z0 < h.fl[it.floor] + 1900:
             for nm, z in door_zones(h, it.floor):
                 if z.intersection(p).area > 100:
                     errs.append((it.id, "扉・開口と重なる: " + nm))

@@ -305,7 +305,7 @@ def footlights(h):
         for i in range(2, s.half, ft["every_steps"]):       # 下の flight 2,4,6,8 段
             out.append(dict(stair=s.name, flight="下", step=i, p=[xm - 50, s.y_entry + dr * (i - 0.5) * T, z1 + i * R + hh], n=[-1, 0]))
         # 踊場: 奥の LGS 間仕切の面（どちらも東の x1 側（LGS）の西面）
-        xl, nl = s.x1, -1                                  # v4.44: 階段2 も北西の角（x125〜2,125）。東の LGS（x2,175）の西面
+        xl, nl = (s.x0, +1) if s.name == "階段1" else (s.x1, -1)       # v5.0 階段1 は西の LGS（x7,850）の東面（東は X3 の RC）、階段2 は東の LGS（x12,900）の西面
         yl_mid = (s.y_turn + s.hole[3]) / 2
         out.append(dict(stair=s.name, flight="踊場", step=s.half, p=[xl, yl_mid, zl + hh], n=[nl, 0]))
         for j in range(2, s.half, ft["every_steps"]):       # 上の flight 2,4,6,8 段

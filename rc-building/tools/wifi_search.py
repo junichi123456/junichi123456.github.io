@@ -2,7 +2,7 @@
 
     cd rc-building && python3 tools/wifi_search.py [--iters 30000] [--seed 1]
 
-候補は 1m 格子の天井点（水回り・水回りブロック内の廊下・機械室を除く）× 出力 6〜20dBm。
+候補は 0.5m 格子の天井点（水回り・水回りブロック内の廊下・機械室を除く）× 出力 6〜20dBm。
 spec.yaml の現行配置を初期解にして、上質な室・水回り・一般の目標との差（ペナルティ）を最小にする。
 出力は最終の AP 表（spec.yaml の aps に貼る形）と区分ごとの要約だけ。
 """
@@ -33,6 +33,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--iters", type=int, default=30000)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--qw", type=float, default=3.0, help="水回りのペナルティの重み")
     a = ap.parse_args()
     h = House(ROOT)
     w = h.spec["wifi"]
@@ -54,8 +55,8 @@ def main():
                 continue
             if WF.room_class(w, f"{f} {r.name}") == "quiet" or inside(WET_CORR[f], (r.rect[0] + r.rect[2]) / 2, (r.rect[1] + r.rect[3]) / 2):
                 continue
-            for x in range(250, int(h.W), 1000):
-                for y in range(250, int(h.D), 1000):
+            for x in range(250, int(h.W), 500):
+                for y in range(250, int(h.D), 500):
                     if inside(r.rect, x, y, 200) and not any((c[0], c[1]) == (x, y) for c in cands[f]) and not any(inside(sl, x, y, -100) for sl in M.solid[f]):
                         cands[f].append((x, y, r.rect))
     for sp in w["aps"]:                      # 現行配置も候補に入れる
@@ -87,9 +88,9 @@ def main():
                 pen += 10 * np.sum(np.maximum(0, -53.5 - x) ** 2)
             elif cls == "quiet":
                 med = np.median(x)
-                pen += 3 * max(0, abs(med + 67.5) - 1.5) ** 2 * len(x) / 10
-                pen += 3 * max(0, np.percentile(x, 90) + 63.5) ** 2 * len(x) / 10
-                pen += 3 * max(0, -73.5 - x.min()) ** 2
+                pen += a.qw * max(0, abs(med + 67.5) - 1.5) ** 2 * len(x) / 10
+                pen += a.qw * max(0, np.percentile(x, 90) + 63.5) ** 2 * len(x) / 10
+                pen += a.qw * max(0, -73.5 - x.min()) ** 2
             else:
                 pen += 0.05 * np.sum(np.maximum(0, -65.5 - x) ** 2) + 1.0 * np.sum(np.maximum(0, -72.5 - x) ** 2)
         return pen

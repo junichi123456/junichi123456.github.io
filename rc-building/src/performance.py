@@ -39,7 +39,7 @@ def indoor(h):
     return dict(t_win=d["winter_t"][1], t_sum=d["summer_t"][0],
                 x_win=abs_humidity(d["winter_t"][1], d["rh"][1]), x_sum=abs_humidity(d["summer_t"][0], d["rh"][0]),
                 label=f"新目標（冬{d['winter_t'][0]:.0f}〜{d['winter_t'][1]:.0f}℃・夏{d['summer_t'][0]:.0f}〜{d['summer_t'][1]:.0f}℃・湿度{d['rh'][0]}〜{d['rh'][1]}%）")
-U = dict(wall=0.22, roof=0.15, floor=0.30, window=0.90, door=1.50)   # W/m²K
+U = dict(wall=0.18, roof=0.15, floor=0.30, window=0.90, door=1.50)   # W/m²K（v5.0 U_wall 0.18＝RC200＋外断熱 125。spec.building.u_wall が正）
 FLOOR_TEMP_FACTOR = 0.7       # 床下ピット（基礎断熱）に接する床の温度差係数
 RECOVERY = 0.70               # 全熱交換 回収率（顕熱・潜熱）
 ACH = 0.5                     # 機械換気 回/h
@@ -49,8 +49,10 @@ SOLAR = 450.0                 # 夏期ピーク 窓面日射量 W/m²（方位�
 
 
 def envelope(h, side=None):
-    """外皮（RC 外面基準）の面積と熱損失係数。side を与えると壁芯寸法を差し替えて比較できる。"""
-    L = (side if side is not None else h.W) + h.t          # RC 外面の一辺 mm
+    """外皮（RC 外面基準）の面積と熱損失係数。side を与えると壁芯寸法を正方形に差し替えて比較できる。v5.0: 長方形（Lx×Ly）。L は互換のため (Lx+Ly)/2。"""
+    Lx = (side if side is not None else h.W) + h.t          # RC 外面の東西 mm
+    Ly = (side if side is not None else h.D) + h.t          # RC 外面の南北 mm
+    L = (Lx + Ly) / 2
     Hc = h.fl["RF"] - h.fl["1F"]                             # 外皮の高さ（1FL〜RFL）
     win = sum(op.width * op.height for op in h.openings(exterior=True)
               if op.kind == "window") / 1e6
@@ -59,14 +61,14 @@ def envelope(h, side=None):
                 if op.kind == "window" and op.label in qd.get("labels", [])) / 1e6
     door = sum(op.width * op.height for op in h.openings(exterior=True)
                if op.kind == "door" and op.floor in ("1F", "2F")) / 1e6
-    wall_gross = 4 * L * Hc / 1e6
+    wall_gross = 2 * (Lx + Ly) * Hc / 1e6
     wall = wall_gross - win - door
-    roof = floor = (L / 1000) ** 2
-    parts = [("外壁", wall, U["wall"], 1.0), ("屋根", roof, U["roof"], 1.0), ("床（床下ピット上）", floor, U["floor"], FLOOR_TEMP_FACTOR),
+    roof = floor = Lx * Ly / 1e6
+    parts = [("外壁", wall, h.spec["building"].get("u_wall", U["wall"]), 1.0), ("屋根", roof, U["roof"], 1.0), ("床（床下ピット上）", floor, U["floor"], FLOOR_TEMP_FACTOR),
              ("窓（FIX）", win - win_q, U["window"], 1.0)] + ([("窓（FIX・クアッド）", win_q, qd["uw"], 1.0)] if win_q else []) + [("玄関ドア", door, U["door"], 1.0)]
     q = sum(a * u * f for _, a, u, f in parts)
     area = sum(a for _, a, _, _ in parts)
-    return dict(parts=parts, area=area, q=q, UA=q / area, L=L, Hc=Hc, win=win)
+    return dict(parts=parts, area=area, q=q, UA=q / area, L=L, Lx=Lx, Ly=Ly, Hc=Hc, win=win)
 
 
 # ------------------------------------------------------------------ v4.40 長期優良住宅: 熱橋込み外皮・ηAC・BEI 概算
@@ -83,7 +85,7 @@ def envelope_tb(h):
     ee = _ll_energy(h)
     env = envelope(h)
     wins = _ext_windows(h)
-    length = {"perimeter": env["L"] / 1000 * 4,
+    length = {"perimeter": 2 * (env["Lx"] + env["Ly"]) / 1000,
               "window_perimeter": sum(2 * (op.width + op.height) for op in wins) / 1000,
               "window_top": sum(op.width for op in wins) / 1000}
     items = [(n, psi, length[k], psi * length[k]) for n, psi, k in ee["tb"]]
@@ -105,11 +107,11 @@ def eta_ac(h):
         t = gl["side_type"][op.side]
         g = qd["types"][t]["g"] if op.label in qd.get("labels", []) else gl["types"][t]["g"]
         win += op.width * op.height / 1e6 * g * f * nu[op.side]
-    side_gross = env["L"] / 1000 * env["Hc"] / 1000
+    side_gross = {"N": env["Lx"], "S": env["Lx"], "E": env["Ly"], "W": env["Ly"]}
     door_a = sum(op.width * op.height for op in h.openings(exterior=True) if op.kind == "door" and op.floor in ("1F", "2F")) / 1e6
-    wall_s = {k: side_gross - sum(op.width * op.height / 1e6 for op in wins if op.side == k) - (door_a if k == "S" else 0) for k in "NESW"}
-    roof = env["L"] ** 2 / 1e6
-    opaque = (sum(0.034 * U["wall"] * a * nu[k] for k, a in wall_s.items()) + 0.034 * U["roof"] * roof * nu["top"]
+    wall_s = {k: side_gross[k] / 1000 * env["Hc"] / 1000 - sum(op.width * op.height / 1e6 for op in wins if op.side == k) - (door_a if k == "S" else 0) for k in "NESW"}
+    roof = env["Lx"] * env["Ly"] / 1e6
+    opaque = (sum(0.034 * h.spec["building"].get("u_wall", U["wall"]) * a * nu[k] for k, a in wall_s.items()) + 0.034 * U["roof"] * roof * nu["top"]
               + 0.034 * U["door"] * door_a * nu["S"])
     return dict(value=(win + opaque) / env["area"] * 100, win=win, opaque=opaque, area=env["area"])
 
@@ -145,8 +147,8 @@ def heat_load(h, side=None, ind=None, gamma=None, shgc=None, blinds=True):
     INDOOR = ind or indoor(h)
     env = envelope(h, side)
     ws = SS.window_solar(h, gamma, shgc, blinds)
-    S = (env["L"] / 1000) ** 2
-    floor_area = 2 * ((side if side is not None else h.W) / 1000) ** 2
+    S = env["Lx"] * env["Ly"] / 1e6
+    floor_area = 2 * ((side if side is not None else h.W) / 1000) * ((side if side is not None else h.D) / 1000)
     V = 2 * S * 2.9                                          # 空調対象容積 m³（天井懐を除く概算）
     vent = V * ACH
     m_air = vent * 1.2                                       # kg/h
@@ -453,11 +455,11 @@ def gravity_center(h, floor):
         M += w
         Mx += w * (b.x0 + b.x1) / 2000
         My += w * (b.y0 + b.y1) / 2000
-    A = (h.W / 1000) ** 2
+    A = h.W * h.D / 1e6
     u = A * 1.5 + (A * (1.2 + 0.5 + 0.6) if floor == "1F" else 0.0)
     M += u
     Mx += u * h.W / 2000
-    My += u * h.W / 2000
+    My += u * h.D / 2000
     for e in h.spec["mech_rooms"]["equipment"]:
         if e[1] != "機械室" or len(e) < 7:
             continue
@@ -472,7 +474,7 @@ def gravity_center(h, floor):
 
 
 def seismic(h):
-    A = (h.W / 1000) ** 2
+    A = h.W * h.D / 1e6
     vol = {"1F": 0.0, "2F": 0.0, "RF": 0.0, "PAR": 0.0, "STAIR": 0.0}
     for b in h.boxes:
         v = (b.x1 - b.x0) * (b.y1 - b.y0) * (b.z1 - b.z0) / 1e9
@@ -487,7 +489,7 @@ def seismic(h):
         elif b.cat == "stair" and b.level == "1F":
             vol["STAIR"] += v
     wall_ins = 0.5     # 外断熱・外装 kN/m²（外壁面）
-    perim = 4 * (h.W + h.t) / 1000
+    perim = 2 * (h.W + h.D + 2 * h.t) / 1000
     eq_kg = sum(kg for *_, kg in getattr(h, "equipment", []))
     # R階: 屋根スラブ＋パラペット＋2階壁の1/2＋屋上防水・断熱
     W2 = (vol["RF_slab"] + vol["PAR"] + vol["2F"] / 2) * GAMMA_RC + A * 1.5 + perim * 3.2 / 2 * wall_ins
@@ -529,7 +531,7 @@ def seismic(h):
             r_o = sum(k * p for k, p in st_o) / sum(Ko)
             gx_, gy_ = gravity_center(h, floor)                        # v4.47 重心＝荷重の図心（従前は平面中心 W/2）
             g = gy_ if axis == "x" else gx_                           # X 方向の壁の位置 p は y 座標
-            g_c = h.W / 2000
+            g_c = (h.D if axis == "x" else h.W) / 2000
             e = abs(r_c - g)
             Kr = sum(k * (p - r_c) ** 2 for k, p in zip(Kd, pos)) + sum(k * (p - r_o) ** 2 for k, p in st_o)
             re = math.sqrt(Kr / sum(Kd))
@@ -555,7 +557,7 @@ def seismic(h):
             lx = min(a2 - a1, b2 - b1) - h.t
             ly = max(a2 - a1, b2 - b1) - h.t
             lam = ly / lx
-            gym = a1 >= h.gx[2] and b1 < h.gy[2]
+            gym = a1 >= h.gx[2] and b1 < h.gy[2]             # v5.0 E-S・E-M（ジム）
             arch = False                    # v4.44: 書庫（積載 5kN/m²）は撤去
             wp = (5.0 + 1.0) if gym else (1.8 + 1.0)
             t_req = 0.02 * (lam - 0.7) / (lam - 0.6) * (1 + wp / 10 + lx / 10000) * lx

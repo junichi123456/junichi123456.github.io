@@ -304,3 +304,6 @@
 - 太陽光発電設備の償却資産の取扱い（自治体の案内の例）: https://www.kawabe-gifu.jp/wp-content/uploads/2020/12/taiyokouhatsuden.pdf
 - 法令: 地方税法 第341条・第348条・第349条の3の2・第702条の3・附則第15条の6・第15条の7、同法施行令 附則第12条、固定資産評価基準（総務省告示）第2章・別表第12・第13
 - リポジトリ: rc-building/spec.yaml、src/house.py（`floor_area`・`building_area`）、dist/LEGAL_CHECK.md、dist/export/csv（rooms・openings・equipment・lifeline）、docs/kawazanyo_design_brief_v3.md（1・12・13・30・31・47章）
+
+## v5.0 追記（家屋評価の再計算）
+壁芯 15.70×14.15m・延べ 444.31m²（v4.47 528.13m²）・RC t200 で `docs/tax_calc.py` を再計算した。家屋評価額の見込みは 約 0.77〜1.10 億円（中央 約 0.93 億円）、家屋の固定資産税・都市計画税は初年度 約 128〜183 万円（中央 155 万円）、10 年計（家屋＋土地）は 下限 2,456 万円・中央 3,072 万円・上限 3,788 万円。v4.47 比で家屋評価は約 −16%（延床比例）。推定値で、減額の適否など結論は従前と同じ。

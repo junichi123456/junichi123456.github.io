@@ -18,7 +18,7 @@ import render_zones as RZ  # noqa: E402
 from house import House  # noqa: E402
 
 _C = {}
-ALT_ZONES = {"Z1-32", "Z1-13", "Z1-23", "Z2-11", "Z2-21", "Z2-31", "Z2-12", "Z2-32", "Z2-23"}   # 仕様書の表で「代」を付けた区画
+ALT_ZONES = set()   # v5.0: 視点は新間取りの室内で探索して決めた（代替位置の理由は不要）
 BRIEF = ROOT / "docs" / "kawazanyo_design_brief_v3.md"
 
 
@@ -115,8 +115,7 @@ def test_exceptions():
     d = ctx()["defs"]
     # v4.43: Z1-23a の戸（浴室へ開ける x7400y14850）は洗面の組み替えで廃止（浴室は E-N へ）
     assert "open_doors" not in d["Z1-23a"]["spec"]
-    assert d["Z2-22a"]["spec"]["also_1f"] is True
-    assert sum(1 for x in d.values() if x["spec"].get("open_doors") or x["spec"].get("also_1f")) == 1
+    assert sum(1 for x in d.values() if x["spec"].get("open_doors") or x["spec"].get("also_1f")) == 0      # v5.0 扉を開けるカット・1F も写すカットはない
 
 
 def test_def_hash_changes():
@@ -139,7 +138,7 @@ def test_spec_I01_I14_untouched():
 def test_brief_table_matches_yaml():
     """ブリーフ38章（あれば）の区画表の位置・向きが yaml と一致する。"""
     txt = BRIEF.read_text(encoding="utf-8")
-    m = re.search(r"^## 38\. .*?(?=^## 39\.|\Z)", txt, re.S | re.M)
+    m = re.search(r"^## 56\. .*?(?=^## 57\.|\Z)", txt, re.S | re.M)      # v5.0 区画カットの表は 56 章
     if not m:
         return
     ch = m.group(0)

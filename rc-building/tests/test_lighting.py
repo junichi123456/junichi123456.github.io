@@ -109,7 +109,7 @@ def test_footline_hs3():
     fp, _ = L.footlines(h, its)
     assert not [d for d in fp if d.get("mount") == "家具"] and not [i for i in its if i.footline]
     # v4.44: 足元灯 105 本（1F 延長 21,783）。v4.45: 廊下（西）（1F）が増えて 109 本（1F 延長 24,160）
-    assert len(fp) == 120 and sum(d["L"] for d in fp if d["floor"] == "1F") == 35136      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
+    assert len(fp) == 98 and sum(d["L"] for d in fp if d["floor"] == "1F") == 20536      # v5.0 間取りの作り直し（廊下 7 か所・ホール）      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
 
 
 def test_channels_schedule():
@@ -132,7 +132,7 @@ def test_glb_nodes():
     names = list(sc.geometry.keys())
     n_line = sum(n.startswith("照明器具|") and "|line_face|" in n for n in names)
     n_foot = sum(n.startswith("照明器具|") and "|foot_face|" in n for n in names)
-    assert n_line >= 49 and n_foot == 18, (n_line, n_foot)       # v4.43: 53→49（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.41: 55→53
+    assert n_line >= 40 and n_foot == 18, (n_line, n_foot)       # v4.43: 53→49（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.41: 55→53
     assert any(n.startswith("扉|1F|glass_door|GD-1@") for n in names) and any(n.startswith("扉|1F|glass_door|GD-2@") for n in names)
     assert any(n.startswith("台所小物|1F|stainless") for n in names)
     assert not any("hex" in n.lower() or "六角" in n for n in names)

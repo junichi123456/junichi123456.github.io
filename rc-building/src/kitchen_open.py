@@ -162,7 +162,7 @@ def props(h):
     mb = FS.MB()
     st, cr, bk, ow, ap, gl = "stainless", "ceramic", "steel_black", "case_oak", "appliance_white", "glass_clear"
     real = mb
-    mb = _Shift(real, -475.0, -1300.0)             # v4.44: 背面側の一式は v4.43 の座標に対し dx −475・dy −1,300（KB-C は x2,025〜5,300）
+    mb = _Shift(real, -1700.0, -2950.0)            # v5.0: 背面側の一式を KB-C（x800〜3,400・y8,400〜9,000）に合わせる（旧座標 x2,500〜・y11,350〜）
     # ---- KB-C 下部の棚（x 2500〜5300、y 11350〜11950）
     zm = FL + KB_SHELF_Z[1] + KB_SHELF_T          # 中段の上面
     zb = FL + KB_SHELF_Z[0] + KB_SHELF_T          # 底板の上面
@@ -225,25 +225,26 @@ def _basket(mb, x, y, z):
 
 
 # ------------------------------------------------------------------ v4.18: 検証（通路 ≧1,200（v4.36）・棚の上端 ≦1,550）
-AISLE_MIN = 1200
+AISLE_MIN = 1100                   # v5.0 キッチンの動線 1.1m（spec.kitchen_open.aisle_min が正）
 
 
 def aisles(h, its=None):
-    """固定物・家具の仕上げ面どうしの水平の内法（mm）。[(ラベル, 値)] 7 行（v4.45: テーブルを LDK へ戻し、アイランド南面↔テーブル・テーブル西端の行を
-    テーブル南端↔窓辺の収納・テーブル北端↔Y2 南面に置換）。出入口の戸は数えない（要施主確認 F-4）。"""
+    """固定物・家具の仕上げ面どうしの水平の内法（mm）。[(ラベル, 値)]。v5.0 アイランド: 北（背面カウンター・冷蔵庫）・南（Y2 面）・西・東の通路と、
+    LD のテーブル南端↔窓辺の収納・テーブル北端↔Y2 南面。出入口の戸は数えない（要施主確認 F-4）。"""
     import furniture as FU
     its = {i.id: i for i in (its or FU.items(h))}
     isl, kbc, kbf = its["K-I1"].rect, its["KB-C"].rect, its["KB-F"].rect
-    c2, tb, cs = its["KB-C2"].rect, its["L-T1"].rect, its["LDK-C1"].rect
+    tb, cs = its["L-T1"].rect, its["LDK-C1"].rect
     kit = next(r for r in h.rooms if r.name == "キッチン")
+    ld = next(r for r in h.rooms if r.name == "リビング・ダイニング")
     kx0, ky0, kx1, ky1 = kit.rect
     return [("アイランド北面 ↔ 背面カウンター前面", kbc[1] - isl[3]),
             ("アイランド北面 ↔ 冷蔵庫前面", kbf[1] - isl[3]),
-            ("アイランド西面 ↔ X1 壁面（v4.44 KS-W 撤去）", isl[0] - kx0),
-            ("アイランド東面 ↔ L 字東カウンター前面", c2[0] - isl[2]),
-            ("冷蔵庫西面 ↔ X1 壁面（北の戸への通路）", kbf[0] - kx0),
-            ("テーブル南端 ↔ 窓辺の収納 LDK-C1 前面（v4.45）", tb[1] - cs[3]),
-            ("テーブル北端 ↔ Y2 南面（開口。v4.45）", ky0 - tb[3])]
+            ("アイランド南面 ↔ Y2 北面（LD への開口側）", isl[1] - ky0),
+            ("アイランド西面 ↔ X1 壁面", isl[0] - kx0),
+            ("アイランド東面 ↔ X2 壁面", kx1 - isl[2]),
+            ("テーブル南端 ↔ 窓辺の収納 LDK-C1 前面", tb[1] - cs[3]),
+            ("テーブル北端 ↔ Y2 南面", ld.rect[3] - tb[3])]
 
 
 def passages(h, its=None):

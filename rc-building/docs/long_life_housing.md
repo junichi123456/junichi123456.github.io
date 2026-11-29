@@ -498,3 +498,6 @@
 - みらいエコ住宅2026事業（補助額・期限）: https://www.mlit.go.jp/jutakukentiku/house/jutakukentiku_house_tk4_000310.html
 - 住宅金融支援機構【フラット35】技術基準（長期優良住宅認定基準の概要）: https://www.flat35.com/files/a/public/flat35/400362806.pdf
 - リポジトリ: `rc-building/spec.yaml`（`structure`・`utilities`・`lifeline`・`network`・`battery`・`pv_self`）、`src/performance.py`（`envelope`・`seismic`）、`src/house.py`（基礎スラブ GL−350〜±0、床下点検口、`dotcon`）、`dist/LEGAL_CHECK.md`、`docs/kawazanyo_design_brief_v3.md`（64・102・378・730・914 行ほか）、`docs/property_tax_assessment.md`、`docs/design_requirements_for_builder.md`
+
+## v5.0 追記
+間取りの作り直し（延べ 444.31m²・1F/2F 各 222.16m²）後も住戸面積の基準（延べ 75m² 以上・一の階 40m² 以上）を満たす。熱橋込み UA 0.2441（等級 5 の 0.60 以下、等級 7 の 0.26 以下）・ηAC 0.83（≦2.8）・BEI 概算 0.34（≦0.8）。外断熱を 100→125 に増厚（100 のままでは熱橋込み UA 0.261）。点検口・人通口・PS の位置は新間取りで再配置（MH-1〜12・FH-1〜3・CH-1〜4・DS-1・PS-T・PS-M）。

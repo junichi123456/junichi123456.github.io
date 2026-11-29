@@ -3,8 +3,8 @@ import csv, os
 REPO = "/home/user/junichi123456.github.io/rc-building"
 
 # ---------- 1. 面積（現行モデル） ----------
-W = 16.25  # 壁芯 m（v4.44: 東西・南北とも 5.425+5.40+5.425（外形は v4.43 と同じ）。v4.43: 東西 5.90+4.45+5.90、南北 6.125+6.0+4.125。v4.41・42 は 17.25、v4.40 は 18.25）
-floor = W * W
+W, D = 15.70, 14.15  # 壁芯 m（v5.0: 長方形 15.70×14.15。v4.47 までは 16.25 角）
+floor = W * D
 total = 2 * floor
 rooms = list(csv.DictReader(open(f"{REPO}/dist/export/csv/rooms.csv", encoding="utf-8-sig")))
 net = {}
@@ -13,16 +13,16 @@ for r in rooms:
 print(f"各階 壁芯 {floor:.2f} m2, 延べ {total:.2f} m2, 室内法合計 {net}")
 
 # ---------- 2. 躯体数量（概算・推定） ----------
-per = 4 * W
-ext = per * (3.4 * 2 + 0.6) * 0.25 - 30 * 0.25          # 外周壁（開口 約30m2 控除）
-thick = 6.25 * 3.4 * (0.10 + 0.05 + 0.05 + 0.05)        # 1F 増し打ち
-inner = ((50.5 + 51.6 - per) + (59.1 + 57.1 - per)) * 3.4 * 0.25
+per = 2 * (W + D)
+ext = per * (3.4 * 2 + 0.6) * 0.20 - 30 * 0.20          # 外周壁 t200（開口 約30m2 控除）
+thick = 0.0                                              # v5.0 増し打ちなし
+inner = (2 * (D - 0.2) + 2 * (W - 0.2)) * 2 * 3.4 * 0.20 * 0.85   # 内部の RC 壁（X2・X3・Y2・Y3 の全長×2 階、開口 15% 控除）
 slab = floor * 0.22 * 2
-base = (W + 0.5) ** 2 * 0.35
-fbeam = (per + 4 * W) * 0.4 * 1.8
+base = (W + 0.5) * (D + 0.5) * 0.35
+fbeam = (per + 2 * (W + D)) * 0.4 * 1.8
 conc = ext + thick + inner + slab + base + fbeam
 print(f"コンクリート 外周{ext:.0f} 増打{thick:.0f} 内壁{inner:.0f} スラブ{slab:.0f} 底版{base:.0f} 基礎梁{fbeam:.0f} 計{conc:.0f} m3 = {conc/total:.2f} m3/m2（R6 戸建RC標準量 0.69）比 {conc/total/0.69:.2f}")
-wall_area = (ext + thick + inner) / 0.25
+wall_area = (ext + thick + inner) / 0.20
 reb = (wall_area * 19.9 + total * 19.9 + 15000) * 1.10 / 1000
 print(f"鉄筋 概算 {reb:.0f} t = {reb/total:.3f} t/m2")
 print(f"窓ガラス 26.4m2 / 延べ = {26.4/total:.3f} m2/m2")

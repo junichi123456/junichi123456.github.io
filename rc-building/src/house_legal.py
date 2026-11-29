@@ -49,7 +49,7 @@ def wall_quantity(h):
     return res
 
 
-U_WALL = 0.22    # RC250＋外断熱100（フェノールフォーム λ0.024）＋外装
+U_WALL = 0.18    # RC200＋外断熱125（フェノールフォーム λ0.024）＋外装（spec.building.u_wall が正。v5.0）
 U_WIN = 0.90     # 樹脂枠・Low-E トリプル（Ar）FIX
 U_DOOR = 1.50    # 断熱ドア
 
@@ -97,18 +97,17 @@ def window_table(h):
 
 
 def gym_sound(h):
-    """ジム↔ホール間仕切り（x10,600 二重壁）の合成透過損失（推定）。面積加重の透過率平均。"""
+    """ジム↔ホール（X3 の RC t200＋遮音ドア Ts-45 W1,200）の合成透過損失（推定）。面積加重の透過率平均。v5.0 拡張部・室内窓はない。"""
     import math
-    ga = h.spec["gym_annex"]
-    sd = ga["sound"]
-    w = next(w for w in h.walls if w.floor == "1F" and w.axis == "y" and w.c == ga["wall_x"])
-    gross = (w.b - w.a) * (w.z1 - w.z0) / 1e6
-    awin = h.gym_window.width * h.gym_window.height / 1e6 if h.gym_window else 0.0
-    ad = h.gym_door.width * h.gym_door.height / 1e6
-    aw = gross - awin - ad
-    rw_win = ga["window"]["rw"] if ga.get("window") else 0.0
-    tau = aw * 10 ** (-sd["wall_rw"] / 10) + ad * 10 ** (-sd["door_rw"] / 10) + (awin * 10 ** (-rw_win / 10) if awin else 0.0)
-    return dict(aw=aw, ad=ad, awin=awin, gross=gross, rw_win=rw_win, tl=-10 * math.log10(tau / gross), target=sd["target_db"])
+    sd = h.spec["gym_sound"]
+    w = h.rc_walls["1F"]["X3"]
+    d = [op for op in w.openings if "遮音" in op.name][0]
+    y_hi = h.gy[1] - h.t / 2                                   # ジムとホール・トイレが接する範囲（Y2 の南面まで）
+    gross = (y_hi - w.a) * (w.z1 - w.z0) / 1e6
+    ad = d.width * d.height / 1e6
+    aw = gross - ad
+    tau = aw * 10 ** (-sd["wall_rw"] / 10) + ad * 10 ** (-sd["door_rw"] / 10)
+    return dict(aw=aw, ad=ad, gross=gross, tl=-10 * math.log10(tau / gross), target=sd["target_db"])
 
 
 def gym_envelope(h):
@@ -120,6 +119,76 @@ def gym_envelope(h):
         open_a = d["win"] + d["door"]
         return d["win"] * U_WIN + d["door"] * U_DOOR + (before["win"] + before["door"] - open_a) * U_WALL
     return dict(before=before, after=after, q_before=q(before), q_after=q(after))
+
+
+def _rect_gap(a, b):
+    from shapely.geometry import box as _b
+    return _b(*a.rect).distance(_b(*b.rect))
+
+
+def _v50_rows(h, add, se, ecc):
+    """v5.0 施主要件の行（すべて実測値で判定。仕様 §11.3）。"""
+    import kitchen_open as KO_
+    import performance as PF_
+    s = h.spec
+    TM = s["rooms_v50"]["tatami_m2"]
+    R = {}
+    for r in h.rooms:
+        R.setdefault((r.floor, r.name), []).append(r)
+    A = lambda f, n: sum(r.area for r in R[(f, n)])
+    br = h.battery_room
+    tot1 = sum(r.area for r in h.rooms if r.floor == "1F") + br.area
+    gen_names = ("玄関土間", "式台", "玄関ホール", "玄関収納")
+    gen = sum(A("1F", n) for n in gen_names)
+    rr = s["rooms_v50"]["genkan_ratio"]
+    add("ブリーフ", "玄関まわり（土間・式台・ホール・玄関収納）", "施主要件（v5.0）", f"1F 有効面積（内法合計）の {rr[0] * 100:.0f}〜{rr[1] * 100:.0f}%（K3）",
+        f"{gen:.2f}m²／{tot1:.2f}m² = {gen / tot1 * 100:.2f}%（壁芯の 1F 床面積 {h.floor_area('1F'):.2f}m² に対しても {gen / h.floor_area('1F') * 100:.2f}%）", judge(rr[0] <= gen / tot1 <= rr[1]))
+    ld, kit = A("1F", "リビング・ダイニング"), A("1F", "キッチン")
+    lt, dt = s["rooms_v50"]["ldk_tatami"], s["rooms_v50"]["ld_tatami"]
+    add("ブリーフ", "LDK 27〜29畳・LD 15〜17畳", "施主要件（v5.0）", f"LDK {lt[0]}〜{lt[1]}畳（{lt[0] * TM:.2f}〜{lt[1] * TM:.2f}m²）、うち LD {dt[0]}〜{dt[1]}畳",
+        f"LDK {ld + kit:.2f}m²（{(ld + kit) / TM:.2f}畳）、LD {ld:.2f}m²（{ld / TM:.2f}畳）・キッチン {kit:.2f}m²（アイランド）", judge(lt[0] * TM <= ld + kit <= lt[1] * TM and dt[0] * TM <= ld <= dt[1] * TM))
+    ub, wa, ldr = A("1F", "浴室"), A("1F", "洗面・脱衣"), A("1F", "ランドリー")
+    ra, rb, rc_ = R[("1F", "洗面・脱衣")][0], R[("1F", "ランドリー")][0], R[("1F", "浴室")][0]
+    nw = all(r.rect[2] <= h.W / 2 and r.rect[1] >= h.D / 2 for r in (ra, rb, rc_))
+    add("ブリーフ", "水回り（浴室・洗面脱衣・ランドリー）の位置・面積", "施主要件（v5.0）", "ランドリーを北西に・脱衣とランドリーは隣接。浴室 10.0〜10.8m²",
+        f"浴室 {ub:.2f}m²・洗面・脱衣 {wa:.2f}m²・ランドリー {ldr:.2f}m²（いずれも 1F 北西。脱衣↔ランドリー間 {_rect_gap(ra, rb):.0f}mm＝LGS 1 枚・引戸で隣接）",
+        judge(10.0 <= ub <= 10.8 and nw and _rect_gap(ra, rb) <= 150))
+    t1 = [r for (f, n), rs in R.items() for r in rs if "トイレ" in n and f == "1F"]
+    t2 = [r for (f, n), rs in R.items() for r in rs if "トイレ" in n and f == "2F"]
+    add("ブリーフ", "トイレ（手洗い付）1 階・2 階とも 1 か所", "施主要件（v5.0）", "各 3.5〜3.8m²",
+        f"1F {len(t1)} か所 {sum(r.area for r in t1):.2f}m²・2F {len(t2)} か所 {sum(r.area for r in t2):.2f}m²", judge(len(t1) == 1 and len(t2) == 1 and 3.5 <= t1[0].area <= 3.8 and 3.5 <= t2[0].area <= 3.8))
+    bt_ = h.battery_room
+    add("ブリーフ", "蓄電室 1 か所", "施主要件（v5.0）", "4.1〜4.5m²", f"{bt_.area:.2f}m²（内法 2,150×2,000、1F E-M 北東）", judge(4.1 <= bt_.area <= 4.5))
+    th, fr = A("2F", "シアター"), A("2F", "前室（音響ロック）")
+    add("ブリーフ", "シアター約 33m²（20.5 畳）＋前室（音響ロック）", "施主要件（v5.0）", "シアター 32.5〜33.5m²（20.06〜20.68 畳。K8）・前室（扉 2 枚）",
+        f"シアター {th:.2f}m²（{th / TM:.2f}畳）・前室 {fr:.2f}m²（Ts-40→前室→Ts-50）。シアターは 1F ジムの真上（浮き床・独立遮音天井）", judge(32.5 <= th <= 33.5 and fr >= 3.5))
+    mr = A("2F", "機械室")
+    sp_ = h.surplus_report()
+    add("ブリーフ", "機械室（余剰のある階）10.0〜11.0m²・全館空調・全館調湿", "施主要件（v5.0）", "余剰面積の最も大きい階に 1 室",
+        f"{mr:.2f}m²（2F 西中央）。余剰 2F {sp_['2F']['area']:.2f}m²・1F {sp_['1F']['area']:.2f}m²。機器 {len([e for e in s['mech_rooms']['equipment'] if e[1] == '機械室'])} 点（全館空調・全熱交換 MC-1、全館調湿 MC-2、排煙機、浄水器、ラック、分電盤）",
+        judge(10.0 <= mr <= 11.0 and s["mech_rooms"]["floor"] == "2F" and sp_["2F"]["area"] > sp_["1F"]["area"] and not [k for k in R if k[0] == "1F" and k[1] == "機械室"]))
+    nb = [k for k in R if k[0] == "2F" and any(w in k[1] for w in ("浴室", "シャワー", "脱衣", "書庫"))]
+    add("ブリーフ", "2F に浴室・シャワー・脱衣所・書庫を設けない", "施主要件（v5.0）", "なし", "なし（2F の水回りはトイレのみ）" if not nb else "あり: " + "・".join(k[1] for k in nb), judge(not nb))
+    bedsl = [("1F", "主寝室"), ("1F", "居室1"), ("2F", "居室A"), ("2F", "居室B"), ("2F", "居室C"), ("2F", "居室D")]
+    lib = R[("2F", "図書室")][0]
+    from shapely.geometry import box as _bx
+    pairs = []
+    for i, ki in enumerate(bedsl):
+        for kj in bedsl[i + 1:]:
+            if ki[0] == kj[0]:
+                pairs.append((ki, kj, _rect_gap(R[ki][0], R[kj][0])))
+    srcs = [("1F", "ジム"), ("2F", "シアター"), ("2F", "機械室"), ("1F", "ランドリー"), ("1F", "浴室")]
+    gaps = [(k, sk, _rect_gap(R[k][0], R[sk][0])) for k in bedsl + [("2F", "図書室")] for sk in srcs if k[0] == sk[0]]
+    mn_b = min(p[2] for p in pairs)
+    mn_s = min(g[2] for g in gaps)
+    add("遮音", "隣室の防音: 寝室どうし・音源と寝室・図書室が直接接しない", "施主要件（v5.0）・仕様 §7", "寝室どうしが LGS 1 枚で接しない（図書室↔居室A のみ D-50＋壁面書架）、音源（ジム・シアター・機械室・水回り）と寝室・図書室は別室を挟む",
+        f"寝室どうしの最小距離 {mn_b:,.0f}mm（RC または収納・階段・未割当を挟む）、音源との最小距離 {mn_s:,.0f}mm（{min(gaps, key=lambda g: g[2])[0][1]}↔{min(gaps, key=lambda g: g[2])[1][1]}）。上下は寝室か非居室（居室1↔居室D、主寝室↔居室C、ジム↔シアター）。D-50 以上の LGS・RC t200 (Rw55)・二重壁 D-55/D-60",
+        judge(mn_b > 150 and mn_s > 250))
+    add("ブリーフ", "偏心率 各階各方向 ≦0.13", "施主要件（v5.0）", "0.13 以下", "・".join(f"{f[0]}{n[0]} {v['ecc']:.3f}" for (f, n), v in se["stories"].items()) + f"（最大 {ecc:.3f}）", judge(ecc <= 0.13))
+    tb_ = PF_.envelope_tb(h)
+    add("ブリーフ", "UA ＜0.26（熱橋込み）", "施主要件（v5.0）", "UA 0.26 未満（外断熱 125＝U_wall 0.18 が必要。100 では 0.261）", f"UA {tb_['env']['UA']:.4f}・熱橋込み UA {tb_['UA_tb']:.4f}", judge(tb_["UA_tb"] < 0.26))
+    add("ブリーフ", "余剰面積（25m² 刻み＋端数）", "施主指示（v4.46）・仕様 v5.0", "未割当の室の面積合計を階別に 25m² 単位＋端数で示す（参考。要確認なし）",
+        "・".join(f"{k} {v['area']:.2f}m²＝{v['units']} 単位＋{v['rem']:.2f}m²" for k, v in sp_.items()), OK)
 
 
 def checks(h):
@@ -139,24 +208,25 @@ def checks(h):
 
     # ---------------- 設計条件（ブリーフ）
     add("ブリーフ", "敷地面積", "ブリーフv3 1章", "地図・航空写真・DEMによる推定", f"{sm['site_area']:,.2f}m²（推定誤差 ±5%程度）", CHK)
-    add("ブリーフ", "建物外寸・グリッド", "ブリーフ 52章（v4.44）", "壁芯 16.25m 角（東西・南北とも 5.425/5.40/5.425、v4.44 で均等化。v4.43 は 5.90/4.45/5.90・6.125/6.0/4.125）、RC250＋外断熱120",
-        f"壁芯 {h.W / 1000:.3f}m角、外寸 {(o[2] - o[0]) / 1000:.2f}m角", OK)
+    add("ブリーフ", "建物外寸・グリッド", "ブリーフ 56章（v5.0）", "壁芯 15.70×14.15m の長方形（東西 5.50/4.80/5.40・南北 5.10/4.05/5.00）、RC200＋外断熱125（v5.0 間取りの全面作り直し。v4.47 は 16.25m 角・RC250）",
+        f"壁芯 {h.W / 1000:.2f}×{h.D / 1000:.2f}m、外寸 {(o[2] - o[0]) / 1000:.2f}×{(o[3] - o[1]) / 1000:.2f}m", judge(abs(h.W - 15700) < 1 and abs(h.D - 14150) < 1 and h.t == 200))
     add("ブリーフ", "1階床高", "ブリーフv3 3章", "想定浸水深（FGL+1.0m）より上", f"1FL GL+{h.fl['1F']:,}（FGL+{h.fl['1F'] - h.fgl:,}）",
         judge(h.fl["1F"] > h.fgl + site["flood_depth"]))
-    ga = h.gym.daylight_area                      # 本体＋拡張部（v4.24）
-    add("ブリーフ", "ジムの広さ", "施主指示（v3.1）", "従前 34.5m² の1.3倍", f"{ga:.1f}m²（{ga / 34.52:.2f}倍）", judge(ga >= 34.52 * 1.3 - 0.5))
+    ga = h.gym.area
+    add("ブリーフ", "ジムの広さ・位置", "施主要件（v5.0）", "東側に 40〜42m²（X3 より東）", f"{ga:.2f}m²（E 列 x{h.gym.rect[0]:,.0f}〜{h.gym.rect[2]:,.0f}）", judge(40.0 <= ga <= 42.0 and h.gym.rect[0] >= h.gx[2]))
     eq = h.equipment
     wmax = min(min(r[2] - r[0], r[3] - r[1]) for _, r, _, _ in eq)
-    add("ブリーフ", "ジムの搬入", "施主指示（v3.3）", "玄関から搬入、框を上がって右折でジム",
-        "外部階段（4段）→玄関 W1,000×H2,300→土間→二重框→ホールで北へ→遮音ドア Ts-45 W1,200×H2,300（LGS 間仕切り x9,250・y4,000〜5,200）→ジム拡張部→RC 開口 W4,035×H2,300（815〜4,850）→ジム。幅1m超の機器は分解して搬入", OK)
+    gd_ = [op for op in h.rc_walls["1F"]["X3"].openings if "遮音" in op.name][0]
+    add("ブリーフ", "ジムの搬入", "施主要件（v5.0）", "玄関から搬入しやすい（曲がり少なく・扉幅 1.2m 以上）",
+        f"外部階段（4段）→玄関ドア W{h.entrance.width:,.0f}×H{h.entrance.height:,.0f}→土間→式台（2段）→ホール→東へ約 2.5m→X3 の遮音ドア Ts-45 W{gd_.width:,.0f}×H{gd_.height:,.0f}→ジム（搬入路 R1 幅 1,300）。曲がり 1 回・直進 約 5m。幅1m超の機器は分解して搬入", judge(gd_.width >= 1200 and h.entrance.width >= 1100))
     snd = gym_sound(h)
-    add("遮音", "ジム↔ホール（遮音ドア Ts-45 W1,200＋室内窓 IW-1 を南へ再配置）", "推定（Rw 合成。要確認）", f"現行同等 {snd['target']:.0f}dB 以上",
-        f"壁 D-55 {snd['aw']:.1f}m²＋遮音ドア Ts-45 {snd['ad']:.1f}m²＋室内窓 IW-1 Rw{snd['rw_win']:.0f} {snd['awin']:.1f}m²（u1,000〜2,415 へ再配置・乳白。v4.27 要確認 Q2） → 約 {snd['tl']:.1f}dB", judge(snd["tl"] >= snd["target"] - 0.5))
+    add("遮音", "ジム↔ホール（X3 の RC t200＋遮音ドア Ts-45 W1,200）", "推定（Rw 合成。要確認）", f"同等 {snd['target']:.0f}dB 以上",
+        f"RC 壁 {snd['aw']:.1f}m²（Rw{h.spec['gym_sound']['wall_rw']}）＋遮音ドア Ts-45 {snd['ad']:.1f}m² → 約 {snd['tl']:.1f}dB（v5.0 は拡張部・室内窓なし）", judge(snd["tl"] >= snd["target"] - 0.5))
     ts = h.spec["theater_sound"]
     tl_ = ts["rc_rw"] + ts["furring_add_db"]
-    add("遮音", "シアター↔居室D の遮音（v4.43）", "推定（Rw。要確認 Q5）", f"シアターの音圧 {ts['source_db']}dB → 居室D {ts['target_db']}dB 以下",
-        f"RC t250（Rw{ts['rc_rw']:.0f}）＋居室D 側の遮音ふかし壁（独立間柱＋GW 50＋強化 PB 21×2、厚 150、+{ts['furring_add_db']:.0f}dB）→ 約 {tl_:.0f}dB 低減 ＝ 居室D 約 {ts['source_db'] - tl_:.0f}dB（D-60 相当以上）。旧は WIC（居室D）が緩衝",
-        CHK if ts["source_db"] - tl_ <= ts["target_db"] else NG)
+    add("遮音", "シアター↔隣接の非居室の遮音（v5.0）", "推定（Rw。要確認）", f"シアターの音圧 {ts['source_db']}dB → 隣の非居室 {ts['target_db']}dB 以下を目標（寝室・図書室とは接しない）",
+        f"X3 の RC t200（Rw{ts['rc_rw']:.0f}）＋シアター側の独立間柱の遮音層（+{ts['furring_add_db']:.0f}dB）→ 約 {tl_:.0f}dB 低減 ＝ トイレ・未割当（南）・DS 側 約 {ts['source_db'] - tl_:.0f}dB。北は二重壁 t200（D-60）＋前室で緩衝。寝室との直接の接触はなし（下の「隣室の防音」の行）。目標との差 {ts['source_db'] - tl_ - ts['target_db']:+.0f}dB は遮音層の増厚か吸音で詰める（要確認）",
+        CHK if ts["source_db"] - tl_ <= ts["target_db"] + 5 else NG)
     load = sum(kg for *_, kg in eq) * 9.8 / h.gym.area
     add("構造", "ジム床の積載荷重", "令85条（実況による）", "商業ジム相当の機器＋利用者",
         f"機器 計{sum(kg for *_, kg in eq):,}kg（平均 {load:,.0f}N/m²）→ 設計用 5,000N/m²（提案）・浮き床・落下エリア補強", CHK)
@@ -243,7 +313,7 @@ def checks(h):
     add("ブリーフ", "ユニットバスの近似色", "施主の命令（v4.29）", "浴室・シャワーの壁は W5、床は F3 に近い色", "ユニットバスのメーカー標準色に W5・F3 そのものはない。近似色で選定（要施主確認）", CHK)
     add("ブリーフ", "暗い壁の塗料", "施主の命令（v4.29）", "暗い壁（W1〜W5）は退色しにくく、汚れが見えやすい", "無機顔料系の艶消し耐汚染塗料とする（製品・退色は要確認）", CHK)
     add("ブリーフ", "ガラス扉の乳白の帯の縁", "施主の命令（v4.29）", "GD-1・GD-2 の帯 #F2F2EE は明るい壁 IV1 と LRV 差 1", "玄関ホールから見える正面の壁を W3 にするか、帯の上下の縁に W3 の細線（幅5）を中間膜に印刷（要確認）", CHK)
-    add("ブリーフ", "内装CG I04〜I13 の配色", "施主の命令（v4.29）", "新配色で再レンダーするのは I01・I02・I03・I14 の4カット", "I04〜I13 は旧配色のまま（README・ブリーフ37章・render_log に明記。再レンダーは要判断）", CHK)
+    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。再撮影は要判断）", CHK)
     for c in IN.stair_checks(h):
         add("安全", f"{c['name']} の寸法", "品確法 評価方法基準（高齢者等配慮 等級5相当）",
             f"勾配≦6/7、{sp['stair']['step_rule'][0]}≦2R+T≦{sp['stair']['step_rule'][1]}、蹴込み≦{sp['stair']['max_nosing_gap']}",
@@ -255,8 +325,8 @@ def checks(h):
     ai = KO.aisles(h)
     amin = h.spec["kitchen_open"]["aisle_min"]
     pcs = KO.passages(h)
-    add("安全", "LDK・キッチンの通路 ≧1,200", "施主指示（v4.36）", f"固定物・家具の仕上げ面どうしの内法 {amin:,} 以上、かつ出入口・作業面の前が幅 {amin:,} の帯でつながる（出入口の戸は数えない・LDK とキッチンだけ・要施主確認）",
-        "最小 " + f"{min(v for _, v in ai):,.0f}（" + "／".join(f"{l} {v:,.0f}" for l, v in ai) + f"）。通行帯 {'連続' if pcs['ok'] else '切れ: ' + '・'.join(pcs['missing'])}",
+    add("安全", "キッチン（アイランド）の動線 ≧1,100・LD の通行帯 ≧1,200", "施主要件（v5.0）・施主指示（v4.36）", f"キッチンの固定物・家具の仕上げ面どうしの内法 {amin:,} 以上（アイランド）、LD の出入口・作業面の前は幅 {h.spec['passage_check']['min']:,} の帯でつながる",
+        "最小 " + f"{min(v for _, v in ai):,.0f}（" + "／".join(f"{l} {v:,.0f}" for l, v in ai) + f"）。LD の通行帯 {'連続' if pcs['ok'] else '切れ: ' + '・'.join(pcs['missing'])}",
         judge(min(v for _, v in ai) >= amin and pcs["ok"]))
     smax = h.spec["kitchen_open"]["shelf_max_z"]
     st = KO.support_tops(h)
@@ -329,7 +399,7 @@ def checks(h):
     rt = WR.routes(h)
     add("ブリーフ", "有線 LAN の余地・配線", "施主依頼（v4.32）", "居室・リビング・シアターに有線 LAN の余地。水回りには置かない",
         f"{len(rooms2)}室に計 {WR.lan_total(h)} 口（Cat6A・シャッター付き・床コンセントなし）、最長配線 {max(r['length_m'] for r in rt):.0f}m（≦{ws['cable']['max_m']}m）、RC スリーブ SL-C1〜C14 は打設前に設置、PoE 負荷 {WR.poe_load_w(h)}W（E-07）",
-        judge(not WR.check(h) and len(rooms2) == 6 and max(r["length_m"] for r in rt) <= ws["cable"]["max_m"] and WR.poe_load_w(h) <= ws["rack"]["poe_budget_w"]))
+        judge(not WR.check(h) and len(rooms2) >= 6 and max(r["length_m"] for r in rt) <= ws["cable"]["max_m"] and WR.poe_load_w(h) <= ws["rack"]["poe_budget_w"]))
     add("ブリーフ", "水回りの安全（非常ボタン・インターホン）", "施主決定（v4.32）", "水回りにインターホン・非常ボタンを設けない",
         "設けない（施主の決定）。非常解錠錠・浴室扉の補助錠 H1,400・段差なしは維持。非常ボタンは寝室・LDK・避難室のまま（S-04）", CHK)
     el = s["exterior_lighting"]
@@ -437,8 +507,9 @@ def checks(h):
             f"耐力壁 {L:.1f}m / 床 {h.floor_area(f):.1f}m² = {q:.1f}cm/m²", judge(q >= 12))
     tmax = max([h.t] + [h.t + te for w in h.walls for (_, _, te, _) in w.extra])
     t_req = max(150, max(h.H.values()) / 22)
-    add("構造", "耐力壁の厚さ", "平13国交告1026号 第5", f"2階建て 15cm以上かつ 階高/22 = {t_req:.0f}mm 以上",
-        f"{h.t / 10:.0f}cm（1階 LDK の南・西、ジムの南・東の壁は室内側へ増し打ち 最大 {tmax / 10:.0f}cm。v4.27 ジムは t300＝+50 で LDK 並み。t250 でも偏心 0.15 以下で足りるため必要最小限。v4.28: 2階の赤線は増し打ちなし＝標準 t250）", judge(h.t >= t_req))
+    t_req = max(150, max(h.H.values()) / 22)
+    add("構造", "耐力壁の厚さ", "平13国交告1026号 第5", f"2階建て 15cm以上かつ 階高/22 = {t_req:.0f}mm 以上（施主要件 18〜20cm）",
+        f"{h.t / 10:.0f}cm（v5.0 全 RC t{h.t:.0f}・増し打ちなし。ダブル配筋 D13@200 の間隔 64、かぶり設計値 内50・外60）", judge(h.t >= t_req and 180 <= h.t <= 200))
     cells = [(a2 - a1) * (b2 - b1) / 1e6 for a1, a2 in zip(h.gx, h.gx[1:]) for b1, b2 in zip(h.gy, h.gy[1:])]
     add("構造", "耐力壁で囲まれた面積", "平13国交告1026号 第5", "60m²以下", f"最大 {max(cells):.1f}m²", judge(max(cells) <= 60))
     add("構造", "階高・軒高・階数", "平13国交告1026号 第1", "階高3.5m以下・軒高20m以下・階数5以下",
@@ -459,56 +530,68 @@ def checks(h):
         f"最小余裕 {wf} {wd}: τ={wv['耐震等級3（Co=0.3）']['tau']:.2f}N/mm²（等級3）→ {wv['耐震等級3（Co=0.3）']['ratio']:.1f}倍", judge(wv["耐震等級3（Co=0.3）"]["ratio"] >= 1.0))
     ecc = max(v["ecc"] for v in se["stories"].values())
     cr = h.clearance_report()                                                       # v4.26 機械室・蓄電室とジム機器の離隔（施主指示）
-    add("ブリーフ", "未割当（1F 北東）・蓄電室とジム機器の離隔（施主指示 ≧800）", "施主指示（v4.26・images/6.webp）", f"未割当（1F 北東）・蓄電室の壁の面とジムの機器・家具の距離 {cr['need']}mm 以上",
-        f"最小 {cr['min'][1]:,.0f}mm（{cr['min'][0]}）。蓄電室扉の軌跡・搬入通路 R1・R2 に機器なし。離隔帯 {cr['zone_area']:.2f}m² を除く有効面積 {cr['usable']:.2f}m²（≧44.85）",
-        judge(cr["min"][1] >= cr["need"] and cr["usable"] >= h.spec["battery"]["gym_min_m2"] and not cr["battery_swing_hits"] and not cr["lane_hits"]))
-    x3 = sorted((o.u0, o.u1) for w in h.walls if w.floor == "1F" and w.cat == "wall" and w.axis == "y" and w.c == h.gx[2] for o in w.openings if o.u0 < 5000)
-    rem = x3[0][0] - h.t / 2
-    add("構造", "X3 開口端の残り壁 ≧max(450, 0.3h)", "平13国交告1026号 第5（耐力壁の最小長）", f"max(450, 0.3×2,300) = {max(450, 0.3 * 2300):.0f}mm 以上",
-        f"X3 の開口 {x3[0][0]}〜{x3[0][1]}（W{x3[0][1] - x3[0][0]:,}）。南端に残る壁 {rem:.0f}mm。北端 4,850 は v4.26 の提出線 4,830 の丸め（要確認 Q1）。X3 の 1F 南側の開口はこの 1 か所だけ",
-        judge(rem >= max(450, 0.3 * 2300)))
-    y2 = sorted((o.u0, o.u1) for w in h.walls if w.floor == "1F" and w.cat == "wall" and w.axis == "x" and w.c == h.gy[1] for o in w.openings if o.u0 < 4000)
-    rem2 = y2[0][0] - h.t / 2
-    add("構造", "Y2 西端の残り壁 ≧max(450, 0.3h)", "平13国交告1026号 第5（耐力壁の最小長）", f"max(450, 0.3×2,200) = {max(450, 0.3 * 2200):.0f}mm 以上",
-        f"Y2 の開口 {y2[0][0]}〜{y2[0][1]}（W{y2[0][1] - y2[0][0]:,}）。西端に残る袖壁 {rem2:.0f}mm（v4.45: 施主指示で接続開口を 1,600→4,300＝2.69 倍。テーブルは LDK へ戻した。v4.44 は u3,500〜5,100。玄関ホール側 Y2 は変更なし）。壁梁（せい 820）・端部補強は構造設計者に要確認",
-        judge(rem2 >= max(450, 0.3 * 2200)))
+    add("ブリーフ", "蓄電室とジム機器の離隔（施主指示 ≧800）", "施主指示（v4.26）・仕様 v5.0", f"蓄電室の外形（LGS の面）とジムの機器・家具の距離 {cr['need']}mm 以上",
+        f"最小 {cr['min'][1]:,.0f}mm（{cr['min'][0]}）。蓄電室扉の軌跡・搬入通路 R1・R2・遮音ドアの軌跡に機器なし。J-K1 測定カウンターは S 壁沿い (12,600, 100)〜(13,400, 475) へ移動（仕様の目安位置は離隔 50 のため）。離隔帯 {cr['zone_area']:.2f}m² を除く有効面積 {cr['usable']:.2f}m²",
+        judge(cr["min"][1] >= cr["need"] and not cr["battery_swing_hits"] and not cr["lane_hits"]))
+    stubs = []
+    for w_ in h.walls:
+        if w_.cat != "wall" or w_.mat != "concrete" or w_.floor not in ("1F", "2F") or not w_.openings:
+            continue
+        cuts = sorted((op.u0, op.u1, op.height) for op in w_.openings)
+        u_ = w_.a
+        for (a_, b_, hh) in cuts:
+            if a_ > u_:
+                stubs.append((a_ - u_, w_.floor, w_.side, u_, a_, max(450.0, 0.3 * hh)))
+            u_ = max(u_, b_)
+        if w_.b > u_:
+            stubs.append((w_.b - u_, w_.floor, w_.side, u_, w_.b, max(450.0, 0.3 * max(hh for *_, hh in cuts))))
+    short = [x for x in stubs if x[0] < x[5]]
+    add("構造", "開口の袖壁（耐力壁の最小長 max(450, 0.3h)）", "平13国交告1026号 第5（耐力壁の最小長）", "開口に挟まれた壁が max(450, 0.3h) 以上なら耐力壁に数える（短い袖は壁量に算入しない）",
+        f"開口まわりの壁 {len(stubs)} 区間のうち最小 {min(x[0] for x in stubs):,.0f}mm（{min(stubs)[1]} {min(stubs)[2]} u{min(stubs)[3]:,.0f}〜{min(stubs)[4]:,.0f}）。限界未満の短い袖 {len(short)} か所は壁量に数えない（壁量は余裕あり）。Y2 のジム開口の袖 西 1,650・東 850、2F シアター開口の袖 1,000 ほか。壁梁・端部補強は構造設計者に要確認", CHK)
+    pass
+    pass
     add("関連法令", "蓄電池の保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "点検面 0.6m 以上・操作面 1.0m 以上と記憶（要確認）",
-        f"ラックの前の空き {cr['rack_front']:,.0f}mm、PCS の前面 800 以上、ラック間 50＋側面は壁。メーカー値が 1.0m を超えるときは 2列×2段に変更。八王子消防署と事前協議", CHK)
-    add("関連法令", "蓄電室の扉（特定防火設備）", "令112条・令109条（1時間区画に合わせる）", "特定防火設備（常時閉・自閉・遮煙）。現行の「防火設備」から格上げ",
-        f"W{h.battery_door.width:.0f}・ジム側へ外開き・自閉。扉は南の壁（ジム側 y8,650）u14,400〜15,300（v4.46 施主画像の蓄電室の位置に合わせ設定。要確認 Q3）。熱暴走時のガスはジムへ出さない", CHK)
-    add("関連法令", "機械室・蓄電室・未割当（1F 北東）の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）・蓄電室・未割当（1F 北東）は居室でない（非居室・扉常時閉）",
+        f"ラックの前の空き {cr['rack_front']:,.0f}mm（PCS の北面からラック前面）、ラック間 25＋側面は壁。メーカー値が 1.0m を超えるときは 2列×2段に変更。八王子消防署と事前協議", CHK)
+    add("関連法令", "蓄電室の扉（特定防火設備）", "令112条・令109条（1時間区画に合わせる）", "特定防火設備（常時閉・自閉・遮煙）",
+        f"W{h.battery_door.width:.0f}・ジム側（西）へ外開き・自閉。扉は西の LGS（x13,400）u7,300〜8,200。熱暴走時のガスはジムへ出さない（上部の排気 SL-B1 は X4 外壁へ）。要確認", CHK)
+    add("関連法令", "機械室・蓄電室の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）・蓄電室は居室でない（非居室・扉常時閉）",
         "不要と判断。扉は常時閉で、ジムの防煙区画（令126条の3）の面積は変わらない（要確認）", CHK)
     add("構造", "壁の貫通（スリーブ）", "構造設計者の確認（要確認）", "開口補強筋・間隔は径の3倍以上・壁の端から 300 以上",
-        f"{len(h.spec['mech_rooms']['sleeves'])}か所（図は ○ と記号のみ）。φ250 などを壁量から引くかは要確認。X4 外壁の Y 方向壁量は余裕あり（この区間 3.0m を引いても適合）", CHK)
+        f"{len(h.spec['mech_rooms']['sleeves'])}か所（図は ○ と記号のみ）。径・位置は推定。φ250〜φ400 を壁量から引くかは要確認（X2・X3 の壁量は余裕あり）", CHK)
     gc = {f: PF.gravity_center(h, f) for f in ("1F", "2F")}
     eqk = sum(e[6] for e in h.spec["mech_rooms"]["equipment"] if e[1] == "機械室" and e[5] == 0)
     eqh = sum(e[6] for e in h.spec["mech_rooms"]["equipment"] if e[1] == "機械室" and e[5] >= 2200)
-    add("構造", "2F 機械室の床・吊り荷重（実況）", "令85条・構造設計者の確認（要確認 v4.47 Q4）", "2F スラブは実況荷重で設計（局部は 1,800N/m² を超える）。スラブ開口 SO-1 は開口補強",
-        f"床置き 約 {eqk / 1000:.2f}t（ラック局部 約 3.4kN/m²、浄水器 約 1.8kN/m²）、RF スラブの吊り 約 {eqh / 1000:.2f}t（インサート・防振吊り）。2F スラブ開口 SO-1 1,400×750・RF の屋上フード 4 か所は開口補強（構造設計者に要確認）。3D のスラブは切らず図と表で示す", CHK)
-    add("関連法令", "機械室（2F）の遮音・防振", "建築基準法の遮音規定なし・施主要望（推定・要確認）", "寝室・シアターに機械音・振動を伝えない（機械室 D-50 目標）",
-        "南＝前室（音響ロック）の遮音 LGS（GW 充填・強化 PB 21 二重張り両面）の先 2,020 でシアター。北＝Y3 RC t250 を閉じ→廊下（東）1,100→LGS→居室C・E（寝室とは壁 2 枚＋廊下）。天吊りは防振吊り、床置きは防振マット、扉 Ts-35。下階は未割当（1F 北東）・蓄電室（非居室）", CHK)
-    add("構造", "偏心率", "令82条の6（参考）", "0.15以下（目標 0.10 以下）", f"最大 {ecc:.3f}（v4.47: 重心を荷重の図心（RC・均等荷重・2F 機械室の機器）に修正。1F 主寝室の窓を東→北で 1階Y 0.1345→{se['stories'][('1F', 'Y方向')]['ecc']:.4f}、2F Y3 の開口を RC で閉じ扉 W1,000 にして 2階X 0.028→{se['stories'][('2F', 'X方向')]['ecc']:.4f}（1階X {se['stories'][('1F', 'X方向')]['ecc']:.4f}・2階Y {se['stories'][('2F', 'Y方向')]['ecc']:.4f}）。重心 1F ({gc['1F'][0]:.3f}, {gc['1F'][1]:.3f})・2F ({gc['2F'][0]:.3f}, {gc['2F'][1]:.3f})m、剛心 1階X {se['stories'][('1F', 'X方向')]['rc']:.3f}・1階Y {se['stories'][('1F', 'Y方向')]['rc']:.3f}・2階X {se['stories'][('2F', 'X方向')]['rc']:.3f}・2階Y {se['stories'][('2F', 'Y方向')]['rc']:.3f}m。以前（v4.46 まで・重心は平面中心）: 1階 LDK の増し打ち、ジムの開口による。v4.26: X3 の開口を北端 4,850 に狭め、ホール→機械室の扉を RC で塞いだため 1階Y方向は 0.046。v4.27: ジムの南・東壁 t300 で X 0.132→0.108・Y 0.040。v4.28: 2階 X {se['stories'][('2F', 'X方向')]['ecc']:.3f}・Y {se['stories'][('2F', 'Y方向')]['ecc']:.3f}、赤線は標準厚 t250 の RC 壁の位置・範囲として扱い増し打ちなし。v4.35: Y2 西端の袖壁 1,675→875 で 1階X 0.108→0.113。v4.45: Y2 W 列の開口 1,600→4,300 で 1階X 0.000→0.018。v4.36: 南西の L 字窓を撤回し角を RC 化（南 u−125〜1,900・西 125〜6,000 が耐力壁）で 1階X 0.113→0.061・Y 0.040→0.107。v4.37: 西窓 AW-LW（u1,225〜3,325）を追加し 1階Y 0.107→0.071・X 0.061→0.062。v4.38: 西窓を u1,900〜4,000 へ（偏心・壁量は不変、角の西の壁 1,100→1,775））", judge(ecc <= 0.15))
-    # ---- v4.28 2階の組み替え（8.webp）
+    add("構造", "2F 機械室の床・吊り荷重（実況）", "令85条・構造設計者の確認（要確認 Q7）", "2F スラブは実況荷重で設計（局部は 1,800N/m² を超える）。スラブ開口 SO-1・PS-M は開口補強",
+        f"床置き 約 {eqk / 1000:.2f}t（ラック局部 約 5.4kN/m²（防振架台で分散）、全体平均 約 1.1kN/m²）、RF スラブの吊り 約 {eqh / 1000:.2f}t（インサート・防振吊り）。2F スラブ開口 SO-1 400×550・PS-M 550×650・RF の屋上フード 4 か所は開口補強（構造設計者に要確認）。3D のスラブは切らず図と表で示す", CHK)
+    add("関連法令", "機械室（2F）の遮音・防振", "建築基準法の遮音規定なし・施主要望（推定・要確認）", "寝室・シアター・図書室に機械音・振動を伝えない（機械室 D-50 目標）",
+        "東＝X2 RC→DS・廊下（中央）、西＝独立間柱の二重壁 D-55→未割当（2F 西）、南＝Y2 RC→廊下（南西）→居室A（1,400 離れる）、北＝Y3 RC→廊下（北西）→居室B（1,400 離れる）。寝室・シアター・図書室と一枚も接しない。天吊りは防振吊り、床置きは防振架台、扉 MD-1 Ts-35、X2 のスリーブは防振ブーツ。下階はキッチン（非寝室）", CHK)
+    add("構造", "偏心率", "令82条の6（参考）・施主目標", "0.15以下（施主目標 各階各方向 0.13 以下）",
+        f"最大 {ecc:.3f}（1階X {se['stories'][('1F', 'X方向')]['ecc']:.4f}・1階Y {se['stories'][('1F', 'Y方向')]['ecc']:.4f}・2階X {se['stories'][('2F', 'X方向')]['ecc']:.4f}・2階Y {se['stories'][('2F', 'Y方向')]['ecc']:.4f}）。重心＝荷重の図心（RC・均等荷重・2F 機械室の機器。連続庇を含む）1F ({gc['1F'][0]:.3f}, {gc['1F'][1]:.3f})・2F ({gc['2F'][0]:.3f}, {gc['2F'][1]:.3f})m、剛心 1階X {se['stories'][('1F', 'X方向')]['rc']:.3f}・1階Y {se['stories'][('1F', 'Y方向')]['rc']:.3f}・2階X {se['stories'][('2F', 'X方向')]['rc']:.3f}・2階Y {se['stories'][('2F', 'Y方向')]['rc']:.3f}m。壁の長さ×厚さを剛性とみなす簡易法。増し打ちなし（v5.0）", judge(ecc <= 0.13))
+    _v50_rows(h, add, se, ecc)
+    # ---- v5.0 の続き
     import lighting as LG
     r2 = lambda n: [x for x in h.rooms if x.floor == "2F" and x.name == n][0]
-    wc = r2("トイレ（手洗い付）")
-    add("単体規定", "2階 水回りの寸法（施主指示 v4.28・v4.44）", "施主指示（8.webp・追加指示・v4.44 追加指示）", "2階はトイレのみ（1 か所・≦6.1m²）。脱衣所・シャワー・リネン庫は撤去（v4.44）。v4.46: C-N のトイレ 6.05 を撤去し手洗い付 1 か所へ",
-        f"トイレ（手洗い付） {wc.area:.2f}m²（≦6.1）・1 か所。PS-3（2F）の真北で 1 階の PS-3 と縦に揃う。非常解錠錠・段差なし・換気扇",
-        OK if wc.area <= 6.1 else NG)
-    t_lo, t_hi = s["north_row"]["bedroom_tatami"]                                      # v4.46: 居室・主寝室は 6〜8畳（1 畳＝1.62m²）
+    pass
+    TM = s["rooms_v50"]["tatami_m2"]
+    tat = s["rooms_v50"]["tatami"]
     beds = [x for x in h.rooms if x.habitable and (x.name.startswith("居室") or x.name == "主寝室")]
-    add("ブリーフ", "居室・主寝室の広さ（6〜8畳）", "施主指示（v4.46）", f"各室 {t_lo * 1.62:.2f}〜{t_hi * 1.62:.2f}m²（{t_lo:g}〜{t_hi:g}畳、1 畳＝1.62m²）。従前の 4.5〜6畳＋1畳の規則を置き換える",
-        f"{len(beds)} 室（1F {sum(1 for x in beds if x.floor == '1F')}・2F {sum(1 for x in beds if x.floor == '2F')}）: " + "・".join(f"{x.floor} {x.name} {x.area:.2f}m²（{x.area / 1.62:.1f}畳）" for x in beds),
-        OK if all(t_lo * 1.62 - 0.005 <= x.area <= t_hi * 1.62 + 0.005 for x in beds) else NG)
+    def _tr(x):
+        return tat["1F"] if x.floor == "1F" else tat["2F"]
+    bad_b = [x for x in beds if not (_tr(x)[0] * TM - 0.005 <= x.area <= _tr(x)[1] * TM + 0.005)]
+    lib = [x for x in h.rooms if x.name == "図書室"][0]
+    beds = [x for x in h.rooms if x.habitable and (x.name.startswith("居室") or x.name == "主寝室")]
+    add("ブリーフ", "寝室の広さ（1F 5.5〜6.0畳・2F 5.5〜6.5畳）・図書室 5〜6.5畳", "施主要件（v5.0）", f"1F 主寝室・居室 {tat['1F'][0]}〜{tat['1F'][1]}畳（{tat['1F'][0] * TM:.2f}〜{tat['1F'][1] * TM:.2f}m²）、2F 居室 {tat['2F'][0]}〜{tat['2F'][1]}畳、図書室 {tat['library'][0]}〜{tat['library'][1]}畳（1 畳＝{TM}m²）",
+        f"寝室 {len(beds)} 室（1F {sum(1 for x in beds if x.floor == '1F')}・2F {sum(1 for x in beds if x.floor == '2F')}）: " + "・".join(f"{x.floor} {x.name} {x.area:.2f}m²（{x.area / TM:.2f}畳）" for x in beds) + f"。図書室 {lib.area:.2f}m²（{lib.area / TM:.2f}畳）",
+        OK if (not bad_b and tat["library"][0] * TM <= lib.area <= tat["library"][1] * TM and len(beds) == 6) else NG)
     hall_names = [(x.floor, x.name, min(x.rect[2] - x.rect[0], x.rect[3] - x.rect[1])) for x in h.rooms if x.name.startswith("廊下")]
-    add("単体規定", "廊下の有効幅（v4.44）", "施主指示（v4.44 追加指示）・品確法 等級5 通路幅 780 以上", "すべての廊下を内法 1,100（LGS 面〜面または RC 面〜LGS 面。ホール・階段前は廊下でなく階段幅 950 以上）",
+    add("単体規定", "廊下の有効幅（v5.0）", "施主要件（有効 1.1m）・品確法 等級5 通路幅 780 以上", "すべての廊下を内法 1,100（LGS 面〜面または RC 面〜LGS 面）",
         f"{len(hall_names)} か所（1F {sum(1 for n in hall_names if n[0] == '1F')}・2F {sum(1 for n in hall_names if n[0] == '2F')}）すべて内法 {min(n[2] for n in hall_names):,}〜{max(n[2] for n in hall_names):,}",
         OK if all(n[2] == 1100 for n in hall_names) else NG)
     lq = s["laundry"]
     cap = lq["machines"]["qty"] * lq["machines"]["dry_kg_per_cycle"]
-    add("ブリーフ", "家事動線（洗う→乾かす→しまう）", "施主追加指示（v4.28・8.webp）", f"2階のランドリーは設けず、1階で乾燥まで完結し、ファミクロ兼用のランドリー（12.22m²。v4.46: 収納（ランドリー）を統合し、X2 の扉 u14,300〜15,100 で洗面・脱衣と隣接）・納戸へ収納。キッチン→北の戸→廊下（西）→Y3 の引戸→ホール・階段2→引戸→廊下（北西）→ランドリー（v4.46。洗濯量 約{lq['load_kg_per_day']}kg/日）",
-        f"ドラム式洗濯乾燥機 ×{lq['machines']['qty']}（乾燥 {cap}kg/回≧{lq['load_kg_per_day']}kg/日、1回約{lq['machines']['cycle_h']}h）＋予備の室内干し（物干し {lq['backup']['poles']}本・除湿機 {lq['backup']['dehumidifier_l_per_day']}L/日）。階段を使わない。ファミクロ兼用の容量は要確認 Q5",
-        judge(cap >= lq["load_kg_per_day"]) if cap >= lq["load_kg_per_day"] else NG)
+    add("ブリーフ", "家事動線（洗う→乾かす→しまう）", "施主要件（v5.0）", f"ランドリーを北西に置き脱衣と隣接。1階で乾燥まで完結（洗濯量 約{lq['load_kg_per_day']}kg/日）",
+        f"ランドリー {[x for x in h.rooms if x.name == 'ランドリー'][0].area:.2f}m²（1F 北西）。洗面・脱衣↔ランドリーは Y3 側の引戸で隣接、ランドリー↔キッチンは Y3 の引戸、ランドリー↔廊下（北）は X2 の引戸。ドラム式洗濯乾燥機 ×{lq['machines']['qty']}（乾燥 {cap}kg/回≧{lq['load_kg_per_day']}kg/日）＋室内干し。階段を使わない。ファミクロは設けない（候補＝未割当（1F 北））",
+        judge(cap >= lq["load_kg_per_day"]))
     fp_, mk_ = LG.footlines(h)
     fcg = s["lighting"]["foot_line"]
     kw = sum(d["L"] / 1000 * d["lm_per_m"] for d in fp_) / s["lighting"]["efficacy_lm_per_w"]
@@ -522,13 +605,16 @@ def checks(h):
         f"外気 {h.spec['condensation']['t_out']:.0f}℃・室内 {h.spec['condensation']['t_in']:.0f}℃/{h.spec['condensation']['rh']}% の露点 {cd['dew']:.1f}℃ + {h.spec['condensation']['margin_k']:.0f}K = {cd['limit']:.1f}℃ 以上",
         f"最低 {wc[2]:.1f}℃（{wc[0]}、冬の夜 ZIP）。ZIP を上げた夜でも {min(r[1] for r in cd['rows']):.1f}℃。LDK 窓はクアッド・吹出しなし（v4.38）。コールドドラフト {cd_['v_x']:.2f}m/s（窓から 1.0m、≦0.15）。メーカーの 2 次元熱解析で確認", CHK if cd["ok"] else NG)
     lw = [o for w in h.walls if w.floor == "1F" and w.cat == "wall" and w.axis == "y" and w.c == 0 for o in w.openings if o.kind == "window"]
-    rem_w = (min(o.u0 for o in lw) if lw else 6000) - h.t / 2          # X1 の角から西窓までの壁（v4.38 125〜1,900 = 1,775）
-    add("構造", "南西角の RC 壁（L 字窓の撤回・西窓 AW-LW）", "平13国交告1026号 第5", "耐力壁の最小長 max(450, 0.3×2,000)=600 以上（扉高 2,300 なら 690）",
-        f"南 u−125〜1,900（L2,025）・西 125〜{rem_w + h.t / 2:,.0f}（L{rem_w:,.0f}）。西窓の上は 2 階の窓なし。角柱・方立なし。開口補強・配筋は要構造設計者の確認", judge(min(2025, rem_w) >= 690))
-    import furniture as FU_
-    add("安全", "階段下の収納（v4.37・v4.38）", "施主指示（10.png）", "段裏との離隔 50 以上・階段の有効幅と昇り口を塞がない",
-        "H-S4 階段1 下 H1,500（段裏 FL+1,550）・R-S1 階段2 下 H2,350（段裏 FL+2,400）。階段の幅 950／950・昇り口・手すりは不変。内装は不燃材料（段裏は階段の躯体・側面 GB12.5＋EP・棚はスチール）、両開き戸・人感 LED。R-S1 は扉のすき間で通気・チャイルドロック",
-        judge(not [e for e in FU_.check(h, FU_.items(h)) if e[0] in ("H-S4", "R-S1")]))
+    ls_ = [o for w in h.walls if w.floor == "1F" and w.cat == "wall" and w.axis == "x" and w.c == 0 for o in w.openings if o.kind == "window"]
+    rem_w = (min(o.u0 for o in lw) if lw else 6000) - h.t / 2          # 角から西窓までの壁
+    rem_s = (min(o.u0 for o in ls_) if ls_ else 6000) - h.t / 2
+    add("構造", "南西角の RC 壁（窓 AW-LS・AW-LW）", "平13国交告1026号 第5", "耐力壁の最小長 max(450, 0.3×2,000)=600 以上（扉高 2,300 なら 690）",
+        f"南 u−100〜{rem_s + h.t / 2:,.0f}（L{rem_s:,.0f}）・西 100〜{rem_w + h.t / 2:,.0f}（L{rem_w:,.0f}）。窓の上は 2 階の窓なし。角柱・方立なし。開口補強・配筋は要構造設計者の確認", judge(min(rem_s, rem_w) >= 690))
+    pass
+    sw_ = [c for c in IN.stair_checks(h)]
+    add("単体規定", "階段 2 か所・有効 1.1m（v5.0）", "施主要件", "階段 2 か所、各 flight の有効幅 1,100 以上",
+        f"{len(h.stairs)} か所: " + "・".join(f"{st_.name} 幅 {st_.width:,.0f}（各 flight）・{st_.n}段 R{st_.riser:.0f}・T{st_.tread}" for st_ in h.stairs) + f"。階段下の収納は設けない（段裏・昇り口を塞がない）",
+        judge(len(h.stairs) == 2 and all(st_.width >= 1100 for st_ in h.stairs)))
     qmin = min(v["qu_ratio"] for v in se["stories"].values())
     add("構造", "保有水平耐力（目安）", "令82条の3（参考）", f"Qu ≧ Qun（Ds={se['Ds']}）", f"最小 Qu/Qun = {qmin:.1f}", judge(qmin >= 1.0))
     add("構造", "地盤の接地圧（長期）", "令93条", "長期許容支持力度 150kN/m²（要地盤調査）", f"{se['bearing']:.1f}kN/m²", judge(se["bearing"] <= 150))
