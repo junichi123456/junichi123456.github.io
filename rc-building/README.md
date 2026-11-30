@@ -7,6 +7,8 @@
 
 固定資産税・都市計画税の概算評価（家屋の評価額・新築減額の適否・土地の住宅用地特例・10年の税額見込み）は [`docs/property_tax_assessment.md`](docs/property_tax_assessment.md)、検算スクリプトは [`docs/tax_calc.py`](docs/tax_calc.py) です。
 
+建物の外周+2m に西または南へ 7m を足した小敷地（約 507〜518m²）を買う場合の総費用は [`docs/land_option_v50.md`](docs/land_option_v50.md)、計算は [`finance/land_option.py`](finance/land_option.py) です。土地＋建物は 中×中で 3.84 億（西延長）／3.87 億（南延長）、推奨構成（R3・μ4%）の 50 年枯渇は 1.2% で、法規上は南延長を推奨します（西延長は玄関ポーチ・南の庇が 2m 帯に収まりません）。
+
 長期優良住宅の認定に向けた適合評価書は [`docs/long_life_housing.md`](docs/long_life_housing.md) を参照してください。
 
 ![外観CG（南東上空）](docs/cg_C02_aerial.jpg)
