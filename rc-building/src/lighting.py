@@ -15,12 +15,12 @@ import math
 from shapely.geometry import LineString, Point, box as sbox
 from shapely.ops import unary_union
 
-CODE = {"リビング・ダイニング": "LDK", "キッチン": "KIT", "玄関土間": "GEN", "ホール・階段1": "HS1", "ホール・階段2": "HS2", "ホール": "HAL",
+CODE = {"リビング・ダイニング": "LDK", "キッチン": "KIT", "玄関土間": "GEN", "階段": "STR", "ホール": "HAL",
         "ジム": "GYM", "ランドリー・室内干し": "LDY", "ファミリークローゼット": "FCL", "洗面・脱衣": "WSH", "脱衣所": "WSH", "書庫": "ARC", "浴室": "BTH", "シャワー": "SHW", "居室": "RM",
-        "WIC（主寝室）": "MWC", "WIC": "WIC", "シアター": "THR", "前室（音響ロック）": "ANT", "図書室": "LIB", "主寝室": "MBR", "廊下": "COR", "廊下（北東）": "CRE", "ランドリー（階段2前）": "LDF", "トイレ（手洗い付）": "TLH",
+        "WIC（主寝室）": "MWC", "WIC": "WIC", "シアター": "THR", "前室（音響ロック）": "ANT", "図書室": "LIB", "主寝室": "MBR", "廊下": "COR", "廊下（北東）": "CRE", "トイレ（手洗い付）": "TLH",
         "トイレ": "TLT", "機械室": "MCH",
         # v4.44 新しい室（部分一致のため長い名前を持つ。廊下・ホール・収納は室ごとに別の記号）。v4.46 で新間取りの室を追加
-        "玄関収納": "GST", "収納（ランドリー）": "LDS", "ホール（東）": "HLE", "階段1前": "S1F",
+        "玄関収納": "GST", "収納（ランドリー）": "LDS", "ホール（東）": "HLE",
         "廊下（中央）": "CRC", "廊下（北）": "CRN", "廊下（南西）": "CSW", "廊下（南中央）": "CSC", "廊下（西）": "CRW", "廊下（北西）": "CNW",
         "未割当（1F 西）": "UAW", "未割当（2F 南）": "UAS", "未割当（2F 北）": "UNN", "未割当（2F 北・奥）": "UNR", "未割当（1F 北東）": "UNE", "廊下（東）": "CRT", "廊下（西・前）": "CWF", "収納（北東）": "SNE", "収納（西）": "SWA", "収納（東）": "SEA",
         "PS-2": "PS2", "PS-3": "PS3", "納戸": "NND"}
@@ -303,13 +303,13 @@ def footlights(h):
         z1 = h.fl["1F"]
         zl = z1 + (s.half) * R                        # 踊場の床（1FL + 9R）
         for i in range(2, s.half, ft["every_steps"]):       # 下の flight 2,4,6,8 段
-            out.append(dict(stair=s.name, flight="下", step=i, p=[xm - 50, s.y_entry + dr * (i - 0.5) * T, z1 + i * R + hh], n=[-1, 0]))
-        # 踊場: 奥の LGS 間仕切の面（どちらも東の x1 側（LGS）の西面）
-        xl, nl = (s.x0, +1) if s.name == "階段1" else (s.x1, -1)       # v5.0 階段1 は西の LGS（x7,850）の東面（東は X3 の RC）、階段2 は東の LGS（x12,900）の西面
+            out.append(dict(stair=s.name, flight="下", step=i, p=[xm - 50, s.y_entry + dr * (i - 0.5) * T, z1 + i * R + hh], n=[-1, 0]))   # 手すり壁（LGS）の西面。v5.1 仕様は X3 の RC 面だが、足元灯は LGS 面に限る既存の規則（test_footlights_300）を優先
+        # 踊場: 東の LGS（主寝室との D-50）の西面。v5.1 は階段 1 か所で名前による分岐なし
+        xl, nl = s.x1, -1
         yl_mid = (s.y_turn + s.hole[3]) / 2
         out.append(dict(stair=s.name, flight="踊場", step=s.half, p=[xl, yl_mid, zl + hh], n=[nl, 0]))
         for j in range(2, s.half, ft["every_steps"]):       # 上の flight 2,4,6,8 段
-            out.append(dict(stair=s.name, flight="上", step=j, p=[xm + 50, s.y_turn - dr * (j - 0.5) * T, zl + j * R + hh], n=[+1, 0]))
+            out.append(dict(stair=s.name, flight="上", step=j, p=[xm + 50, s.y_turn - dr * (j - 0.5) * T, zl + j * R + hh], n=[+1, 0]))   # 手すり壁（LGS）の東面
     for i, f in enumerate(out, 1):
         f["id"] = f"{f['stair']}-F{i:02d}"
         f["floor"] = "1F"

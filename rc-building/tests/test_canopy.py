@@ -37,7 +37,7 @@ def test_canopy_geometry():
 def test_building_area_includes_canopy():
     h = house()
     a = h.building_area()
-    assert 236.5 < a < 237.8, a           # v5.0 間取りの作り直し: 壁芯 15.70×14.15m（v4.47 は 279.04）
+    assert 215.5 < a < 216.2, a           # v5.1 外形の縮小: 壁芯 14.40×13.95m（v5.0 は 236.5〜237.8、v4.47 は 279.04）
     assert a / (h.site.area / 1e6) < 0.60
 
 

@@ -154,7 +154,7 @@ def test_utilities_layout():
             if key == "sewer":                                          # v4.40 汚水の始点は建物の S 面（基礎立上りのスリーブ）、2 点目以降は建物から 1,000 以上
                 assert Point(g.coords[0]).distance(Point(7000, -245)) < 1 and all(Point(c).distance(bld) > 1000 for c in list(g.coords)[1:]), key
     water_end = Point(h.pipes["water"][0].coords[-1])
-    assert abs(water_end.x - 14800) < 1 and abs(water_end.y + 245) < 1
+    assert abs(water_end.x - 13900) < 1 and abs(water_end.y + 245) < 1      # v5.1 東辺が 1.30m 西へ動き、建物側の最後の区間だけ付け替え
     assert h.water_meter[1] < h.y_gate                                   # 量水器は門の外（検針で門を開けない）
     sw = h.pipes["sewer"][0]
     assert 30 < sw.length / 1000 < 35, sw.length                         # 建物出口から最終桝まで 約32m（v4.40）

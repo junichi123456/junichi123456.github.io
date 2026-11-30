@@ -70,8 +70,9 @@ def battery_room_draw(h, sh, t):
     sh.rect(*t(x0, y0), *t(x1, y1), "E-BATT")
     for e in _equip_by_id(h, "MB-"):
         sh.rect(*t(*e[3][:2]), *t(*e[3][2:]), "E-BATT" if "ラック" in e[2] else "E-PV", lineweight=35)
-    sh.text("蓄電室", t(14500, 7900), 1.6, "A-ROOM", "MIDDLE_CENTER")
-    sh.text(f"{h.battery_room.area:.1f}m²", t(14500, 7600), 1.3, "A-ROOM", "MIDDLE_CENTER")
+    xc = (x0 + x1) / 2
+    sh.text("蓄電室", t(xc, 7900), 1.6, "A-ROOM", "MIDDLE_CENTER")
+    sh.text(f"{h.battery_room.area:.1f}m²", t(xc, 7600), 1.3, "A-ROOM", "MIDDLE_CENTER")
 
 
 def gym_clearance_draw(h, sh, t):
@@ -79,7 +80,7 @@ def gym_clearance_draw(h, sh, t):
     cr = h.clearance_report()
     for g in iter_polygons(cr["zone"]):
         sh.pline([t(*p) for p in g.exterior.coords], "A-HIDDEN", closed=True)
-    sh.text(f"離隔帯 {cr['need']}", t(12700, 6300), 1.2, "A-TEXT", "MIDDLE_CENTER")
+    sh.text(f"離隔帯 {cr['need']}", t(12800, 6450), 1.2, "A-TEXT", "MIDDLE_CENTER")
     gl = h.spec["gym_layout"]["lanes"]
     r1, r2 = gl["R1"], gl["R2"]
     xm, yc = (r2[0] + r2[2]) / 2, (r1[1] + r1[3]) / 2
@@ -89,7 +90,7 @@ def gym_clearance_draw(h, sh, t):
     a = 0.9 * sh.S
     sh.line((ex, ey), (ex - a * 0.5, ey - a), "A-FLOW")
     sh.line((ex, ey), (ex + a * 0.5, ey - a), "A-FLOW")
-    sh.text("搬入 R1 W1,300 → R2 W900", t(11800, yc + 120), 1.2, "A-FLOW", "BOTTOM_CENTER")
+    sh.text("搬入 R1 W1,300 → R2 W900", t(10500, yc + 120), 1.2, "A-FLOW", "BOTTOM_CENTER")
 
 
 def _swing_leaf(sh, t2, hinge, open_dir, closed_dir, width, scale):
@@ -130,10 +131,10 @@ def machine_battery_detail(h, sh, number_xy, scale=100, floor="1F"):
     mr = h.spec["mech_rooms"]
     bx0, by0, bx1, by1 = h.battery_room.rect
     if floor == "1F":
-        wins = [(f"蓄電室（{h.battery_room.area:.2f}m²）― ジム北東（E-M 区画）。LGS 1h・特定防火設備（西の壁から外開き）（1:{scale}）", (12500, 6500, 15800, 9300))]
+        wins = [(f"蓄電室（{h.battery_room.area:.2f}m²）― ジム北東（E-M 区画）。LGS 1h・特定防火設備（西の壁から外開き）（1:{scale}）", (11500, 6500, 14800, 9300))]
     else:
         mrm = next(r for r in h.rooms if r.floor == "2F" and r.name == "機械室")
-        wins = [(f"機械室（2F 西中央 {mrm.area:.2f}m²）― 天吊りは破線・MD-1・SO-1・PS-M・屋上フード SR（1:{scale}）", (2300, 4900, 5900, 9300))]
+        wins = [(f"機械室（2F W-M 東 {mrm.area:.2f}m²）― 天吊りは破線・MD-1・SO-1・PS-M・屋上フード SR（1:{scale}）", (2200, 4800, 6300, 9300))]
     sh.text(f"拡大詳細 1:{scale}", (number_xy[0], number_xy[1] - 3), 2.0, "A-TEXT", paper=True)
     top = number_xy[1] - 8
     left0 = number_xy[0]
@@ -155,10 +156,9 @@ def machine_battery_detail(h, sh, number_xy, scale=100, floor="1F"):
         if floor == "1F":
             for wn in ("X4", "Y3"):
                 _rc_strip(h, sh, t2, "1F", {"X4": "E", "Y3": "Y3"}[wn], win, scale)
-            sh.text("ジム", t2(13600, 6750), 1.2, "A-ROOM", "MIDDLE_CENTER")
+            sh.text("ジム", t2(11750, 7900), 1.2, "A-ROOM", "MIDDLE_CENTER")
             sh.text("蓄電室", t2((bx0 + bx1) / 2, 7900), 1.2, "A-ROOM", "MIDDLE_CENTER")
             sh.text(f"{h.battery_room.area:.2f}m²", t2((bx0 + bx1) / 2, 7650), 1.0, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("廊下（北東）", t2(14000, 9350), 0.9, "A-ROOM", "MIDDLE_CENTER")
             sh.hatch_polys([sbox(*t2(bx0, by0), *t2(bx1, by1))], layer="E-BATT", pattern="ANSI31", spacing=2.0, color=1)
             sh.rect(*t2(bx0, by0), *t2(bx1, by1), "E-BATT")
             for w in h.battery_walls:                                     # 蓄電室の LGS 1h（特定防火設備の扉を抜く）
@@ -176,17 +176,14 @@ def machine_battery_detail(h, sh, number_xy, scale=100, floor="1F"):
             z = h.clearance_report()["zone"].intersection(sbox(x0, y0, x1, y1))
             for g in iter_polygons(z):
                 sh.pline([t2(*p) for p in g.exterior.coords], "A-HIDDEN", closed=True)
-            sh.text("離隔 800", t2(12850, 8300), 1.0, "A-TEXT", "MIDDLE_CENTER")
+            sh.text("離隔 800", t2(12700, 6450), 1.0, "A-TEXT", "MIDDLE_CENTER")
         else:
-            sh.text(f"機械室 {mrm.area:.2f}m²（2F）", t2(4050, 7300), 1.2, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("未割当（2F 西）", t2(1300, 7000), 0.9, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("廊下（南西）", t2(3500, 5000), 0.9, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("廊下（北西）", t2(3500, 9300), 0.9, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("DS", t2(6100, 6000), 0.9, "A-ROOM", "MIDDLE_CENTER")
+            sh.text(f"機械室 {mrm.area:.2f}m²（2F）", t2(3850, 7300), 1.2, "A-ROOM", "MIDDLE_CENTER")
+            sh.text("DS", t2(5800, 6000), 0.9, "A-ROOM", "MIDDLE_CENTER")
             for wn in ("X2", "Y2", "Y3"):
                 _rc_strip(h, sh, t2, "2F", wn, win, scale)
             for w in h.walls:                                              # 西の二重壁 D-55（t200）
-                if w.cat == "partition" and w.floor == "2F" and w.axis == "y" and abs(w.c - 2600) < 1:
+                if w.cat == "partition" and w.floor == "2F" and w.axis == "y" and abs(w.c - 2400) < 1:
                     sh.rect(*t2(w.c - w.t / 2, w.a), *t2(w.c + w.t / 2, w.b), "A-CUT-LGS")
             for did, room, op in h.mech_doors:                         # 機械室の扉 MD-1（X2、機械室＝西側へ内開き。蝶番は u0）
                 _swing_leaf(sh, t2, (op.wall.c - h.t / 2, op.u0), (-1, 0), (0, 1), op.width, scale)
@@ -268,12 +265,12 @@ def stair_marks(h, sh, t, floor):
             sh.text("DN", t(xb - 120, y0 + d * 400), 1.8, "A-STRS", "MIDDLE_RIGHT")
 
 
-FLOWS = {   # v5.0 動線（座標は layout_v50 の廊下・扉の中心）
-    "1F": [("回遊", [(8000, 4500), (8000, 3000), (7250, 3000), (7250, 5200), (7250, 9800), (11800, 9800), (11600, 12300), (8800, 12300), (7250, 9800)]),
-           ("家事", [(3000, 8000), (3950, 9150), (3950, 10000), (3350, 9850), (1700, 9850), (3950, 10000), (4400, 12000)]),
-           ("搬入", [(8550, -3000), (8550, 1500), (9000, 2500), (10300, 2850), (13000, 2850)])],
-    "2F": [("回遊", [(7250, 4300), (7250, 9800), (11800, 9800), (11600, 12300), (8800, 12300), (7250, 9800)]),
-           ("機械室", [(7500, 9800), (7500, 7500), (5400, 7500), (4600, 7500)])],
+FLOWS = {   # v5.1 動線（座標は layout_v51 の廊下・扉の中心）
+    "1F": [("回遊", [(6850, 3300), (6850, 9700), (9700, 9700), (9700, 13200), (11000, 13200), (11000, 10500)]),
+           ("家事", [(3000, 7800), (4050, 8300), (4050, 9100), (4050, 9800), (3450, 9750), (1700, 9750), (4050, 9800), (4350, 12000)]),
+           ("搬入", [(8150, -3000), (8150, 1500), (8150, 2850), (9000, 2850), (12000, 2850)])],
+    "2F": [("回遊", [(6850, 4300), (6850, 9700), (11000, 9700), (11000, 11300)]),
+           ("機械室", [(6850, 9500), (6850, 7600), (5800, 7600), (4600, 7600)])],
 }
 
 
@@ -710,6 +707,15 @@ def floor_plan(h, floor, number):
             if op.label:
                 opening_tag(sh, t, op, offset=650)
     stair_marks(h, sh, t, floor)
+    if floor == "1F":                                 # v5.1 階段下収納: 有効（h1.0〜1.6m）＝斜線、通路（h＞1.6m）＝点、閉鎖（h＜1.0m）＝×
+        from shapely.geometry import box as _sb
+        us_ = h.under_stair
+        for key_, pat, sp_ in (("count", "ANSI31", 1.2), ("aisle", "DOTS", 1.6), ("dead", "ANSI37", 1.4)):
+            zp = [_sb(*t(z["rect"][0], z["rect"][1]), *t(z["rect"][2], z["rect"][3])) for z in us_["zones"] if z[key_]]
+            if zp:
+                sh.hatch_polys(zp, layer="A-SYMB", pattern=pat, spacing=sp_)
+        sh.text(f"階段下収納 {us_['def1_area']:.2f}m²", t(10350, 13400), 1.5, "A-TEXT", "MIDDLE_CENTER")
+        sh.text(f"（天井高 1.0〜1.6m の部分。{us_['def1_vol']:.2f}m³）", t(10350, 13100), 1.3, "A-TEXT", "MIDDLE_CENTER")
     if floor == "2F":
         # 階段まわりの手すり壁（すき間なしのパネル）を塗りつぶしで示す
         from shapely.geometry import box as sbox
@@ -724,7 +730,7 @@ def floor_plan(h, floor, number):
     room_labels(h, sh, t, floor)
     flows(h, sh, t, floor)
     if floor == "1F":
-        sh.text(f"玄関ポーチ・外部階段 {h.ext_stair['n']}段", t(7600, -3600), 1.4, "A-TEXT", "MIDDLE_RIGHT")
+        sh.text(f"玄関ポーチ・外部階段 {h.ext_stair['n']}段", t(7200, -3600), 1.4, "A-TEXT", "MIDDLE_RIGHT")
         for cn in h.canopies:
             sh.rect(*t(cn[0], cn[1]), *t(cn[2], cn[3]), "A-HIDDEN")
         cs = h.canopies[0]
@@ -736,9 +742,9 @@ def floor_plan(h, floor, number):
         # 二重框・下足入れ
         g = h.genkan
         sh.line(t(g["doma"][0], g["doma"][3]), t(g["doma"][2], g["doma"][3]), "A-VIS", lineweight=35)
-        sh.text(f"框1 +{g['step']}", t(9800, 1850), 1.4, "A-TEXT", "TOP_CENTER")
-        sh.text(f"框2 +{g['step']}", t(9800, 2450), 1.4, "A-TEXT", "BOTTOM_CENTER")
-        sh.text(f"土間 1FL-{2 * g['step']}", t(8000, 600), 1.5, "A-TEXT", "MIDDLE_CENTER")
+        sh.text(f"框1 +{g['step']}", t(8500, 1850), 1.4, "A-TEXT", "TOP_CENTER")
+        sh.text(f"框2 +{g['step']}", t(8500, 2450), 1.4, "A-TEXT", "BOTTOM_CENTER")
+        sh.text(f"土間 1FL-{2 * g['step']}", t(7300, 1000), 1.5, "A-TEXT", "MIDDLE_CENTER")
         sh.rect(*t(*h.bench[:2]), *t(*h.bench[2:]), "A-VIS")
         sh.text("ベンチ", t((h.bench[0] + h.bench[2]) / 2, 800), 1.3, "A-TEXT", "MIDDLE_CENTER", rot=90)
         # ジム機器
@@ -759,7 +765,7 @@ def floor_plan(h, floor, number):
     cy = legend(sh, 285, cy - 1, [("A-CUT", f"RC壁 t={h.t:.0f}（耐力壁）", "hatch"), ("A-CUT-LGS", f"外断熱{h.spec['building']['insulation']}＋外装{h.spec['building']['cladding']}", "ins"),
                                     ("A-CUT-LGS", "乾式間仕切（LGS）t=100", "line"), ("A-GRID", "通り芯（壁芯）", "line"),
                                     ("A-FLOW", "動線（回遊・家事・搬入）", "line")])
-    notes = [("h", "計画の考え方（v5.0 間取りの全面作り直し）")]
+    notes = [("h", "計画の考え方（v5.1 シアター 14 畳・階段 1 か所・外形の縮小）")]
     seis = PF.seismic(h)["stories"]
     ecc_txt = "・".join(f"{f[0]}{n[0]} {v['ecc']:.3f}" for (f, n), v in seis.items())
     R_ = lambda f_, n_: next(r for r in h.rooms if r.floor == f_ and r.name == n_)
@@ -769,22 +775,22 @@ def floor_plan(h, floor, number):
         gen = sum(R_("1F", n_).area for n_ in ("玄関土間", "式台", "玄関ホール", "玄関収納"))
         tot1 = sum(r.area for r in h.rooms if r.floor == "1F") + h.battery_room.area
         notes += [("t", f"LDK {ldk_k:.2f}m²（{ldk_k / 1.62:.1f}畳）＝LD {R_('1F', 'リビング・ダイニング').area:.2f}m²（{R_('1F', 'リビング・ダイニング').area / 1.62:.1f}畳）＋キッチン {R_('1F', 'キッチン').area:.2f}m²（アイランド 2,700×1,000・動線 1,100）。玄関まわり {gen:.2f}m²（1F 有効面積 {tot1:.2f}m² の {gen / tot1 * 100:.1f}%）"),
-                  ("t", "回遊: 玄関ホール→廊下（中央）→廊下（北）→廊下（北東）→階段2→2F 廊下（北東）→廊下（北）→階段1→1F 廊下（北）。家事: キッチン↔ランドリー（Y3 の引戸）↔洗面・脱衣↔浴室（北西）"),
+                  ("t", "動線: 玄関ホール→廊下（中央）→廊下（北）→廊下（北東）→階段（1 か所・有効 1,200・踊場 1,350）→2F 廊下（北東）。家事: キッチン↔ランドリー（Y3 の引戸）↔洗面・脱衣↔浴室（北西）"),
                   ("t", f"ジム {R_('1F', 'ジム').area:.2f}m²（X3 より東）。搬入: 玄関→土間→式台→ホール→東へ約 2.5m→遮音ドア Ts-45 W1,200（X3 u2,250〜3,450）→ジム（R1 幅 1,300）。蓄電室 {h.battery_room.area:.2f}m²（内法 2,150×2,000・LGS 1h・外開き）と機器の離隔 {cr['min'][1]:,.0f}（≧800）"),
-                  ("t", "寝室 1F 2 室（主寝室・居室1）は RC X3＋階段2 で隔て、ランドリー・浴室・ジムと直接接しない。居室1 は 1 室に決定（北面 2 窓で足りる・N 行 +800 で延床 +約 25m²）"),
-                  ("t", "未割当（1F 北）は余剰面積。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h))),
+                  ("t", f"寝室 1F 2 室（主寝室・居室1）は RC X3＋階段で隔て、ランドリー・浴室・ジムと直接接しない。階段下収納 {h.under_stair['def1_area']:.2f}m²（天井高 1.0〜1.6m の部分。踊場の下。1F 廊下（北東）の戸から入る。床面積は階段に含む）"),
+                  ("t", "1F の未割当はなし（外形を決める階）。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h))),
                   ("t", f"偏心率（重心＝荷重の図心）: {ecc_txt}（各 ≦0.13）。壁量は各方向 ≧12cm/m²"),
-                  ("t", "要確認: ①1F の居室を 1 室とすること ②蓄電室の「南半分」の読み替え ③階段1 が南へ昇ること ④開口まわりの壁梁（構造設計者）⑤CG は未撮影（stale）"),
-                  ("t", "玄関: SICなし（玄関収納ウォークインに下足入れ）。二重框: 土間 1FL-360 → 式台 1FL-180 → ホール 1FL。階段1・2 とも R170・T250・20 段。廊下はすべて内法 1,100"),
+                  ("t", "要確認: ①1F の居室を 1 室とすること ②蓄電室の「南半分」の読み替え ③階段 1 か所の避難（避難用開閉窓・はしごの代替）④開口まわりの壁梁（構造設計者）⑤CG は未撮影（stale）"),
+                  ("t", "玄関: SICなし（玄関収納ウォークインに下足入れ）。二重框: 土間 1FL-360 → 式台 1FL-180 → ホール 1FL。階段は R170・T250・20 段。廊下はすべて内法 1,100"),
                   ("t", "ジム床: 5,000N/m²（提案）・浮き床。直天井（CH 約2,900）を推奨。窓は天井際の FIX 高窓（窓台 FL+2,000）に集約。排煙: LDK・ジムは機械排煙（令126条の3）。窓は全窓 FIX の樹脂サッシ・Low-E トリプル（LDK の 2 窓はクアッド）。南・東・西は外付け電動スクリーン"),
                   ]
     else:
-        notes += [("t", f"機械室 {R_('2F', '機械室').area:.2f}m²（2F 西中央。余剰のある階）。寝室・シアター・図書室と接しない。DS-1 に直結、屋上フード SR1〜4。天吊りは破線・扉 MD-1 Ts-35。シアター {R_('2F', 'シアター').area:.2f}m²（20.5畳。1F ジムの真上・浮き床）＋前室 {R_('2F', '前室（音響ロック）').area:.2f}m²（Ts-40→前室→Ts-50）"),
+        notes += [("t", f"機械室 {R_('2F', '機械室').area:.2f}m²（2F W-M 東。余剰のある階）。寝室・シアター・図書室と接しない。DS-1 に直結、屋上フード SR1〜4。天吊りは破線・扉 MD-1 Ts-35。シアター {R_('2F', 'シアター').area:.2f}m²（{R_('2F', 'シアター').area / 1.62:.1f}畳。1F ジムの真上・浮き床・座席 4＋4）＋前室 {R_('2F', '前室（音響ロック）').area:.2f}m²（Ts-40→前室→Ts-50）"),
                   ("t", "寝室 2F 4 室（居室A〜D）は 5.5〜6.5畳。図書室 5.9畳は居室A と LGS D-50＋壁面書架で接するのみ。2F の水回りはトイレ（手洗い付）1 か所だけ（浴室・シャワー・脱衣所・書庫なし）"),
-                  ("t", "未割当（2F 5 室）は余剰面積。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h)) + "。2F 南 14.95m² は南窓 2 つで将来 居室化できる"),
+                  ("t", "未割当（2F 4 室）は余剰面積。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h)) + "。2F 南 12.60m² は南窓 2 つ（うち 1 つは避難用開閉窓）で将来 居室化できる"),
                   ("t", f"偏心率（重心＝荷重の図心）: {ecc_txt}（各 ≦0.13）"),
                   ("t", "窓: 全窓 FIX（樹脂サッシ・Low-E トリプル、Uw≦0.90）。南・東・西は外付け電動スクリーン（M-03）。排煙は各居室の天井排煙口（機械排煙）"),
-                  ("t", "足元灯: 廊下・ホールの壁 床上300 に連続ライン（遠藤照明 Linear 第一候補・仮定値）。死角（曲がり角・戸口・階段口）の前後は警告区間。階段1・2 は吹抜けで手すり壁 H1,100（すき間なし）"),
+                  ("t", "足元灯: 廊下・ホールの壁 床上300 に連続ライン（遠藤照明 Linear 第一候補・仮定値）。死角（曲がり角・戸口・階段口）の前後は警告区間。階段は吹抜けで手すり壁 H1,100（すき間なし）"),
                   ]
     notes += [("t", "寸法: mm、面積: 壁芯内法の概算")]
     cy = side_panel(sh, 284, cy - 3, notes, width=118)
@@ -875,6 +881,11 @@ def elevations(h, number):
         zb = h.spec["facade_zones"]
         for zz in (zb["top_band"]["z"][0], *zb["floor_line"]["z"]):
             sh.line(t(min(us), zz), t(max(us), zz), "A-VIS")
+        for op_ in h.openings(exterior=True):                  # v5.1 避難用開閉窓の開閉記号（内倒しの V）
+            if "避難用開閉窓" in op_.name and op_.wall.side == view:
+                a_, b_ = (op_.u0, op_.u1) if view in ("S", "E") else (-op_.u1, -op_.u0)
+                sh.pline([t(a_, op_.z0), t((a_ + b_) / 2, op_.z1), t(b_, op_.z0)], "A-SYMB", lineweight=18)
+                sh.text("避難用開閉窓", t((a_ + b_) / 2, op_.z1 + 150), 1.3, "A-TEXT", "BOTTOM_CENTER")
         if view == "S":
             en = zb["entrance"]
             sh.rect(*t(en["x"][0], en["z"][0]), *t(en["x"][1], en["z"][1]), "A-VIS")
@@ -905,7 +916,7 @@ def elevations(h, number):
 def building_sections(h, number):
     sh = frame(h, number, "断面図（建物）", 100)
     o = h.outer_dims()
-    defs = [("A", "W", 7000.0, (75, 170), "A-A（X2–X3間、階段1を通る南北断面）"),
+    defs = [("A", "W", 9700.0, (75, 170), "A-A（x=9,700、階段 flight 1 と階段下収納を通る南北断面）"),
             ("B", "S", 1500.0, (75, 55), "B-B（Y1–Y2間、LDK・玄関土間・ジム搬入扉を通る東西断面）")]
     for key, view, c, paper, title in defs:
         uv = uv_fn(view)
@@ -929,6 +940,13 @@ def building_sections(h, number):
             sh.text(f"{name} {'+' if z else '±'}{z:,.0f}", t(xl - 700, z + 80), 1.6, "A-SYMB", "BOTTOM_RIGHT")
         sh.text("想定浸水深 FGL+1.0m", t(u_hi - 200, h.fgl + h.spec["site"]["flood_depth"] + 120), 1.5, "A-FLOOD", "BOTTOM_RIGHT")
         sh.text("床下 設備ピット", t((min(us) + max(us)) / 2, h.fl["1F"] - 800), 1.8, "A-TEXT", "MIDDLE_CENTER")
+        if key == "A":                                  # v5.1 階段下収納: 天井高 1.0m・1.6m の線（踊場の下 y12,500〜13,850 で収納、flight 2 の下は通路）
+            us_ = h.under_stair
+            ua, ub = uv(0, h.stairs[0].y_entry, 0)[0], uv(0, h.D - h.t / 2, 0)[0]
+            for hh_ in (us_["h_min"], us_["h_max"]):
+                sh.line(t(min(ua, ub), h.fl["1F"] + hh_), t(max(ua, ub), h.fl["1F"] + hh_), "A-SYMB", lineweight=25)
+                sh.text(f"h={hh_ / 1000:.1f}m", t(min(ua, ub) - 100, h.fl["1F"] + hh_), 1.4, "A-SYMB", "MIDDLE_RIGHT")
+            sh.text(f"階段下収納 {us_['def1_area']:.2f}m²（h1.0〜1.6m）", t((ua + ub) / 2, h.fl["1F"] + 300), 1.5, "A-TEXT", "MIDDLE_CENTER")
         grid_u = [(uv(0, g, 0)[0] if view == "W" else uv(g, 0, 0)[0], n) for g, n in zip(h.gy if view == "W" else h.gx,
                                                                                  h.gy_names if view == "W" else h.gx_names)]
         for u, n in grid_u:
@@ -940,7 +958,8 @@ def building_sections(h, number):
                               ("t", f"天井高 CH={h.ch['1F']:,}（破線）。天井懐にダクト・浮き床"),
                               ("t", f"1FL=GL+{h.fl['1F']:,}: 想定浸水深(FGL+1.0m)より上"),
                               ("t", "基礎: べた基礎 t=350＋地中梁（RC壁を基礎まで連続）"),
-                              ("t", f"階段: 蹴上 {h.stairs[1].riser:.0f} × {h.stairs[1].n}段、踏面 {h.stairs[1].tread}（階段1 は {h.stairs[0].tread}）、有効幅 950（令23条 住宅）")], width=105)
+                              ("t", f"階段 1 か所: 蹴上 {h.stairs[0].riser:.0f} × {h.stairs[0].n}段、踏面 {h.stairs[0].tread}、有効幅 各 flight {h.stairs[0].width:,.0f}・踊場 {h.stairs[0].landing_depth:,.0f}（令23条 住宅）"),
+                              ("t", f"階段下収納（A-A の h=1.0m／1.6m の線）: 天井高 1.0〜1.6m の部分 {h.under_stair['def1_area']:.2f}m²・{h.under_stair['def1_vol']:.2f}m³")], width=105)
     return sh
 
 

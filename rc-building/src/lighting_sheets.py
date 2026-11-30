@@ -110,7 +110,7 @@ def schedule_sheet(h, number):
              f"{len([l for l in lns])}列・約{tot_m:.0f}m・計{tot_lm / 10000:.1f}万lm", f"出力区分 {ln['classes_lm_per_m'][0]}〜{ln['classes_lm_per_m'][-1]} lm/m、効率 {cfg['efficacy_lm_per_w']} lm/W、全点灯 約{tot_lm / cfg['efficacy_lm_per_w'] / 1000:.1f}kW"],
             ["ダウンライト（弱）", f"φ75〜100 グレアレス、最大{cfg['downlight']['max_lm']}lm、{cfg['downlight']['kelvin'][0]}〜{cfg['downlight']['kelvin'][1]}K、Ra{cfg['downlight']['ra']}", f"{len(dls)}台", "夕方〜夜の補助灯（昼は消灯）"],
             ["足元灯", f"壁埋込 プレート{cfg['foot']['plate'][0]}×{cfg['foot']['plate'][1]}（出っ張り{cfg['foot']['protrude']}以下）、約{cfg['foot']['lm']}lm、{cfg['foot']['kelvin']}K、人感＋時刻、停電時自動点灯",
-             f"{len(ft)}台（階段1・2 各9台）", f"踏面から{cfg['foot']['height_from_tread']}、2段おき＋踊場"],
+             f"{len(ft)}台（階段 {len(ft)} 台）", f"踏面から{cfg['foot']['height_from_tread']}、2段おき＋踊場"],
             ["足元灯ライン（廊下・ホール）", f"v4.28 壁埋込の連続ライン（遠藤照明 Linear series 第一候補・型番／DALI／防塵は要確認）、通常 {cfg['foot_line']['base_lm_per_m']}lm/m・警告区間 {cfg['foot_line']['warn_lm_per_m']}lm/m、{cfg['foot']['kelvin']}K、床上{cfg['foot_line']['height']}・突出2以下（上面の埃溜まりなし）",
              f"{len(fp)}区間・約{sum(d['L'] for d in fp) / 1000:.0f}m・{sum(d['L'] / 1000 * d['lm_per_m'] for d in fp) / cfg['efficacy_lm_per_w']:.0f}W", f"夜間のみ・停電時は内蔵電池（仮定）。床面照度 {cfg['foot_line']['target_lx'][0]}〜{cfg['foot_line']['target_lx'][1]}lx（仮定）"]]
     y = sh.table(12, 268, [26, 100, 40, 40], rows, row_h=5.0, h=1.7)

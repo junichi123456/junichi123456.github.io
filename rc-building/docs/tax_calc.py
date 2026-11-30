@@ -3,7 +3,7 @@ import csv, os
 REPO = "/home/user/junichi123456.github.io/rc-building"
 
 # ---------- 1. 面積（現行モデル） ----------
-W, D = 15.70, 14.15  # 壁芯 m（v5.0: 長方形 15.70×14.15。v4.47 までは 16.25 角）
+W, D = 14.40, 13.95  # 壁芯 m（v5.1: 14.40×13.95。v5.0 は 15.70×14.15、v4.47 までは 16.25 角）
 floor = W * D
 total = 2 * floor
 rooms = list(csv.DictReader(open(f"{REPO}/dist/export/csv/rooms.csv", encoding="utf-8-sig")))

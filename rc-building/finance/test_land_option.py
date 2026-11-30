@@ -1,4 +1,4 @@
-"""小敷地（外周+2m＋西／南 7m）の試験（N=5,000）。pytest でも `python3 finance/test_land_option.py` でも動く。"""
+"""小敷地（外周+2m＋西／南 7m）の試験（N=5,000）。v5.1 外形縮小（14.40×13.95・延床 401.76）で期待値を更新。pytest でも `python3 finance/test_land_option.py` でも動く。"""
 import os
 import sys
 
@@ -18,31 +18,31 @@ def dep50(t, mu=0.04, rule="R3", k=0, b=0.4):
 
 
 def test_site_dims():
-    assert abs(lo.site_dims("A-W")["area"] - 506.8216) < 1e-3
-    assert abs(lo.site_dims("A-S")["area"] - 517.6716) < 1e-3
-    assert abs(lo.site_dims("A-0")["area"] - 376.3416) < 1e-3
+    assert abs(lo.site_dims("A-W")["area"] - 477.4116) < 1e-3
+    assert abs(lo.site_dims("A-S")["area"] - 480.5616) < 1e-3
+    assert abs(lo.site_dims("A-0")["area"] - 348.3316) < 1e-3
     bx, by = lo.building_dims()
-    assert abs(bx - 16.19) < 1e-6 and abs(by - 14.64) < 1e-6
+    assert abs(bx - 14.89) < 1e-6 and abs(by - 14.44) < 1e-6
     h = lo.house()
-    assert abs(lo.FLOOR_V50 - sum(h.floor_area(f) for f in h.floors)) < 0.01   # 定数が House と一致
-    assert abs(lo.FOOT_V50 - h.building_area()) < 0.01
+    assert abs(lo.FLOOR_V51 - sum(h.floor_area(f) for f in h.floors)) < 0.01   # 定数が House と一致
+    assert abs(lo.FOOT_V51 - h.building_area()) < 0.01
 
 
 def test_coverage_and_far():
     for k in ("A-W", "A-S"):
-        assert lo.FOOT_V50 / lo.site_dims(k)["area"] <= 0.60
-    assert lo.FOOT_V50 / lo.site_dims("A-0")["area"] > 0.60
+        assert lo.FOOT_V51 / lo.site_dims(k)["area"] <= 0.60
+    assert lo.FOOT_V51 / lo.site_dims("A-0")["area"] > 0.60
     for k in ("A-W", "A-S", "A-0"):
-        assert lo.FLOOR_V50 / lo.site_dims(k)["area"] <= 2.0
+        assert lo.FLOOR_V51 / lo.site_dims(k)["area"] <= 2.0
     jud = {r["項目"]: r["判定"] for r in lo.legal_checks("A-0")}
     assert jud["建ぺい率"].startswith("不適合")
     assert lo.legal_checks("A-W")[0]["判定"] == "適合"
 
 
 def test_building_and_land_cost():
-    for key, b in (("A-W", 28248), ("A-S", 28346), ("G", 33004), ("H", 28084)):
+    for key, b in (("A-W", 26151), ("A-S", 26234), ("G", 30969), ("H", 26047)):
         assert abs(lo.building_cost("中", key)[1] - b) <= 1, key
-    for key, l_ in (("A-W", 10168), ("A-S", 10352), ("G", 47972)):
+    for key, l_ in (("A-W", 9624), ("A-S", 9677), ("G", 47923)):
         assert abs(lo.land_side("中", key)[1] - l_) <= 1, key
 
 
@@ -54,11 +54,11 @@ def test_contingency_includes_fire_and_pv():
 
 
 def test_annual():
-    assert abs(lo.REPAIR - 109.66) < 0.01 and abs(lo.INSURANCE - 28.94) < 0.01
+    assert abs(lo.REPAIR - 99.16) < 0.01 and abs(lo.INSURANCE - 27.78) < 0.01
     ap = lo.annual_path("中", "中", "A-W")
     assert abs(ap["house_tax"][0] - 232 * lo.S_FLOOR) < 1e-9
     assert abs(ap["land_tax"] - pm.land_tax_resid(lo.site_dims("A-W")["res"], pm.LAND_EVAL_UNIT["中"])) < 1e-9
-    assert abs(lo.totals("中", "中", "A-W")["年額0"] - 331.0) < 0.5
+    assert abs(lo.totals("中", "中", "A-W")["年額0"] - 302.5) < 0.5
 
 
 def test_lumps_equivalence():
@@ -84,8 +84,8 @@ def test_infeasible():
 
 
 def test_fire_glass():
-    assert abs(lo.fire_glass("A-W") - 14.28) < 0.01
-    assert abs(lo.fire_glass("A-S") - 21.63) < 0.01
+    assert abs(lo.fire_glass("A-W") - 14.15) < 0.01
+    assert abs(lo.fire_glass("A-S") - 21.50) < 0.01
     assert lo.fire_glass("G") == 0.0
 
 

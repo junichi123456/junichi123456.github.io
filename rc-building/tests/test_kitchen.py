@@ -53,8 +53,8 @@ def test_island_kitchen():   # v5.0 アイランド（L 字・東カウンター
     h = house()
     its = {i.id: i for i in FU.items(h)}
     assert "KB-C2" not in its
-    assert its["KB-C"].rect == (800, 8400, 3400, 9000) and its["KB-F"].rect == (100, 8400, 800, 9000)
-    assert its["K-I1"].rect == (1300, 6300, 4000, 7300)   # アイランド 2,700×1,000。北 1,100・南 1,100・西 1,200・東 1,400
+    assert its["KB-C"].rect == (1000, 8300, 3500, 8900) and its["KB-F"].rect == (100, 8300, 1000, 8900)      # v5.1
+    assert its["K-I1"].rect == (1200, 6200, 3900, 7200)   # アイランド 2,700×1,000。北 1,100・南 1,100・西 1,100・東 1,300（v5.1）
 
 
 def test_pantry_removed():
@@ -63,7 +63,7 @@ def test_pantry_removed():
     ids = {i.id for i in FU.items(h)}
     assert "P-O1" not in ids and "KB-K" not in ids and "KS-W" not in ids      # v4.44: 西の目隠し収納 KS-W は撤去
     kit = next(r for r in h.rooms if r.name == "キッチン")
-    assert kit.rect == (100, 5200, 5400, 9050)      # v5.0: LDK＋キッチン 46.38m²＝28.6畳
+    assert kit.rect == (100, 5100, 5200, 8950)      # v5.1: LDK＋キッチン 44.12m²＝27.2畳
 
 
 if __name__ == "__main__":

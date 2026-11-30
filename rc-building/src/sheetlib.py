@@ -142,6 +142,9 @@ def window_symbol(sh, t, op):
         sh.pline([P(m - 40, c + 20), P(u1, c + 20)], "A-GLAZ", lineweight=25)
     else:
         sh.pline([P(u0, c), P(u1, c)], "A-GLAZ", lineweight=25)
+    if "避難用開閉窓" in op.name:                      # v5.1 内開き内倒し窓: 開閉記号（内側へ開く三角）
+        n = 350 if op.side in ("S", "W") else -350
+        sh.pline([P(u0, c), P(m, c + n), P(u1, c)], "A-GLAZ", lineweight=18)
 
 
 def opening_tag(sh, t, op, offset=750):

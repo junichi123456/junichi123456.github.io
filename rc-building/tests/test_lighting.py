@@ -70,7 +70,7 @@ def test_downlight_positions():
     lns = L.lines(h, its)
     dl = L.downlights(h, its, lns)
     cfg = h.spec["lighting"]["downlight"]
-    assert len(dl) > 40
+    assert len(dl) > 35      # v5.1 外形の縮小で 38 台（v5.0 は 40 台超）
     holes = [sbox(*s.hole) for s in h.stairs]
     for d in dl:
         x, y, z = d["p"]
@@ -88,7 +88,7 @@ def test_footlights_300():
     import lighting as L
     h = house()
     ft = L.footlights(h)
-    assert len(ft) == 18
+    assert len(ft) == 9      # v5.1 階段 1 か所（v5.0 は 2 か所で 18）
     for s in h.stairs:
         mine = [f for f in ft if f["stair"] == s.name]
         assert sum(f["flight"] == "下" for f in mine) == 4 and sum(f["flight"] == "上" for f in mine) == 4 and sum(f["flight"] == "踊場" for f in mine) == 1
@@ -109,7 +109,7 @@ def test_footline_hs3():
     fp, _ = L.footlines(h, its)
     assert not [d for d in fp if d.get("mount") == "家具"] and not [i for i in its if i.footline]
     # v4.44: 足元灯 105 本（1F 延長 21,783）。v4.45: 廊下（西）（1F）が増えて 109 本（1F 延長 24,160）
-    assert len(fp) == 98 and sum(d["L"] for d in fp if d["floor"] == "1F") == 20536      # v5.0 間取りの作り直し（廊下 7 か所・ホール）      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
+    assert len(fp) == 100 and sum(d["L"] for d in fp if d["floor"] == "1F") == 18970      # v5.0 間取りの作り直し（廊下 7 か所・ホール）      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
 
 
 def test_channels_schedule():
@@ -132,7 +132,7 @@ def test_glb_nodes():
     names = list(sc.geometry.keys())
     n_line = sum(n.startswith("照明器具|") and "|line_face|" in n for n in names)
     n_foot = sum(n.startswith("照明器具|") and "|foot_face|" in n for n in names)
-    assert n_line >= 40 and n_foot == 18, (n_line, n_foot)       # v4.43: 53→49（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.41: 55→53
+    assert n_line >= 40 and n_foot == 9, (n_line, n_foot)       # v4.43: 53→49（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.41: 55→53
     assert any(n.startswith("扉|1F|glass_door|GD-1@") for n in names) and any(n.startswith("扉|1F|glass_door|GD-2@") for n in names)
     assert any(n.startswith("台所小物|1F|stainless") for n in names)
     assert not any("hex" in n.lower() or "六角" in n for n in names)

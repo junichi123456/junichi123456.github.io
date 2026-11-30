@@ -67,7 +67,7 @@ def test_table_north_of_y2():
     its = {i.id: i for i in FU.items(h)}
     t = its["L-T1"]
     # v4.45: テーブルを LDK へ戻す（x1,450〜3,225・y2,725〜3,575）。Y2 の南面（5,300）まで 1,725、窓辺の収納 LDK-C1 の前面まで 1,500、西の LDK-C2 まで 275
-    assert t.room == "リビング・ダイニング" and t.rect == (1800.0, 2700.0, 3575.0, 3550.0) and 5000 - t.rect[3] >= 1200 and t.rect[1] - its["LDK-C1"].rect[3] >= 1200   # v5.0 Y2 の南面は 5,000
+    assert t.room == "リビング・ダイニング" and t.rect == (1550.0, 2500.0, 3325.0, 3350.0) and 4900 - t.rect[3] >= 1200 and t.rect[1] - its["LDK-C1"].rect[3] >= 1200   # v5.1 Y2 の南面は 4,900
     assert "L-P1" not in its and "L-K1" in its
     assert round(t.w) == h.spec["furniture"]["products"]["table_osb"]["w"] == 1775
     assert t.name.startswith("マテリア ダイニングテーブル OSB 177.5cm")
@@ -170,10 +170,10 @@ def test_storage_v50():
     """v5.0 間取りの作り直し: 階段下の収納・LD の L-K2/K3 は設けない。玄関収納はウォークイン（下足入れ G-S1）。"""
     h = house()
     its = {i.id: i for i in FU.items(h)}
-    assert its["L-K1"].rect == (100, 4550, 1000, 5000) and its["G-S1"].rect == (5600, 100, 5950, 2050)
+    assert its["L-K1"].rect == (100, 4450, 1000, 4900) and its["G-S1"].rect == (5400, 100, 5750, 2050)      # v5.1
     assert not ({"L-K2", "L-K3", "H-S4", "R-S1", "H-S3"} & set(its))
     assert FU.check(h, list(its.values())) == []
-    assert len(its) == 59
+    assert len(its) == 61      # v5.1: 階段下収納の可動棚 U-S1・U-S2 を追加（v5.0 は 59）
     assert its["LDK-C1"].slot is None and its["LDK-C2"].slot is None          # v4.38 クアッドで吹出しを廃止
     assert its["L-K1"].hjoint == 2200
 

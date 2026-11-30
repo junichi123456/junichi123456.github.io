@@ -40,37 +40,37 @@ cuts:
   Z1-21a: {slug: genkan, zone: Z1-21, floor: 1F, room: 玄関ホール, x: 6750, y: 3650, dir: S, look: "土間・玄関収納・玄関扉（v5.0 新間取り・未撮影）"}
   Z1-21b: {slug: genkan, zone: Z1-21, floor: 1F, room: 玄関ホール, x: 7750, y: 2250, dir: N, look: "GD-1 越しの LD・トイレの戸（v5.0 新間取り・未撮影）"}
   Z1-31a: {slug: gym, zone: Z1-31, floor: 1F, room: ジム, x: 11550, y: 2600, dir: E, look: "高窓・パワーラック（v5.0 新間取り・未撮影）"}
-  Z1-31b: {slug: gym, zone: Z1-31, floor: 1F, room: ジム, x: 12500, y: 4000, dir: W, look: "X3 の遮音ドア・ダンベルラック（v5.0 新間取り・未撮影）"}
+  Z1-31b: {slug: gym, zone: Z1-31, floor: 1F, room: ジム, x: 11650, y: 3200, dir: W, look: "X3 の遮音ドア・ダンベルラック（v5.0 新間取り・未撮影）"}
   Z1-12a: {slug: kitchen, zone: Z1-12, floor: 1F, room: キッチン, x: 3550, y: 5800, dir: N, look: "アイランド・背面カウンター・冷蔵庫（v5.0 新間取り・未撮影）"}
   Z1-12b: {slug: kitchen, zone: Z1-12, floor: 1F, room: キッチン, x: 3900, y: 7950, dir: S, look: "開口越しの LD・食卓・南窓の逆光（v5.0 新間取り・未撮影）"}
-  Z1-22a: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 7250, y: 5700, dir: N, look: "廊下（北）への開口・階段1 の戸（v5.0 新間取り・未撮影）"}
-  Z1-22b: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 7250, y: 9000, dir: S, look: "ホールへの開口（GD-2）（v5.0 新間取り・未撮影）"}
-  Z1-32a: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 12500, y: 4150, dir: S, look: "ジム全景・トレッドミル（v5.0 新間取り・未撮影）"}
+  Z1-22a: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 6850, y: 5700, dir: N, look: "廊下（北）への開口・階段下収納の戸（v5.0 新間取り・未撮影）"}
+  Z1-22b: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 6850, y: 8700, dir: S, look: "ホールへの開口（GD-2）（v5.0 新間取り・未撮影）"}
+  Z1-32a: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 11700, y: 4950, dir: S, look: "ジム全景・トレッドミル（v5.0 新間取り・未撮影）"}
   Z1-32b: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 11700, y: 2200, dir: N, look: "蓄電室の扉・ケーブルクロスオーバー（v5.0 新間取り・未撮影）"}
   Z1-13a: {slug: laundry, zone: Z1-13, floor: 1F, room: ランドリー, x: 4200, y: 12750, dir: S, look: "洗濯乾燥機・作業カウンター（v5.0 新間取り・未撮影）"}
-  Z1-13b: {slug: laundry, zone: Z1-13, floor: 1F, room: ランドリー, x: 3950, y: 9750, dir: E, look: "X2 の戸・物干し（v5.0 新間取り・未撮影）"}
-  Z1-23a: {slug: corr1n, zone: Z1-23, floor: 1F, room: 廊下（北）, x: 7250, y: 9650, dir: E, look: "廊下（北東）への開口・居室1 の戸（v5.0 新間取り・未撮影）"}
-  Z1-23b: {slug: corr1n, zone: Z1-23, floor: 1F, room: 廊下（北）, x: 9650, y: 9650, dir: W, look: "X2 の戸・未割当への戸（v5.0 新間取り・未撮影）"}
-  Z1-33a: {slug: master1, zone: Z1-33, floor: 1F, room: 主寝室, x: 14450, y: 11600, dir: W, look: "ベッド・北窓・戸（v5.0 新間取り・未撮影）"}
-  Z1-33b: {slug: master1, zone: Z1-33, floor: 1F, room: 主寝室, x: 14050, y: 13000, dir: S, look: "チェスト・戸（v5.0 新間取り・未撮影）"}
+  Z1-13b: {slug: laundry, zone: Z1-13, floor: 1F, room: ランドリー, x: 4350, y: 9900, dir: N, look: "X2 の戸・物干し（v5.0 新間取り・未撮影）"}
+  Z1-23a: {slug: corr1n, zone: Z1-23, floor: 1F, room: 廊下（北）, x: 6200, y: 9700, dir: E, look: "廊下（北東）への開口・居室1 の戸（v5.0 新間取り・未撮影）"}
+  Z1-23b: {slug: corr1n, zone: Z1-23, floor: 1F, room: 廊下（北）, x: 8200, y: 9700, dir: W, look: "X2 の戸・未割当への戸（v5.0 新間取り・未撮影）"}
+  Z1-33a: {slug: master1, zone: Z1-33, floor: 1F, room: 主寝室, x: 12300, y: 11200, dir: E, look: "ベッド・北窓・戸（v5.0 新間取り・未撮影）"}
+  Z1-33b: {slug: master1, zone: Z1-33, floor: 1F, room: 主寝室, x: 12150, y: 12800, dir: S, look: "チェスト・戸（v5.0 新間取り・未撮影）"}
   Z2-11a: {slug: library, zone: Z2-11, floor: 2F, room: 図書室, x: 1600, y: 800, dir: W, look: "本棚・窓下ベンチ（v5.0 新間取り・未撮影）"}
-  Z2-11b: {slug: library, zone: Z2-11, floor: 2F, room: 図書室, x: 1200, y: 1150, dir: E, look: "閲覧台・書架・居室A との壁（v5.0 新間取り・未撮影）"}
+  Z2-11b: {slug: library, zone: Z2-11, floor: 2F, room: 図書室, x: 1300, y: 1500, dir: N, look: "閲覧台・書架・居室A との壁（v5.0 新間取り・未撮影）"}
   Z2-21a: {slug: unassigned, zone: Z2-21, floor: 2F, room: 未割当（2F 南）, x: 6800, y: 1300, dir: N, look: "南窓・戸（v5.0 新間取り・未撮影）"}
   Z2-21b: {slug: unassigned, zone: Z2-21, floor: 2F, room: 未割当（2F 南）, x: 6800, y: 1300, dir: E, look: "遮音壁・X3（v5.0 新間取り・未撮影）"}
-  Z2-31a: {slug: theater, zone: Z2-31, floor: 2F, room: シアター, x: 12400, y: 5500, dir: S, look: "スクリーン（v5.0 新間取り・未撮影）"}
+  Z2-31a: {slug: theater, zone: Z2-31, floor: 2F, room: シアター, x: 11700, y: 4450, dir: S, look: "スクリーン（v5.0 新間取り・未撮影）"}
   Z2-31b: {slug: theater, zone: Z2-31, floor: 2F, room: シアター, x: 11600, y: 1350, dir: N, look: "ソファ・後壁（v5.0 新間取り・未撮影）"}
   Z2-12a: {slug: mech, zone: Z2-12, floor: 2F, room: 機械室, x: 4350, y: 6700, dir: S, look: "天吊りの空調・排煙機・調湿ユニット（v5.0 新間取り・未撮影）"}
   Z2-12b: {slug: mech, zone: Z2-12, floor: 2F, room: 機械室, x: 4250, y: 6300, dir: N, look: "MD-1・ラック（v5.0 新間取り・未撮影）"}
-  Z2-22a: {slug: corr2c, zone: Z2-22, floor: 2F, room: 廊下（中央）, x: 7250, y: 5300, dir: N, look: "吹抜け・手すり壁（v5.0 新間取り・未撮影）"}
-  Z2-22b: {slug: corr2c, zone: Z2-22, floor: 2F, room: 廊下（中央）, x: 7250, y: 9000, dir: S, look: "ホール（2F）（v5.0 新間取り・未撮影）"}
-  Z2-32a: {slug: ante, zone: Z2-32, floor: 2F, room: 前室（音響ロック）, x: 10900, y: 7250, dir: E, look: "遮音扉・シアターの壁（v5.0 新間取り・未撮影）"}
-  Z2-32b: {slug: ante, zone: Z2-32, floor: 2F, room: 前室（音響ロック）, x: 11900, y: 7250, dir: W, look: "廊下への扉（v5.0 新間取り・未撮影）"}
+  Z2-22a: {slug: corr2c, zone: Z2-22, floor: 2F, room: 廊下（中央）, x: 6850, y: 5700, dir: N, look: "吹抜け・手すり壁（v5.0 新間取り・未撮影）"}
+  Z2-22b: {slug: corr2c, zone: Z2-22, floor: 2F, room: 廊下（中央）, x: 6850, y: 8700, dir: S, look: "ホール（2F）（v5.0 新間取り・未撮影）"}
+  Z2-32a: {slug: ante, zone: Z2-32, floor: 2F, room: 前室（音響ロック）, x: 9700, y: 6000, dir: N, look: "遮音扉・シアターの壁（v5.0 新間取り・未撮影）"}
+  Z2-32b: {slug: ante, zone: Z2-32, floor: 2F, room: 前室（音響ロック）, x: 9700, y: 8500, dir: S, look: "廊下への扉（v5.0 新間取り・未撮影）"}
   Z2-13a: {slug: roomB, zone: Z2-13, floor: 2F, room: 居室B, x: 1300, y: 11650, dir: N, look: "北窓・ベッド（v5.0 新間取り・未撮影）"}
   Z2-13b: {slug: roomB, zone: Z2-13, floor: 2F, room: 居室B, x: 1250, y: 11600, dir: E, look: "戸・チェスト（v5.0 新間取り・未撮影）"}
   Z2-23a: {slug: corr2n, zone: Z2-23, floor: 2F, room: 廊下（北）, x: 8300, y: 9650, dir: W, look: "X2 の開口・居室B の戸（v5.0 新間取り・未撮影）"}
   Z2-23b: {slug: corr2n, zone: Z2-23, floor: 2F, room: 廊下（北）, x: 7300, y: 9650, dir: E, look: "X3 の開口・居室D の戸（v5.0 新間取り・未撮影）"}
-  Z2-33a: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 14450, y: 11600, dir: W, look: "ベッド・戸（v5.0 新間取り・未撮影）"}
-  Z2-33b: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 14150, y: 11650, dir: N, look: "北窓（v5.0 新間取り・未撮影）"}
+  Z2-33a: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 12300, y: 11200, dir: E, look: "ベッド・戸（v5.0 新間取り・未撮影）"}
+  Z2-33b: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 12150, y: 12800, dir: S, look: "北窓（v5.0 新間取り・未撮影）"}
 # 範囲外の室（施主が希望すれば c カットを足す）
 out_of_scope: [階段1・階段2, 玄関収納・収納・PS・DS, 廊下（北東・北西・南西）, トイレ（手洗い付）, 未割当（1F 北・2F 西・北西・北・東）, 居室1・居室A・居室D]   # v5.0 新間取りの範囲外（施主が希望すれば c カットを足す）
 # 設計上の問題（レンダー後に追記）。kind: 設計 / CG。confirm: 要施主確認
