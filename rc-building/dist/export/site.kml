@@ -310,8 +310,8 @@
 軒高TP_m: 117.3
 パラペット天端TP_m: 117.9
 階数: 2
-建築面積m2: 215.86
-面積m2: 215.01</description>
+建築面積m2: 206.82
+面積m2: 206.3</description>
         <ExtendedData>
           <Data name="区分">
             <value>建物</value>
@@ -341,17 +341,17 @@
             <value>2</value>
           </Data>
           <Data name="建築面積m2">
-            <value>215.86</value>
+            <value>206.82</value>
           </Data>
           <Data name="面積m2">
-            <value>215.01</value>
+            <value>206.3</value>
           </Data>
         </ExtendedData>
         <Polygon>
           <tessellate>1</tessellate>
           <outerBoundaryIs>
             <LinearRing>
-              <coordinates>139.340547634,35.667566421,0 139.340581591,35.66769317,0 139.340420713,35.667721616,0 139.340386756,35.667594867,0 139.340547634,35.667566421,0</coordinates>
+              <coordinates>139.340544393,35.667566994,0 139.340577644,35.66769111,0 139.340420007,35.667718983,0 139.340386756,35.667594867,0 139.340544393,35.667566994,0</coordinates>
             </LinearRing>
           </outerBoundaryIs>
         </Polygon>

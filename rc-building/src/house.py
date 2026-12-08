@@ -6,7 +6,8 @@ spec.yaml（設計条件）と data/site_gsi.json（国土地理院の地図・�
 座標: mm。原点 = 建物の X1・Y1 壁芯交点。X=東, Y=北, Z=上（Z=0 は設計GL＝南側道路面）。
 
 v5.0: 間取りは src/layout_v50.py の表から生成する（壁芯 15.70×14.15m の長方形）。v4.47 以前は docs/history/layout_v447.json（コードは git 履歴 392cdeb）。
-v5.1: シアター 14 畳・階段 1 か所（有効 1.2m）・階段下収納・外形 14.40×13.95m。表は src/layout_v51.py（v5.0 は docs/history/layout_v50.json、コードは git 履歴 27ca505）。
+v5.1: シアター 14 畳・階段 1 か所（有効 1.2m）・階段下収納・外形 14.40×13.95m（docs/history/layout_v51.json、コードは git 履歴 5148ecd）。
+v5.2: 室面積の縮小と外形 14.10×13.65m。表は src/layout_v52.py（v5.0 は docs/history/layout_v50.json、コードは git 履歴 27ca505）。。
 """
 from __future__ import annotations
 
@@ -279,12 +280,12 @@ class House:
         return w
 
     def _rooms_and_partitions(self):
-        """部屋割り（v5.1）: src/layout_v51.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
+        """部屋割り（v5.2）: src/layout_v52.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
 
-        壁芯 X1–X4 = 0 / 5,300 / 9,000 / 14,400、Y1–Y4 = 0 / 5,000 / 9,050 / 13,950。
-        列 W x100–5,200 ／ C x5,400–8,900 ／ E x9,100–14,300、行 S y100–4,900 ／ M y5,100–8,950 ／ N y9,150–13,850（区画内法）。
+        壁芯 X1–X4 = 0 / 4,800 / 8,500 / 14,100、Y1–Y4 = 0 / 4,800 / 8,850 / 13,650。
+        列 W x100–4,700 ／ C x4,900–8,400 ／ E x8,600–14,000、行 S y100–4,700 ／ M y4,900–8,750 ／ N y8,950–13,550（区画内法）。
         蓄電室は h.rooms に入れず h.battery_room（_battery_room）。"""
-        import layout_v51 as LV
+        import layout_v52 as LV
         self.LV = LV
         R, L = self._room, self._lgs
         short = {"トイレ（手洗い付）": "トイレ手洗", "PS・DS": "PS"}
@@ -310,7 +311,7 @@ class House:
         byname = lambda f, n: [r for r in self.rooms if r.floor == f and r.name == n][0]
         self.ldk = byname("1F", "リビング・ダイニング")
         kit = byname("1F", "キッチン")
-        self.ldk.label_at = (2900, 2500)
+        self.ldk.label_at = (2400, 2400)
         self.ldk.daylight_with = [kit]                         # 採光は LDK 全体（キッチンの窓を含む）
         self.ldk.daylight_area = self.ldk.area + kit.area
         self.ldk.daylight_name = "LDK（キッチン含む）"
@@ -320,7 +321,7 @@ class House:
         self.bench = tuple(g["bench"])
         self.gym = byname("1F", "ジム")
         self.theater = byname("2F", "シアター")
-        names = {("1F", "x", 10700, 1200): "UB 折戸（浴室）", ("1F", "y", 6250, 5300): "点検扉（DS）", ("2F", "y", 6250, 5300): "点検扉（DS）"}
+        names = {("1F", "x", 10625, 1100): "UB 折戸（浴室）", ("1F", "y", 5750, 5100): "点検扉（DS）", ("2F", "y", 5750, 5100): "点検扉（DS）"}
         self.mech_doors = []
         self.battery_walls = []
         for f, ax, c, a, b, t, doors, snd, note in LV.PARTS:
@@ -361,7 +362,7 @@ class House:
         """ジム機器（spec の gym_layout。蓄電室の外形との離隔 800・搬入路 R1・R2 に置かない）。(名称, 矩形, 高さ, 重量kg の目安)。"""
         self.equipment = [(n, tuple(r), hh, kg) for n, r, hh, kg in self.spec["gym_layout"]["equipment"]]
         self.equipment_cg = list(self.equipment)
-        self.treadmill_zone = (9200, 4800, 11150, 5300)           # トレッドミル後方の安全帯（v5.1）
+        self.treadmill_zone = (10850, 5050, 11350, 5950)           # トレッドミル後方の安全帯（v5.1）
 
     def _battery_room(self):
         """蓄電室（v5.0: 1F E-M 北東、ジムの北端）。h.rooms には入れず h.battery_room・h.battery_walls（LGS＋強化PB 1時間耐火、扉は特定防火設備）として別に持つ。
@@ -371,7 +372,7 @@ class House:
         f = "1F"
         iw, idp = b["inner"]
         self.battery_room = Room("蓄電室", f, (x0, y0, x1, y1), False, ((x0 + x1) / 2, (y0 + y1) / 2), 0, area_override=iw * idp / 1e6)
-        self.gym.label_at = (11700, 4000)
+        self.gym.label_at = (11300, 3000)
         fd = b["fire_door"]
         for ff, ax, c, a, b_, t, doors, snd, note in self.LV.PARTS:
             if snd != "1h":
@@ -424,10 +425,10 @@ class House:
         return op
 
     def _openings_rc(self):
-        """RC の扉・開口・窓（layout_v51.OPENINGS・WINDOWS の表から）。"""
+        """RC の扉・開口・窓（layout_v52.OPENINGS・WINDOWS の表から）。"""
         LV = self.LV
         gd = {(g["wall"], g["u"][0]): (k, g) for k, g in self.spec["glass_doors"].items() if k.startswith("GD-")}
-        swings = {"2F": {("Y3", 9200): (-1, 0), ("Y2", 9200): (-1, 0), ("X2", 7125): (-1, 0)}, "1F": {("X3", 2250): (1, 0)}}
+        swings = {"2F": {("Y3", 8700): (-1, 0), ("Y2", 8700): (-1, 0), ("X2", 6925): (-1, 0)}, "1F": {("X3", 2250): (1, 0)}}
         for f, wall, u0, u1, hh, name in LV.OPENINGS:
             key = (wall, u0)
             if f == "1F" and key in gd:
@@ -544,7 +545,7 @@ class House:
         n = 4
         r = rise / n
         T = 300
-        x0, x1 = 7550, 8750                 # v5.1 玄関ドア u7,600〜8,700 の中心に（階段幅 1.2m）。汚水の建物出口（x7,000）の管から 550 離れ（≧300）
+        x0, x1 = 7050, 8250                 # v5.1 玄関ドア u7,600〜8,700 の中心に（階段幅 1.2m）。汚水の建物出口（x7,000）の管から 550 離れ（≧300）
         y_land = -self.t / 2 - self.ins
         land_d = 2000
         self.boxes.append(Box(x0 - 250, y_land - land_d, self.fgl, x1 + 250, y_land, porch_z, "stair", level="EXT", tag="玄関ポーチ"))      # v5.1 袖 300→250（汚水管 x7,000 から 300 を確保）
@@ -679,8 +680,8 @@ class House:
         gm = ((gp0[0] + gp1[0]) / 2, (gp0[1] + gp1[1]) / 2)
         # アプローチ: 人用門扉 → カーポートの西 → 玄関の目隠し壁の東から回り込み、壁の内側で玄関階段に至る
         # 人用門扉から少し北で西へ寄せ、西の塀沿いを北へ（カーポートの西）
-        self.approach_line = LineString([(gm[0], gm[1] + 200), (gm[0], y_g + 1600), (10850, y_g + 3600), (10850, -13000), (13100, -9000),
-                                         (13100, -4300), (9100, -4300), (9100, self.porch[1])])
+        self.approach_line = LineString([(gm[0], gm[1] + 200), (gm[0], y_g + 1600), (10850, y_g + 3600), (10850, -13000), (12800, -9000),
+                                         (12800, -4300), (8600, -4300), (8600, self.porch[1])])
         self.approach = self.approach_line.buffer(750, cap_style=2, join_style=2)
         self._exterior_lights(gates)
         # 雨水貯留槽（西側の庭、地下・菜園の散水に利用）

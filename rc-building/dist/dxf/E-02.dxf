@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461375.1421875
+2461383.618888889
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461375.1432175925
+2461383.6199421296
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{796CFC3F-A631-4849-849B-B010FFD03C42}
+{B8035BBF-6A4C-49E0-9B82-254E0C2EB978}
   9
 $VERSIONGUID
   2
-{2B10AE62-CC03-4351-99A0-C0790A9AE475}
+{7DD694E5-892D-4BE1-96B2-33DEF289CC72}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -8725,7 +8725,7 @@ AcDbText
  40
 2.0
   1
-・外付けスクリーン 11台
+・外付けスクリーン 10台
   7
 JP
  11
@@ -13137,7 +13137,7 @@ AcDbText
  40
 1.9
   1
-161m²
+154m²
   7
 JP
  11
@@ -13169,7 +13169,7 @@ AcDbText
  40
 1.9
   1
-19
+25
   7
 JP
  11
@@ -13291,7 +13291,7 @@ AcDbText
  40
 1.9
   1
-166m²
+158m²
   7
 JP
  11
@@ -13323,7 +13323,7 @@ AcDbText
  40
 1.9
   1
-24
+25
   7
 JP
  11
@@ -13917,7 +13917,7 @@ AcDbText
  40
 2.1
   1
-全11台を個別・グループ（方位・室）で操作でき、位置を bot に返す。日没後の自動降下で光漏れを防ぐ（虫を寄せない、E-03）
+全10台を個別・グループ（方位・室）で操作でき、位置を bot に返す。日没後の自動降下で光漏れを防ぐ（虫を寄せない、E-03）
   7
 JP
  11
@@ -15063,7 +15063,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T03:24:45.607343+00:00
+1.4.5 @ 2026-12-08T14:51:12.634537+00:00
   0
 VISUALSTYLE
   5
@@ -21625,7 +21625,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-11-30T03:26:14.362998+00:00
+1.4.5 @ 2026-12-08T14:52:43.334064+00:00
   0
 ENDSEC
   0

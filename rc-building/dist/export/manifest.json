@@ -1,6 +1,6 @@
 {
  "version": "v4.32",
- "total_bytes": 12560442,
+ "total_bytes": 12570079,
  "files": [
   {
    "file": "kawazanyo_IFC4.ifc",
@@ -28,150 +28,6 @@
    "version": "v4.32",
    "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
    "note": "588 objects, 50559 vertices, 83043 faces"
-  },
-  {
-   "file": "csv/rooms.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 15782,
-   "sha256": "a4800e6ca3344f20b9f7e96df338513641eda3d09a573ddae72d13fbb56c197a",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "48 行"
-  },
-  {
-   "file": "csv/openings.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 8158,
-   "sha256": "036ce18f8669fbe89fa180ff24c89e47a7faf7aea76adbe8afb6aef04a093e37",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "54 行"
-  },
-  {
-   "file": "csv/fittings_schedule.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 1933,
-   "sha256": "bece2951018b62d6df65a9fe5dc966a180997edc192a325b9dccf538de4035f2",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "33 行"
-  },
-  {
-   "file": "csv/finishes.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 15884,
-   "sha256": "0747f3d116ad008dc50c220bc82ff704ba84f718464059a988d72680bef88c22",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "49 行"
-  },
-  {
-   "file": "csv/equipment.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 2202,
-   "sha256": "04a9c30d54f2f5d84f225e799bdae8765f06b5786d60a6dceec5e723024e85cf",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "22 行"
-  },
-  {
-   "file": "csv/lifeline.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 2961,
-   "sha256": "f308832bda672b4cb0d0a5b3185a2adbfbb246ea20e3c0d8b11d644027e9fa0d",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "14 行"
-  },
-  {
-   "file": "csv/lights.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 28250,
-   "sha256": "907665a1638a7fec86c406a90eeeeede4e914feba533f9547720d12a56e9392a",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "193 行"
-  },
-  {
-   "file": "csv/illuminance.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 2610,
-   "sha256": "55e8faea4127953b77406d614648f5e050d8b4874366b0ebd270eddea1198144",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "40 行"
-  },
-  {
-   "file": "csv/furniture.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 13840,
-   "sha256": "903c2bfce51fbd813d1f792cf126ca77baf4da615b801483c7067bab7173eca5",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "61 行"
-  },
-  {
-   "file": "csv/wall_quantity.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 250,
-   "sha256": "4eb26b72806a6218484f18de719117ed669e8dd1d13dfbf6ad392e67ea1c6be0",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "5 行"
-  },
-  {
-   "file": "csv/legal_checks.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 46665,
-   "sha256": "1e55abae6bfc633c36de49f45e7653a2676b4da216f9644ceb7cd57b433b0e50",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "164 行"
-  },
-  {
-   "file": "csv/network.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 4359,
-   "sha256": "961fc38fa52f6dc9ffee6cd42226627facfe2a4bad38f40fd695213fd53752a4",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "45 行"
-  },
-  {
-   "file": "csv/legend.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 1432,
-   "sha256": "a4b7d336a7de0c571360ff30f04ebd6d5c475351ec0a36b37e504e7e7bd74183",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "37 行"
-  },
-  {
-   "file": "schedules.xlsx",
-   "format": "XLSX",
-   "size": 90039,
-   "sha256": "90412bce9ede94ba569c5e140ba8af61c932266b8447383e3996d88dc892ffcd",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "13 シート"
-  },
-  {
-   "file": "site.geojson",
-   "format": "GeoJSON",
-   "size": 14718,
-   "sha256": "cfc17866e52ff462e25a9979da2bfeb852fe6fcc759344bd993fc7c0fe0c0925",
-   "version": "v4.32",
-   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
-   "note": "18 地物"
-  },
-  {
-   "file": "site.kml",
-   "format": "KML",
-   "size": 29319,
-   "sha256": "d126ad3fd08c2d8b166312b3393d56ae383fc095ea6ce5e4b471a9aa1ba0855a",
-   "version": "v4.32",
-   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
-   "note": "18 地物"
   },
   {
    "file": "model_3d.dxf",
@@ -217,7 +73,156 @@
    "version": "v4.32",
    "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
    "note": "glb_sha256=2f24a15189b3b037d1a42ee226f791b3615891d179afff693d8eeeb11cefc8c1"
+  },
+  {
+   "file": "csv/rooms.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 18324,
+   "sha256": "aaab06351b1bd2cf79ecbabfba18e146fc76835373f45fadb2b306c6a119906b",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "55 行"
+  },
+  {
+   "file": "csv/openings.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 8538,
+   "sha256": "9574011f4ece856726f09f63e76013a1a92cce574db4c9b77bba1a9f08a02c54",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "58 行"
+  },
+  {
+   "file": "csv/fittings_schedule.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 1924,
+   "sha256": "168e97f0673fdac97f67b2cb7c361e0ea37d706d6d13ec938607dace3e83f7c4",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "33 行"
+  },
+  {
+   "file": "csv/finishes.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 17300,
+   "sha256": "a705f1de958e1b3c7edd7258bfbf24eca9c32013ee0fe2d747f33d7d218fcacd",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "54 行"
+  },
+  {
+   "file": "csv/equipment.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 2045,
+   "sha256": "8a4736be2849122a079580e9c0ba59bf3c0def1b8314e68d03c1d35c0dea3466",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "20 行"
+  },
+  {
+   "file": "csv/lifeline.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 2961,
+   "sha256": "f308832bda672b4cb0d0a5b3185a2adbfbb246ea20e3c0d8b11d644027e9fa0d",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "14 行"
+  },
+  {
+   "file": "csv/lights.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 29196,
+   "sha256": "730a668e04b077c6f24c41f49671b2195654bee77b602dedaefdfef8763230b6",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "198 行"
+  },
+  {
+   "file": "csv/illuminance.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 2917,
+   "sha256": "19512c89d3a42f69c5a521d469e3cb3f24981b3338b572b17b8228787e1d00cf",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "45 行"
+  },
+  {
+   "file": "csv/furniture.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 14050,
+   "sha256": "7cc9c15414e2f53512809ab61d2a3e664af061c8313e06027b16d05d271c83c1",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "61 行"
+  },
+  {
+   "file": "csv/wall_quantity.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 250,
+   "sha256": "976b195996c2b5add8174af7cda8a911a1e7de464efb15a1f3cd35a1ca46e288",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "5 行"
+  },
+  {
+   "file": "csv/legal_checks.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 48167,
+   "sha256": "a949036ddcfbeb15ee4202eeef81dd3095bf16e9adce404e2978e4fda7b15cda",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "165 行"
+  },
+  {
+   "file": "csv/network.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 4415,
+   "sha256": "4911a25021a092e311ae16e6431506f625d7e399809da1043623999f72d22ec8",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "45 行"
+  },
+  {
+   "file": "csv/legend.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 1433,
+   "sha256": "2e9c62be6ef548507342b29cbbd3bc27a22e341d03ac34438d513df64884ab84",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "37 行"
+  },
+  {
+   "file": "schedules.xlsx",
+   "format": "XLSX",
+   "size": 92485,
+   "sha256": "9fbaa8cb6e5e60254cdc29ad44244f48185d8a1769d3a4476a4bff7e4a5a5bb9",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "13 シート"
+  },
+  {
+   "file": "site.geojson",
+   "format": "GeoJSON",
+   "size": 14717,
+   "sha256": "6f313c6802cf02127586e4c268016c1c73d473f0b845abbb837aa9629df27480",
+   "version": "v4.32",
+   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
+   "note": "18 地物"
+  },
+  {
+   "file": "site.kml",
+   "format": "KML",
+   "size": 29317,
+   "sha256": "efc8ce6b69e90319f73fa21fd9d571dce3394536488e595b227948d4c8b2b5d5",
+   "version": "v4.32",
+   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
+   "note": "18 地物"
   }
  ],
- "skipped": []
+ "skipped": [
+  {
+   "format": "3D DXF",
+   "reason": "失敗: ValueError: No available triangulation engine!"
+  }
+ ]
 }

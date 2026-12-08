@@ -28,7 +28,7 @@ def _find(label):
 
 
 def test_gd_position():
-    for label, wall_c, axis_u in (("GD-1", 5300, (2600, 3800)), ("GD-2", 5000, (6300, 7400))):   # v5.0 間取りの作り直し: GD-1 は X2（ホール↔LD）、GD-2 は Y2（ホール↔廊下（中央））
+    for label, wall_c, axis_u in (("GD-1", 4800, (2200, 3400)), ("GD-2", 4800, (5800, 6900))):   # v5.0 間取りの作り直し: GD-1 は X2（ホール↔LD）、GD-2 は Y2（ホール↔廊下（中央））
         r = _find(label)
         assert len(r) == 1, label
         w, op = r[0]
@@ -52,5 +52,5 @@ def test_gym_door_unchanged():
     """v5.0 間取りの作り直し: ジムの遮音ドア（Ts-45・W1,200）は X3（RC）の u2,250〜3,450、ジム側へ内開き・蝶番は南。拡張部・LGS 二重壁はない。"""
     h = house()
     ssd = [(w, op) for w in h.walls for op in w.openings if op.kind == "door" and "遮音ドア" in op.name and op.floor == "1F"]
-    assert [(w.c, w.cat, op.u0, op.u1, op.height) for w, op in ssd] == [(9000.0, "wall", 2250, 3450, 2300)]
+    assert [(w.c, w.cat, op.u0, op.u1, op.height) for w, op in ssd] == [(8500.0, "wall", 2250, 3450, 2300)]
     assert ssd[0][1].hinge == 0 and ssd[0][1].swing == 1

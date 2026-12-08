@@ -290,7 +290,7 @@ def test_csv_headers_and_rows(h, outdir):
     import csv
     from export import tables
     d, _ = outdir
-    exp = {"室": len(h.rooms), "建具": 54, "建具表": len(h.fittings), "設備": 22, "家具": 61, "壁量": 5, "ネットワーク": 45}      # v4.44: 家具 70→62・ネットワーク 46→45（SL-C8 を削除）。      # v4.32: network 表（AP 16・LAN 口 9 組・ラック機器 8・スリーブ 14）を追加
+    exp = {"室": len(h.rooms), "建具": 58, "建具表": len(h.fittings), "設備": 20, "家具": 61, "壁量": 5, "ネットワーク": 45}      # v4.44: 家具 70→62・ネットワーク 46→45（SL-C8 を削除）。      # v4.32: network 表（AP 16・LAN 口 9 組・ラック機器 8・スリーブ 14）を追加
     for name, hd in tables.HEADERS.items():
         p = d / "csv" / f"{tables.CSV_NAMES[name]}.csv"
         raw = p.read_bytes()
@@ -305,7 +305,7 @@ def test_csv_headers_and_rows(h, outdir):
     lns = LI.lines(h, its)
     n_light = len(lns) + len(LI.downlights(h, its, lns)) + len(LI.footlights(h)) + len(LI.footlines(h, its)[0])
     n = len(list(csv.reader((d / "csv" / "lights.csv").read_bytes().decode("utf-8-sig").splitlines()))) - 1
-    assert n == n_light == 193       # v4.46: 239→254（新しい廊下・寝室・機械室のライン・足元灯）。v4.45: 234→239（廊下（西）・廊下（北）・廊下（北・接続）・未割当のライン／足元灯、キッチンの再配置、トイレの削除）。v4.43: 239→212（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.42: 242→239（寝室の調光・書庫の照明への置換）。v4.41: 272→242（足元灯・ライン・ダウンライトの再配置）
+    assert n == n_light == 198       # v4.46: 239→254（新しい廊下・寝室・機械室のライン・足元灯）。v4.45: 234→239（廊下（西）・廊下（北）・廊下（北・接続）・未割当のライン／足元灯、キッチンの再配置、トイレの削除）。v4.43: 239→212（1F の居室A・WIC・FC の廃止、収納の組み替え）。v4.42: 242→239（寝室の調光・書庫の照明への置換）。v4.41: 272→242（足元灯・ライン・ダウンライトの再配置）
 
 
 def test_xlsx_matches_csv_and_summary(h, outdir):

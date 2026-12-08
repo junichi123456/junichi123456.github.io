@@ -29,7 +29,7 @@ if not BPY.exists():
 needs_bpy = pytest.mark.skipif(not BPY.exists() or not BM.MASTER.exists(), reason="bpy の入った python かマスターが無い")
 _C = {}
 # R1-03 は玄関土間 8.0㎡＋式台 1.7㎡（仕様書の 8.0 は土間のみ）
-AREAS = {'R1-01_ld': 24.5, 'R1-02_kitchen': 19.6, 'R1-03_doma': 4.9, 'R1-04_hall': 9.6, 'R1-05_gym': 46.0, 'R1-06_stair': 9.0, 'R1-10_battery': 4.3, 'R1-11_laundry': 8.0, 'R1-13_wash': 5.0, 'R1-14_bath': 10.2, 'R1-15_corr1': 3.9, 'R1-16_room1': 9.3, 'R1-17_master1': 9.1, 'R2-01_roomB': 9.3, 'R2-02_roomC': 9.1, 'R2-03_corr2w': 5.6, 'R2-04_roomD': 9.3, 'R2-05_roomA': 9.4, 'R2-07_theater': 22.6, 'R2-08_ante': 4.6, 'R2-10_library': 8.6, 'R2-15_corr2n': 3.9, 'R2-20_mech': 10.4, 'R2-21_sparesouth': 12.6}      # v5.0 間取りの作り直し: R 25 枚（ID は R1-xx_<slug>／R2-xx_<slug>）
+AREAS = {'R1-01_ld': 21.2, 'R1-02_kitchen': 17.7, 'R1-03_doma': 4.9, 'R1-04_hall': 5.3, 'R1-05_gym': 32.9, 'R1-06_stair': 8.8, 'R1-10_battery': 4.3, 'R1-11_laundry': 7.8, 'R1-13_wash': 4.5, 'R1-14_bath': 8.1, 'R1-15_corr1': 3.9, 'R1-16_room1': 8.2, 'R1-17_master1': 8.2, 'R2-01_roomB': 9.2, 'R2-02_roomC': 9.5, 'R2-03_corr2w': 5.1, 'R2-04_roomD': 9.2, 'R2-05_roomA': 9.2, 'R2-07_theater': 22.5, 'R2-08_ante': 4.6, 'R2-10_library': 8.3, 'R2-15_corr2n': 3.9, 'R2-20_mech': 10.4, 'R2-21_sparesouth': 7.0}      # v5.2 外形 14.10×13.65m の実測
 
 
 def ctx():

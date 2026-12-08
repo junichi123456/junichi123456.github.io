@@ -45,7 +45,7 @@ def test_pipes_not_under_concrete():
     assert cv["water_under"] < 1 and cv["sewer_under"] < 1 and abs(cv["sleeve_m"] - 1722) < 10, cv
     wl, sl = h.pipes["water"][0], h.pipes["sewer"][0]
     assert wl.intersection(h.dotcon).length == 0 and sl.intersection(h.dotcon).length == 0
-    assert abs(wl.length / 1000 - 28.9) < 0.1      # v5.1 建物側の最後の区間を x13,900 へ付け替え（v5.0 は 29.8）
+    assert abs(wl.length / 1000 - 28.59) < 0.1      # v5.2 28.9→28.59。 v5.1 建物側の最後の区間を x13,900 へ付け替え（v5.0 は 29.8）
     keys = ("目隠し壁", "ゴミ置き目隠し壁", "ゴミ収集ボックス", "外部階段", "玄関ポーチ")
     for b in h.boxes:
         if b.level == "EXT" and any(k in (b.tag or "") for k in keys):
@@ -53,23 +53,23 @@ def test_pipes_not_under_concrete():
             assert r.distance(wl) >= 300 and r.distance(sl) >= 300, (b.tag, r.distance(wl), r.distance(sl))
     assert wl.distance(sl) >= 1000
     assert h.pipe_strip.area > 0 and h.pipe_strip_fc.area > 0
-    assert abs(h.ext_storage["dotcon_area_parking"] - 200.0) < 0.05 and abs(h.ext_storage["dotcon_area"] - 814.94) < 0.05
+    assert abs(h.ext_storage["dotcon_area_parking"] - 200.09) < 0.05 and abs(h.ext_storage["dotcon_area"] - 815.03) < 0.05   # v5.2: アプローチを x13,100→12,800（給水管から離す）
     assert h.farm[0] == 15200 and h.farm[2] == 24200
 
 
 def test_sewer_exit():
     h = _get()["h"]
     sw = h.spec["utilities"]["sewer"]
-    assert sw["line"][0] == [7000, -245] and sw["exit_invert"] >= 80
+    assert sw["line"][0] == [6500, -245] and sw["exit_invert"] >= 80
     pr = MT.sewer_profile(h)
     inv = [p[3] for p in pr]
-    assert all(a > b for a, b in zip(inv, inv[1:])) and abs(inv[-1] + 319.4) < 1, inv
-    assert abs(MT.final_invert_15(h) + 433.5) < 2
+    assert all(a > b for a, b in zip(inv, inv[1:])) and abs(inv[-1] + 324.35) < 1, inv
+    assert abs(MT.final_invert_15(h) + 441.0) < 2
     s = h.pipes["sewer"][0]
     d = [s.project(Point(m)) for m in h.sewer_manholes]
     assert all(b - a <= 15000 + 1 for a, b in zip(d, d[1:]))
     assert Point(h.sewer_final).distance(Point(h.storm_final)) > 1000
-    assert abs(MT.sewer_length_m(h) - 32.4) < 0.1
+    assert abs(MT.sewer_length_m(h) - 32.88) < 0.1
 
 
 def test_pit_access():
@@ -124,10 +124,10 @@ def test_hatch_clearance():
 def test_envelope_tb():
     h = _get()["h"]
     tb, ea, be = PF.envelope_tb(h), PF.eta_ac(h), PF.bei_estimate(h)
-    assert abs(tb["UA_tb"] - 0.2475) < 0.001 and tb["UA_tb"] < 0.26      # v5.0 外断熱 125（U_wall 0.18）・長方形。外断熱 100 では 0.261      # v4.46: 窓 +7.56m² で 0.2448→0.2514（≦0.26）。以前: v4.44: 2F 南窓 4 か所を W1,200×H1,100 に拡大・窓の組み替えで 0.2412→0.2448。v4.43: 外形 16.25m 角・窓 3 削除 3 追加で 0.2392→0.2412。v4.41: 0.2377→0.2403（外皮が縮み、熱橋の割合が増える）。等級7（0.26）は維持
-    assert abs(ea["value"] - 0.873) < 0.01 and abs(be["bei"] - 0.3456) < 0.005      # v4.47: 主寝室の窓を東→北で ηAC 0.7172→0.7191・BEI 0.3277→0.3282。以前: v4.46: ηAC 0.615→0.717（北・東・西の窓の増）・BEI 0.3247→0.3277。以前: v4.44: ηAC 0.542→0.615（南窓の拡大）・BEI 0.3243→0.3247。v4.43: ηAC 0.531→0.542（2F 南・西に窓を追加し、東・北の窓を減らした）・BEI 0.3165→0.3243。v4.42: 居室E の西窓廃止で UA 0.2403→0.2392・ηAC 0.546→0.531・BEI 0.317→0.3165。v4.41: ηAC 0.53→0.55（居室D の窓縮小・居室E の窓が西へ）、BEI 0.310→0.317
-    assert abs(be["E_design"] - 97457) < 200 and abs(be["E_ref"] - 282013) < 500      # v4.47: 114230/348544→114595/349130。以前: v4.46
-    assert abs(PF.energy(h, PF.heat_load(h))["total"] - 16910.87) < 1      # v4.47: 18989.24→19026.68。以前: v4.46
+    assert abs(tb["UA_tb"] - 0.2474) < 0.001 and tb["UA_tb"] < 0.26      # v5.2: 0.2475→0.2474。v5.0 外断熱 125（U_wall 0.18）・長方形。外断熱 100 では 0.261      # v4.46: 窓 +7.56m² で 0.2448→0.2514（≦0.26）。以前: v4.44: 2F 南窓 4 か所を W1,200×H1,100 に拡大・窓の組み替えで 0.2412→0.2448。v4.43: 外形 16.25m 角・窓 3 削除 3 追加で 0.2392→0.2412。v4.41: 0.2377→0.2403（外皮が縮み、熱橋の割合が増える）。等級7（0.26）は維持
+    assert abs(ea["value"] - 0.860) < 0.01 and abs(be["bei"] - 0.3495) < 0.005      # v5.2: 外形 14.10×13.65（ηAC 0.873→0.860・BEI 0.3456→0.3495）。v4.47: 主寝室の窓を東→北で ηAC 0.7172→0.7191・BEI 0.3277→0.3282。以前: v4.46: ηAC 0.615→0.717（北・東・西の窓の増）・BEI 0.3247→0.3277。以前: v4.44: ηAC 0.542→0.615（南窓の拡大）・BEI 0.3243→0.3247。v4.43: ηAC 0.531→0.542（2F 南・西に窓を追加し、東・北の窓を減らした）・BEI 0.3165→0.3243。v4.42: 居室E の西窓廃止で UA 0.2403→0.2392・ηAC 0.546→0.531・BEI 0.317→0.3165。v4.41: ηAC 0.53→0.55（居室D の窓縮小・居室E の窓が西へ）、BEI 0.310→0.317
+    assert abs(be["E_design"] - 95634) < 200 and abs(be["E_ref"] - 273600) < 500      # v5.2: 97457/282013→95634/273600。 v4.47: 114230/348544→114595/349130。以前: v4.46
+    assert abs(PF.energy(h, PF.heat_load(h))["total"] - 16684.19) < 1      # v5.2: 16910.87→16684.19。 v4.47: 18989.24→19026.68。以前: v4.46
 
 
 def test_maintenance_plan():
@@ -145,7 +145,7 @@ def test_legal_long_life():
     ok = {0, 1, 3, 4, 5, 6, 10}
     for i, r in enumerate(ll):
         assert r["result"] == (house_legal.OK if i in ok else house_legal.CHK), (i, r["item"], r["result"])
-    assert len(rows) == 164 and sum(r["result"] == house_legal.CHK for r in rows) == 42 and not any(r["result"] == house_legal.NG for r in rows)
+    assert len(rows) == 165 and sum(r["result"] == house_legal.CHK for r in rows) == 42 and not any(r["result"] == house_legal.NG for r in rows)
 
 
 if __name__ == "__main__":

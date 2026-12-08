@@ -92,7 +92,7 @@ def draw_item(sh, t, it, h):
         for xs in (x0 + inset, x1 - inset - a):             # ロの字脚の位置（破線）
             sh.rect(*t(xs, y0 + 50), *t(xs + a, y1 - 50), "A-HIDDEN")
         sh.text(it.id, t(cx, cy + 120), 1.5, L, "MIDDLE_CENTER")
-        sh.text("OSB テーブル W1,775×D850（仮置き・寸法は仮定）", t(cx, cy - 130), 1.2, L, "MIDDLE_CENTER")
+        sh.text("OSB テーブル W1,700×D850（仮置き・寸法は仮定）", t(cx, cy - 130), 1.2, L, "MIDDLE_CENTER")
         return
     sh.rect(*t(x0, y0), *t(x1, y1), L)
     if k in ("tall", "tall_kitchen", "bookcase") or (k == "cabinet" and it.h > 800):
@@ -191,8 +191,8 @@ def furniture_plan(h, floor, number):
         z = h.treadmill_zone
         sh.rect(*t(z[0], z[1]), *t(z[2], z[3]), "A-HIDDEN")
         # 縦手すり
-        sh.circle(t(10168, 1898), 17.5, "A-FURN")
-        sh.text("縦手すり φ35", t(10075, 1898), 1.2, "A-TEXT", "MIDDLE_RIGHT")
+        sh.circle(t(9668, 1898), 17.5, "A-FURN")
+        sh.text("縦手すり φ35", t(9575, 1898), 1.2, "A-TEXT", "MIDDLE_RIGHT")
     # チェアの注記（引出線）
     ch = next((i for i in its if i.chair), None)
     if ch:
@@ -325,22 +325,22 @@ def kitchen_sheet(h, number):
         mb = FU.build_item(h, it)
         _elev_rects(mb, t1, 0, sh, "A-FURN", 25, zbase=FL)
     _elev_rects(KO.props(h), t1, 0, sh, "A-VIS", 13, zbase=FL)
-    sh.line(t1(1275, 0), t1(5400, 0), "A-CUT", lineweight=35)
+    sh.line(t1(1275, 0), t1(4700, 0), "A-CUT", lineweight=35)
     for zz, lab in ((900, "天板 FL+900（バックガード 50）"), (KO.RAIL_Z, "レール φ12 FL+1,300"), (KO.KNIFE_Z[0], "ナイフケース下端 FL+1,250（上端 1,550）"),
                     (KO.KS_TIERS[0], "吊り棚 下面 FL+1,538（天端 1,550・落下防止バー）"), (300, "底板 FL+300"), (600, "中段 FL+600")):
         sh.line(t1(1255, zz), t1(1355, zz), "A-SYMB")
         sh.text(lab, t1(1245, zz), 1.3, "A-TEXT", "MIDDLE_RIGHT")
-    sh.line(t1(1275, KO.SHELF_MAX_Z), t1(5400, KO.SHELF_MAX_Z), "A-SYMB")
-    sh.text("棚の高さ上限 FL+1,550", t1(5400, KO.SHELF_MAX_Z + 40), 1.3, "A-TEXT", "BOTTOM_RIGHT")
+    sh.line(t1(1275, KO.SHELF_MAX_Z), t1(4700, KO.SHELF_MAX_Z), "A-SYMB")
+    sh.text("棚の高さ上限 FL+1,550", t1(4700, KO.SHELF_MAX_Z + 40), 1.3, "A-TEXT", "BOTTOM_RIGHT")
     sh.text("冷蔵庫（W700×H1,800）＋上部ふさぎ板（ステンレス）", t1(1675, h.ch["1F"] + 80), 1.3, "A-TEXT", "BOTTOM_CENTER")
     sh.text("ふかし壁 KB-W（下 0〜900 耐汚染塗装、900〜天井 2,800 ステンレス一枚貼り）", t1(3300, h.ch["1F"] + 80), 1.3, "A-TEXT", "BOTTOM_CENTER")
-    sh.dim(t1(5450, 0), t1(5450, h.ch["1F"]), t1(5450, 0), 90, text=f"{h.ch['1F']:,}")
+    sh.dim(t1(4750, 0), t1(4750, h.ch["1F"]), t1(4750, 0), 90, text=f"{h.ch['1F']:,}")
     # (3) アイランド調理側（北面を北から見る）
     t3 = T(sh, (1275, 0), (62, 78))
     sh.text("(3) アイランド調理側（北面を北から見る）", (12, 118), 2.8, "A-TEXT", paper=True)
     mb = FU.build_item(h, its["K-I1"])
     _elev_rects(mb, t3, 0, sh, "A-FURN", 25, zbase=FL)
-    sh.line(t3(1275, 0), t3(3700, 0), "A-CUT", lineweight=35)
+    sh.line(t3(1275, 0), t3(3600, 0), "A-CUT", lineweight=35)
     sh.text("オープン棚（FL+300・600）まな板 2 枚を立てて置く", t3(2400, 1000), 1.3, "A-TEXT", "BOTTOM_CENTER")
     sh.text("IH＋ダウンドラフト／シンク下／食洗機の扉・点検パネルは機器のため残す", t3(2800, 1100), 1.3, "A-TEXT", "BOTTOM_LEFT")
     # (4) 露出する物の一覧・注記

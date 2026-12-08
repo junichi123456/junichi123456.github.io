@@ -48,8 +48,8 @@ def test_donation_not_overlapping_north_sidewalk():
 
 def test_coverage_far_values():
     _, rows, sm, _ = _get()
-    assert abs(sm["coverage"] * 100 - 8.90) < 0.01   # v5.1 壁芯 14.40×13.95m（建築面積 215.86m²。v5.0 は 9.77 前後、v4.43: 壁芯 16.25m 角（建築面積 279.04m²。v4.42 は 12.88）, sm["coverage"]
-    assert abs(sm["far"] * 100 - 16.56) < 0.01   # v5.1 延べ 401.76m²（v4.43: 延べ 528.13m²（v4.42 は 24.53）, sm["far"]
+    assert abs(sm["coverage"] * 100 - 8.52) < 0.01   # v5.2 壁芯 14.10×13.65m（建築面積 206.82m²）。v5.1 壁芯 14.40×13.95m（建築面積 215.86m²。v5.0 は 9.77 前後、v4.43: 壁芯 16.25m 角（建築面積 279.04m²。v4.42 は 12.88）, sm["coverage"]
+    assert abs(sm["far"] * 100 - 15.86) < 0.01   # v5.2 延べ 384.93m²。v5.1 延べ 401.76m²（v4.43: 延べ 528.13m²（v4.42 は 24.53）, sm["far"]
     ng = [r for r in rows if r["result"] == house_legal.NG]
     assert not ng, ng
     items = {r["item"]: r for r in rows}

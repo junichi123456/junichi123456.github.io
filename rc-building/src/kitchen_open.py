@@ -162,7 +162,7 @@ def props(h):
     mb = FS.MB()
     st, cr, bk, ow, ap, gl = "stainless", "ceramic", "steel_black", "case_oak", "appliance_white", "glass_clear"
     real = mb
-    mb = _Shift(real, -1500.0, -3050.0)            # v5.1: 背面側の一式を KB-C（x1,000〜3,500・y8,300〜8,900）に合わせる（旧座標 x2,500〜・y11,350〜）
+    mb = _Shift(real, -1500.0, -3250.0)            # v5.2: 背面側の一式を KB-C（x1,000〜3,500・y8,100〜8,700）に合わせる（旧座標 x2,500〜・y11,350〜）
     # ---- KB-C 下部の棚（x 2500〜5300、y 11350〜11950）
     zm = FL + KB_SHELF_Z[1] + KB_SHELF_T          # 中段の上面
     zb = FL + KB_SHELF_Z[0] + KB_SHELF_T          # 底板の上面
