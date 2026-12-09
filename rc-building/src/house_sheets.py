@@ -64,16 +64,20 @@ def _equip_by_id(h, prefix):
 
 
 def ob1_draw(h, sh, t, note=True):
-    """屋外蓄電池 OB-1（v5.4。キャビネット W400×L1,200・基礎・給電線 battery_feed）。A-02X・A-02Z の配置図に描く。"""
+    """屋外蓄電池 OB-1（v5.5: 21kWh 級×2 台・カーポート東脇・架台 FGL+1,200・基礎・点検ステップ・ガードパイプ・給電線 battery_feed）。A-02X・A-02Z の配置図に描く。"""
     ob = h.outdoor_battery()
-    x0, y0, x1, y1 = ob["rect"]
+    for u in ob["units"]:
+        x0, y0, x1, y1 = u["rect"]
+        sh.hatch_polys([sbox(*t(x0, y0), *t(x1, y1))], solid=True, color=1, layer="E-BATT")
+        sh.rect(*t(x0, y0), *t(x1, y1), "E-BATT")
     px0, py0, px1, py1 = ob["pad"]
-    sh.hatch_polys([sbox(*t(x0, y0), *t(x1, y1))], solid=True, color=1, layer="E-BATT")
-    sh.rect(*t(x0, y0), *t(x1, y1), "E-BATT")
     sh.rect(*t(px0, py0), *t(px1, py1), "E-BATT", lineweight=25)
+    sx0, sy0, sx1, sy1 = ob["step"]
+    sh.rect(*t(sx0, sy0), *t(sx1, sy1), "E-BATT", lineweight=18)
+    sh.pline([t(*p) for p in ob["guard"]], "E-BATT", linetype="DASHED", lineweight=25)
     sh.pline(t.pts(h.spec["lifeline"]["power"]["battery_feed"]), "E-POWER", lineweight=25)
     if note:
-        sh.text("屋外蓄電池 OB-1（16kWh 級・LFP）", t(x0 - 300, (y0 + y1) / 2), 1.4, "A-TEXT", "MIDDLE_RIGHT")
+        sh.text(f"屋外蓄電池 OB-1（{ob['nominal_kwh']}kWh 級・LFP・{len(ob['units'])} 台、架台 FGL+{ob['base_z']:,}）", t(23350, -14700), 1.4, "A-TEXT", "BOTTOM_CENTER")
 
 
 def gym_clearance_draw(h, sh, t):
@@ -234,7 +238,7 @@ def stair_marks(h, sh, t, floor):
             sh.text("DN", t(xb - 120, y0 + d * 400), 1.8, "A-STRS", "MIDDLE_RIGHT")
 
 
-FLOWS = {   # v5.2 動線（座標は layout_v54 の廊下・扉の中心。v5.2 から不変）
+FLOWS = {   # v5.2 動線（座標は layout_v55 の廊下・扉の中心。v5.2 から不変）
     "1F": [("回遊", [(6350, 3300), (6350, 9500), (9200, 9500), (9200, 13000), (10500, 13000), (10500, 10300)]),
            ("家事", [(2800, 7600), (3750, 8100), (3750, 8850), (3750, 9550), (3000, 9550), (1500, 9550), (3750, 9550), (4100, 11800)]),
            ("搬入", [(7650, -3000), (7650, 1500), (7650, 2850), (8500, 2850), (11000, 2850)])],
@@ -1258,7 +1262,7 @@ def energy_sheet(h, number):
             ["合計 年間発電量", f"{en['pv_kwp']:.1f}kWp・{en['pv_gen']:,.0f} kWh（需要の {en['pv_gen'] / en['total'] * 100:.0f}%）"],
             ["全量自家消費（逆潮流なし）", f"自家消費 {sc['self']:,.0f}kWh（{sc['sc_rate'] * 100:.0f}%）・出力抑制 {sc['curtail']:,.0f}kWh・買電 {sc['grid']:,.0f}kWh（自給率 {sc['ss_rate'] * 100:.0f}%）"],
             ["拡張後（予約ゾーン RZ）", f"RZ {h.pv_reserve.area / 1e6:.0f}m² → {en['rz_kwp']:.1f}kWp・{en['rz_gen']:,.0f}kWh（影3%は推定）。合計 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh（需要の {en['pv_gen_ext'] / en['total'] * 100:.0f}%）"],
-            ["蓄電池（停電時）", f"屋外 OB-1 {bsz['nominal']:.0f}kWh 級: D モード {bsz['rows']['D']['kwh']:.1f}kWh/日 日射ゼロ 新品 {bsz['hours_no_sun'][('D', 'new')]:.1f}h／末期 {bsz['hours_no_sun'][('D', 'eol')]:.1f}h、12 月平均の PV {bsz['pv']['carport']['avg']:.1f}kWh/日（カーポート {bsz['pv']['carport']['kwp']:.1f}kWp のみ。全体 {bsz['pv']['now']['kwp']:.1f}kWp は {bsz['pv']['now']['avg']:.1f}）＞ D {bsz['rows']['D']['kwh']:.1f}。停電予約 {bsz['reserve_kwh']}kWh"]]
+            ["蓄電池（停電時）", f"屋外 OB-1 {bsz['nominal']:.0f}kWh 級: D モード {bsz['rows']['D']['kwh']:.1f}kWh/日 日射ゼロ 新品 {bsz['hours_no_sun'][('D', 'new')]:.1f}h／末期 {bsz['hours_no_sun'][('D', 'eol')]:.1f}h／末期・低温 {bsz['hours_no_sun'][('D', 'eol_cold')]:.1f}h（2 日）、12 月平均の PV {bsz['pv']['carport']['avg']:.1f}kWh/日（カーポート {bsz['pv']['carport']['kwp']:.1f}kWp のみ。全体 {bsz['pv']['now']['kwp']:.1f}kWp は {bsz['pv']['now']['avg']:.1f}）＞ D {bsz['rows']['D']['kwh']:.1f}。停電予約 {bsz['reserve_kwh']}kWh"]]
     sh.text("(5) 必要発電量 — 日よけ付き菜園（ソーラーパーゴラ）＋3台用ソーラーカーポート", (200, y2 - 6), 2.8, "A-TEXT", paper=True)
     y2 = sh.table(200, y2 - 9, [62, 140], rows, row_h=5.0, h=2.0)
     side_panel(sh, 200, y2 - 6, [("t", "本館とは構造的に分離した独立架台（鉄骨・軒高2.8m・南向き10°）。パネルを列状にすき間をあけて並べ（被覆率70%）、光と雨を下の菜園・庭に落とす。営農型太陽光（ソーラーシェアリング）やソーラーパーゴラとして実例がある"),
@@ -1276,7 +1280,7 @@ def energy_sheet(h, number):
     crows = [["ケース", "自家消費", "出力抑制", "買電", "自家消費率"]]
     for lab, kw in (("0 蓄電池を日常に使わない・給湯は夜", dict(band=0, hw_day=False, heat_shift=0)),
                     ("1 ＋給湯を昼に", dict(band=0, heat_shift=0)),
-                    ("2 ＋蓄電池（停電予約 4.8kWh より上）", dict(heat_shift=0)),
+                    (f"2 ＋蓄電池（停電予約 {bsz['reserve_kwh']:g}kWh より上）", dict(heat_shift=0)),
                     ("3 ＋暖房の30%を昼に（基本・新品）", {}),
                     ("3e 同・蓄電池の寿命末期", dict(eol=True)),
                     (f"4 ＋将来EV {ev:g}kWh/日", dict(ev=ev))):
@@ -2067,7 +2071,7 @@ def _integrated_items(h):
         (f"縦樋 ×{len(ex['canopy']['downpipes'])}", "西系統→貯留槽・東系統→浸透桝", "A-02", [tuple(p) for p in ex["canopy"]["downpipes"]]),
         ("防犯カメラ ×2（門）", "赤外線 940nm", "A-02D",
          [(h.gates[1][1][0] - 300, h.y_gate + 400), (h.gates[0][2][0] + 300, h.y_gate + 400)]),
-        ("屋外蓄電池 OB-1", f"{h.spec['battery']['nominal_kwh']}kWh 級・LFP・施錠キャビネット（カーポート脇）", "A-02Z", ctr(h.outdoor_battery()["rect"])),
+        ("屋外蓄電池 OB-1", f"{h.spec['battery']['nominal_kwh']}kWh 級・LFP・施錠キャビネット {len(h.spec['battery']['units'])} 台（カーポート東脇・架台 FGL+{h.spec['battery']['base_z']:,}）", "A-02Z", ctr(h.outdoor_battery()["rect"])),
         ("将来ソーラー予約ゾーン", f"{h.pv_reserve.area / 1e6:.1f}m²（塀内面から1.3m）", "A-02Z", [(h.pv_reserve_a.centroid.x, h.pv_reserve_a.centroid.y - 2500)]),
         ("雨水貯留槽（密閉・防虫）", f"{h.spec['exterior']['retention_tank_m3']}m³・パーゴラの下へ移設", "A-02Z", ctr(h.tank)),
     ]
@@ -2555,7 +2559,7 @@ def lifeline_sheet(h, number):
             ("建物南面で基礎スリーブ（止水）→ 床下ピット → 未割当（1F 東）→ 2F 機械室", (13000, -245), (15600, -1800)),
             ("PCS（カーポートの柱）", (13000, -19400), (13000, -21200)),
             ("主分電盤・特定負荷分電盤（2F 機械室）", (12400, 9500), (17500, 10500)),
-            ("屋外蓄電池 OB-1（16kWh 級・LFP）・蓄電 PCS 一体。給電 PE φ50 → 幹線 HH（新設）", (12600, -18200), (10900, -16200)),
+            ("屋外蓄電池 OB-1（42kWh 級・LFP・2 台）・ハイブリッド PCS 9.9kW 内蔵。下端 FGL+1,200。給電 PE φ50 → 幹線 HH（通信管と交差 上下 0.3m）", (23375, -16450), (26500, -13000)),
             ("PCS（パーゴラ東端・屋外）", (-9000, 15000), (-7000, 13500)),
             ("PV AC 配線 → 西面スリーブ。雨水管と交差（上下 0.3m）", (-4000, 16000), (-2800, 17500)),
             ("HH（予約ゾーン）と予備管路 PE φ65×2 → パーゴラの溝へ合流", (-9500, 9000), (-8000, 8000)),
@@ -2614,9 +2618,9 @@ LIFELINE_STANDARDS = [
     ["桝の間隔", "管内径の120倍以下（φ150 で18m）、起点・曲がり・合流に設置", "施行令 第8条", "最大 9.1m（適合）"],
     ["汚水桝と雨水桝", "法定値なし（推定: 1.0m 以上・別系統）", "市の排水設備基準（要確認）", "1.6m"],
     ["最終桝", "境界から1m 以内（推定）", "八王子市 排水設備（要確認）", "約1.9m（ゴミ置きの目隠し壁の北。要確認）"],
-    ["系統連系（逆潮流なし）", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等が要る", "電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701（要確認）", "売電しない。受電点の CT で PCS を負荷追従制御・RPR で停止。PCS 合計 35.4kW（PV 29.5＋蓄電 5.9。v5.2 は 49.5kW）。小規模事業用電気工作物の届出・使用前自己確認（要確認）"],
-    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・東京都火災予防条例（閾値・条番号とも要確認）", "屋外 16kWh 級 → 10kWh 超の届出・離隔の要否を所轄消防署（八王子消防署）と事前協議"],
-    ["蓄電池（建築基準法）", "建築設備（法2条3号）。専用の離隔規定は見当たらない（要確認）", "—", "屋外設置のため区画は設けない（v5.4。屋内の電池は MC-9 の内蔵電池のみ）"],
+    ["系統連系（逆潮流なし）", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等が要る", "電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701（要確認）", "売電しない。受電点の CT で PCS を負荷追従制御・RPR で停止。PCS 合計 39.4kW（PV 29.5＋蓄電 9.9。v5.4 は 35.4kW、v5.2 は 49.5kW）。小規模事業用電気工作物の届出・使用前自己確認（要確認）"],
+    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・東京都火災予防条例（閾値・条番号とも要確認）", "屋外 42kWh 級（21kWh 級×2・架台 FGL+1,200）→ 20kWh 超の届出・位置構造（離隔・認証品の緩和）を八王子消防署と事前協議。建物から約 17m、カーポートから 1.0m"],
+    ["蓄電池（建築基準法）", "建築設備（法2条3号）。専用の離隔規定は見当たらない（要確認）", "—", "屋外設置のため区画は設けない（v5.4・v5.5。屋内の電池は MC-9 の内蔵電池のみ）。浸水対策で架台は下端 FGL+1,200"],
     ["排煙の予備電源", "30分以上", "令126条の3（告示の適合は要確認）", "特定負荷に排煙機"],
 ]
 
@@ -2662,7 +2666,7 @@ def lifeline_tables(h, number):
     _flow_line(sh, [(cx[1] + W, r1 - 4.5), (cx[2], r1 - 4.5)])
     _flow_line(sh, [(cx[2] + W, r1 - 4.5), (cx[3], r1 - 4.5)])
     _flow_box(sh, cx[2], r2, W, H_, "蓄電 PCS（ハイブリッド・屋外）", "E-BATT")
-    _flow_box(sh, cx[3], r2, W, H_, "屋外蓄電池 16kWh 級（LFP・OB-1）", "E-BATT")
+    _flow_box(sh, cx[3], r2, W, H_, "屋外蓄電池 42kWh 級（LFP・OB-1・2 台）・PCS 9.9kW", "E-BATT")
     _flow_line(sh, [(cx[2] + W / 2, r1 - H_), (cx[2] + W / 2, r2)])
     _flow_line(sh, [(cx[2] + W, r2 - 4.5), (cx[3], r2 - 4.5)], "E-BATT")
     _flow_box(sh, cx[2], r3, W, H_, "特定負荷分電盤（2F 機械室）")
@@ -2683,22 +2687,22 @@ def lifeline_tables(h, number):
     sh.text("屋外蓄電池 OB-1 の自立時間（日射ゼロ・初日固定 %.1fkWh 控除後）" % bs["fixed_kwh"], (X0, yy), 2.2, "A-TEXT", paper=True)
     sh.text("参考: 7日分の公称 = 必要値 ÷ (DoD 0.9 × SOH 0.8 × 効率 0.95 = %.3f)" % bs["factor"], (X0, yy - 3), 1.6, "A-TEXT", paper=True)
     yy -= 3
-    rows = [["ケース", "kWh/日", "OB-1 新品", "OB-1 寿命末期", "7日 参考 公称"]]
+    rows = [["ケース", "kWh/日", "新品", "寿命末期", "末期・低温", "予約のみ", "7日 参考 公称"]]
     for k in "CD":
         r = bs["rows"][k]
-        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", f"{bs['hours_no_sun'][(k, 'new')]:.1f} 時間", f"{bs['hours_no_sun'][(k, 'eol')]:.1f} 時間", f"{r['nominal']:.0f}kWh"])
+        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", f"{bs['hours_no_sun'][(k, 'new')]:.1f} 時間", f"{bs['hours_no_sun'][(k, 'eol')]:.1f} 時間", f"{bs['hours_no_sun'][(k, 'eol_cold')]:.1f} 時間", f"{bs['hours_no_sun'][(k, 'reserve')]:.1f} 時間", f"{r['nominal']:.0f}kWh"])
     for k in "AB":
         r = bs["rows"][k]
-        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", "—", "—", f"{r['nominal']:.0f}kWh"])
-    yy = sh.table(X0, yy - 3, [50, 16, 28, 30, 28], rows, row_h=4.6, h=1.7)
+        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", "—", "—", "—", "—", f"{r['nominal']:.0f}kWh"])
+    yy = sh.table(X0, yy - 3, [46, 14, 22, 24, 24, 22, 24], rows, row_h=4.6, h=1.7)
     a = bs["autonomy"]
     fmt = lambda v: "収支プラス" if v is None else f"約{v:.1f}日"
-    notes = [("t", f"v5.4: 停電 7 日（200kWh 級）の要件は撤廃（要確認 Q1）。OB-1 {bs['nominal']:.0f}kWh 級は日射ゼロで D モード 新品 {bs['hours_no_sun'][('D', 'new')]:.1f}h／寿命末期 {bs['hours_no_sun'][('D', 'eol')]:.1f}h。晴れの日は PV（12 月平均 カーポートのみ {bs['pv']['carport']['avg']:.1f}kWh/日）が D の {bs['rows']['D']['kwh']:.1f}kWh/日を上回り継続。停電予約 {bs['reserve_kwh']}kWh は日常に使わない。排煙の予備電源は MC-9（2F 機械室）が別に持つ。"),
+    notes = [("t", f"v5.5: 停電 2 日（D モード・寿命末期・低温で {bs['design']['hours']:.1f}h）。OB-1 {bs['nominal']:.0f}kWh 級・停電予約 {bs['reserve_kwh']:g}kWh（予告なし停電で D {bs['hours_no_sun'][('D', 'reserve')]:.1f}h、気象警報連動で満充電）。v5.4 の 16kWh・v5.2 の 200kWh／7 日は撤廃。晴れの日は PV（12 月平均 カーポートのみ {bs['pv']['carport']['avg']:.1f}kWh/日）が D の {bs['rows']['D']['kwh']:.1f}kWh/日を上回り継続。排煙の予備電源は MC-9（2F 機械室）が別に持つ。"),
              ("t", f"12月に太陽光で毎日充電する場合（日射は年の5.5%・曇天は平均の20%、推定）。D モード: 全体 平均日 {fmt(a[('D', 'now')]['avg'])}・曇天 {fmt(a[('D', 'now')]['cloudy'])}、カーポートのみ 平均日 {fmt(a[('D', 'carport')]['avg'])}・曇天 {fmt(a[('D', 'carport')]['cloudy'])}。防災モード C: 全体 平均日 {fmt(a[('C', 'now')]['avg'])}・曇天 {fmt(a[('C', 'now')]['cloudy'])}。")]
     yy = side_panel(sh, X0, yy - 4, notes, width=176)
     sh.text("要確認（追加）", (X0, yy - 1), 2.4, "A-TEXT", paper=True)
     chk = ["1 南側道路の電柱・通信柱・公共汚水/雨水桝・配水管の位置と深さ、分流式か", "2 地中電線の埋設深さ（電技解釈120条の改正）と離隔", "3 東京都水道局の土被り・量水器位置",
-           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 屋外蓄電池（10kWh 超）の火災予防条例上の閾値・届出・離隔（八王子消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 35.4kW（蓄電 PCS を含むか）",
+           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 屋外蓄電池（42kWh・20kWh 超）の火災予防条例上の閾値・届出・離隔（八王子消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 39.4kW（蓄電 PCS を含むか）",
            "7 地上置きパネルの建築物該当性", "8 MC-9（排煙用予備電源盤）の認定品・容量", "9 ジム機器の移動の了承（施主）", "10 現地の浸透試験（雨水貯留槽の要否）"]
     side_panel(sh, X0, yy - 6, [("t", "　".join(chk))], width=176)
     return sh

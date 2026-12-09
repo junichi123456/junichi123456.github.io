@@ -43,7 +43,7 @@ def _has(p, f, name):
 def gen_F0():
     import json
     from types import SimpleNamespace
-    # v5.4: 基準 F0 は v5.2 のまま（docs/history/layout_v52.json から読む。src/layout_v52.py は v5.4 で layout_v54.py になった）
+    # v5.4: 基準 F0 は v5.2 のまま（docs/history/layout_v52.json から読む。src/layout_v52.py は v5.4 で layout_v54.py に、v5.5 で layout_v55.py になった）
     hist = json.load(open(os.path.join(os.environ.get("RC_REPO", str(Path(__file__).resolve().parents[2])), "docs", "history", "layout_v52.json"), encoding="utf-8"))
     LV = SimpleNamespace(**hist["layout_v52"])
     LV.ROOMS = [(n, f, tuple(r), hb, k) for n, f, r, hb, k in LV.ROOMS]

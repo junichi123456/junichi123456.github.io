@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from shapely.geometry import LineString
+from shapely.geometry import box as sbox
 
 OK, NG, CHK, NA = "適合", "不適合", "要確認", "対象外"
 
@@ -326,8 +327,9 @@ def checks(h):
     bs = PF.battery_sizing(h, en)
     bt = h.spec["battery"]
     hrs = bs["hours_no_sun"]
-    add("ブリーフ", "停電時の電源（v5.4 屋外蓄電池）", "施主指示（v5.4）・ブリーフ61章", "停電 7 日（200kWh 級）の要件は撤廃。屋外 OB-1 の特定負荷で D モード（最低）を継続",
-        f"OB-1 {bt['nominal_kwh']}kWh 級（LFP・屋外）。D モード {bs['rows']['D']['kwh']:.1f}kWh/日・日射ゼロで新品 {hrs[('D', 'new')]:.1f}h／寿命末期 {hrs[('D', 'eol')]:.1f}h（初日固定 {bt['emergency_fixed_kwh']}kWh 控除後）。12 月平均の PV（カーポート 10.2kWp のみ）{bs['pv']['carport']['avg']:.1f}kWh/日 ＞ D {bs['rows']['D']['kwh']:.1f}（晴れの日は継続）。停電予約 {bt['reserve_kwh']}kWh は日常に使わない。7 日の要件の撤廃は要確認 Q1",
+    des = bs["design"]
+    add("ブリーフ", "停電時の電源（v5.5 屋外蓄電池・2 日）", "施主指示（v5.5）・ブリーフ62章", "日射ゼロで D モード 48h（寿命末期・低温）。v5.4 の 16kWh・v5.2 の 7 日（200kWh 級）は撤廃",
+        f"OB-1 {bt['nominal_kwh']}kWh 級（LFP・屋外・{len(bt['units'])} 台）・PCS {bt['pcs_kw']}kW。D モード {bs['rows']['D']['kwh']:.1f}kWh/日・日射ゼロで新品 {hrs[('D', 'new')]:.1f}h／寿命末期 {hrs[('D', 'eol')]:.1f}h／末期・低温 {hrs[('D', 'eol_cold')]:.1f}h／停電予約のみ {hrs[('D', 'reserve')]:.1f}h（初日固定 {bt['emergency_fixed_kwh']}kWh 控除後）。必要公称 {des['nominal_min']:.1f}kWh（{des['days']} 日×{bs['rows']['D']['kwh']:.1f}＋{bt['emergency_fixed_kwh']}＝{des['need']:.1f}kWh ÷ {bs['factor_cold']:.4f}）≦ {bt['nominal_kwh']}kWh。12 月平均のカーポート PV {bs['pv']['carport']['avg']:.1f}kWh/日 ＞ D {bs['rows']['D']['kwh']:.1f}（晴れ・平均日は継続）、曇天続き（{bs['pv']['carport']['cloudy']:.2f}kWh/日）は約 {des['cloudy_days']:.1f} 日。停電予約 {bt['reserve_kwh']}kWh（公称の {bt['reserve_kwh'] / bt['nominal_kwh'] * 100:.0f}%）は日常に使わず、気象警報連動で満充電。「縮減」は v5.2 の 200kWh・7 日比で、v5.4 の 16kWh からは増える（要確認 Q1）",
         CHK)
     pr_pct = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve_a.area / 1e6) / sm["site_area"] * 100
     pr_all = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve.area / 1e6) / sm["site_area"] * 100
@@ -341,13 +343,13 @@ def checks(h):
         f"現状 {en['pv_kwp']:.2f}kWp・{en['pv_gen']:,.0f}kWh/年（需要の{en['pv_gen'] / en['total'] * 100:.0f}%）／拡張後 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh/年（{en['pv_gen_ext'] / en['total'] * 100:.0f}%）。影の損失 {h.spec['pv_reserve']['shade_loss'] * 100:.0f}% は推定"
         f"。全量自家消費では拡張の効果は自家消費 +約{ext['self'] - sc['self']:,.0f}kWh/年（主に冬・停電時）",
         judge(h.pv_reserve.area > 0))
-    add("ブリーフ", "太陽光の全量自家消費（逆潮流なし）", "施主指示（v4.39）・ブリーフ47章", "売電しない。余剰は昼の給湯・躯体蓄熱・蓄電池（停電予約 4.8kWh より上）へ、残りは PCS で出力抑制",
+    add("ブリーフ", "太陽光の全量自家消費（逆潮流なし）", "施主指示（v4.39）・ブリーフ47章", f"売電しない。余剰は昼の給湯・躯体蓄熱・蓄電池（停電予約 {bt['reserve_kwh']:g}kWh より上）へ、残りは PCS で出力抑制",
         f"自家消費 約{sc['self']:,.0f}kWh/年（自家消費率 {sc['sc_rate'] * 100:.0f}%・自給率 {sc['ss_rate'] * 100:.0f}%）、出力抑制 約{sc['curtail']:,.0f}kWh、買電 約{sc['grid']:,.0f}kWh。寿命末期は自家消費 約{sce['self']:,.0f}kWh・買電 約{sce['grid']:,.0f}kWh。停電予約 {sc['reserve']:.1f}kWh は日常に使わない",
         judge(sc["band"] >= 0 and sce["band"] >= 0))
     add("関連法令", "蓄電池の届出・位置構造", "対象火気省令・東京都火災予防条例", "定格容量の閾値超で届出・離隔／区画（閾値・条番号とも確信なし）",
-        f"{bt['nominal_kwh']}kWh 級・屋外 → 10kWh 超の届出・離隔の要否を所轄消防署（八王子消防署）と事前協議（屋外設置・建物から約 {h.outdoor_battery_check()['building_dist'] / 1000:.0f}m）", CHK)
+        f"{bt['nominal_kwh']}kWh 級（{bt['units'][0]['kwh']}kWh 級×{len(bt['units'])}）・屋外 → 20kWh 超の届出・位置構造（離隔・認証品の緩和）を八王子消防署と事前協議（建物から約 {h.outdoor_battery_check()['building_dist'] / 1000:.0f}m、カーポートから {h.outdoor_battery_check()['carport_dist'] / 1000:.1f}m）", CHK)
     add("関連法令", "電気工作物の区分・系統連系（逆潮流なし）", "電気事業法・電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等の保護装置（条番号・要件は要確認）",
-        f"売電しない。受電点の CT で PV・蓄電 PCS を負荷追従で出力抑制（最大 約{sc['peak_surplus']:.0f}kW）、逆電力で RPR が PCS を止める。PCS 合計 {h.spec['pv_reserve']['pcs_limit_kw']}kW（PV {ps['pergola'] + ps['carport']:.1f}＋蓄電 {ps['battery']:.1f}）、拡張後 {en['pv_kwp_ext']:.1f}kWp も同じ上限。{en['pv_kwp']:.1f}kWp は小規模事業用電気工作物の見込み（届出・使用前自己確認）。東京電力パワーグリッドと連系協議", CHK)
+        f"売電しない。受電点の CT で PV・蓄電 PCS を負荷追従で出力抑制（最大 約{sc['peak_surplus']:.0f}kW）、逆電力で RPR が PCS を止める。PCS 合計 {h.spec['pv_reserve']['pcs_limit_kw']}kW（PV {ps['pergola'] + ps['carport']:.1f}＋蓄電 {ps['battery']:.1f}）。蓄電 PCS {ps['battery']:.1f} ≧ カーポート PCS {ps['carport']:.1f}（停電時の AC 結合充電）、拡張後 {en['pv_kwp_ext']:.1f}kWp も同じ上限。{en['pv_kwp']:.1f}kWp は小規模事業用電気工作物の見込み（届出・使用前自己確認）。東京電力パワーグリッドと連系協議", CHK)
     import maintenance as MT
     u_sw = h.spec["utilities"]["sewer"]
     prof = MT.sewer_profile(h)
@@ -379,7 +381,7 @@ def checks(h):
     add("ブリーフ", "ユニットバスの近似色", "施主の命令（v4.29）", "浴室・シャワーの壁は W5、床は F3 に近い色", "ユニットバスのメーカー標準色に W5・F3 そのものはない。近似色で選定（要施主確認）", CHK)
     add("ブリーフ", "暗い壁の塗料", "施主の命令（v4.29）", "暗い壁（W1〜W5）は退色しにくく、汚れが見えやすい", "無機顔料系の艶消し耐汚染塗料とする（製品・退色は要確認）", CHK)
     add("ブリーフ", "ガラス扉の乳白の帯の縁", "施主の命令（v4.29）", "GD-1・GD-2 の帯 #F2F2EE は明るい壁 IV1 と LRV 差 1", "玄関ホールから見える正面の壁を W3 にするか、帯の上下の縁に W3 の細線（幅5）を中間膜に印刷（要確認）", CHK)
-    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。v5.4 も 3D・CG は未再生成。再撮影は要判断）", CHK)
+    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。v5.4・v5.5 も 3D・CG は未再生成（v5.5 は屋外蓄電池の変更のみで 3D の形に差はない。IFC の PV 枚数 32 は旧表記）。再撮影は要判断）", CHK)
     for c in IN.stair_checks(h):
         add("安全", f"{c['name']} の寸法", "品確法 評価方法基準（高齢者等配慮 等級5相当）",
             f"勾配≦6/7、{sp['stair']['step_rule'][0]}≦2R+T≦{sp['stair']['step_rule'][1]}、蹴込み≦{sp['stair']['max_nosing_gap']}",
@@ -617,8 +619,14 @@ def checks(h):
     pass
     pass
     ob = h.outdoor_battery_check()
-    add("関連法令", "屋外蓄電池の離隔・保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "メーカー値（点検面・操作面）と、建物・給水管・舗装との離れ",
-        f"OB-1 は給水管から {ob['water_dist']:,.0f}mm・建物から {ob['building_dist'] / 1000:.1f}m、舗装・カーポートに重ならない、幹線・通信線と交差しない。点検面 0.6m・操作面 1.0m はメーカー値で確認。八王子消防署と事前協議", CHK)
+    bt_ = h.spec["battery"]
+    add("関連法令", "屋外蓄電池の離隔・保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "メーカー値（点検面・操作面）と、建物・給水管・カーポート・塀・駐車枠との離れ",
+        f"OB-1 は給水管から {ob['water_dist']:,.0f}mm・カーポートから {ob['carport_dist'] / 1000:.2f}m・駐車枠に重ならない（重なり {ob['stall_overlap']:.1f}m²）・建物から {ob['building_dist'] / 1000:.1f}m・塀の内面から {ob['fence_dist'] / 1000:.2f}m。給電線は通信管と 1 か所交差（上下 0.3m 以上・深さ 0.9m）、幹線・給水管とは交差しない。点検面 0.6m・操作面 1.0m はメーカー値（西のステップ側）で確認。八王子消防署と事前協議",
+        CHK)
+    add("関連法令", "屋外蓄電池の浸水対策（想定浸水深 FGL+1.0m）", "ブリーフ3章・spec site.flood_depth", "下端を想定浸水深より上（引込開閉器盤と同じ FGL+1,200）",
+        f"架台で下端 FGL+{bt_['base_z']:,}・天端 FGL+{bt_['base_z'] + bt_['height']:,}（想定浸水深 FGL+{h.spec['site']['flood_depth']:,.0f}＋200）。キャビネットは屋外型（IP55 級）、点検ステップは鋼製で架台と一体", judge(ob["base_ok"]))
+    add("関連法令", "屋外蓄電池とがけ 2H 範囲（東側道路）", "東京都建築安全条例6条（建築物が対象。設備は対象外の見込み）", "がけの高さの 2 倍の範囲の建築物は擁壁・がけの安定を確認（設備の扱いは要確認）",
+        f"OB-1 の基礎 {ob['cliff_overlap']:.1f}m² が範囲内（カーポートの東半分 {sbox(*h.carport).intersection(h.cliff_zone).area / 1e6:.2f}m² も範囲内）。重量 約 0.8t。擁壁・がけの安定と基礎の検討を構造設計者に（要確認 Q6）", CHK)
     add("関連法令", "屋内に蓄電池を置かない（火災の区画が不要）", "令112条・令109条（旧 蓄電室の特定防火設備の扉は撤廃）", "屋内のリチウム電池は MC-9 の内蔵電池（小容量）だけ",
         "蓄電室・特定防火設備・排気 SL-B1／B2・LGS 1h を撤去。屋内の電池は MC-9（2F 機械室・壁掛け・30 分以上）の内蔵電池のみ。MC-9 の容量・認定品を確認", CHK)
     add("関連法令", "機械室の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）は居室でない（非居室・扉常時閉）",

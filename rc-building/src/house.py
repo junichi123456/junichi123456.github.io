@@ -8,7 +8,8 @@ spec.yaml（設計条件）と data/site_gsi.json（国土地理院の地図・�
 v5.0: 間取りは src/layout_v50.py の表から生成する（壁芯 15.70×14.15m の長方形）。v4.47 以前は docs/history/layout_v447.json（コードは git 履歴 392cdeb）。
 v5.1: シアター 14 畳・階段 1 か所（有効 1.2m）・階段下収納・外形 14.40×13.95m（docs/history/layout_v51.json、コードは git 履歴 5148ecd）。
 v5.2: 室面積の縮小と外形 14.10×13.65m（docs/history/layout_v52.json、コードは git 履歴 68501ec）。
-v5.4: 蓄電室の撤廃（未割当（1F 東）を 1 室 13.23m² に統合）。表は src/layout_v54.py。蓄電池は屋外 OB-1（spec battery）。
+v5.4: 蓄電室の撤廃（未割当（1F 東）を 1 室 13.23m² に統合）。蓄電池は屋外 OB-1（spec battery）。
+v5.5: 屋外蓄電池 OB-1 を 42kWh（2 台・カーポート東脇・架台 FGL+1,200）に。室は v5.4 と同じ（src/layout_v55.py。v5.4 は docs/history/layout_v54.json）。
 """
 from __future__ import annotations
 
@@ -280,12 +281,12 @@ class House:
         return w
 
     def _rooms_and_partitions(self):
-        """部屋割り（v5.4）: src/layout_v54.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
+        """部屋割り（v5.4）: src/layout_v55.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
 
         壁芯 X1–X4 = 0 / 4,800 / 8,500 / 14,100、Y1–Y4 = 0 / 4,800 / 8,850 / 13,650。
         列 W x100–4,700 ／ C x4,900–8,400 ／ E x8,600–14,000、行 S y100–4,700 ／ M y4,900–8,750 ／ N y8,950–13,550（区画内法）。
         v5.4: 蓄電室は撤廃（h.battery_room は作らない。蓄電池は屋外 OB-1＝outdoor_battery()）。"""
-        import layout_v54 as LV
+        import layout_v55 as LV
         self.LV = LV
         R, L = self._room, self._lgs
         short = {"トイレ（手洗い付）": "トイレ手洗", "PS・DS": "PS"}
@@ -400,7 +401,7 @@ class House:
         return op
 
     def _openings_rc(self):
-        """RC の扉・開口・窓（layout_v54.OPENINGS・WINDOWS の表から）。"""
+        """RC の扉・開口・窓（layout_v55.OPENINGS・WINDOWS の表から）。"""
         LV = self.LV
         gd = {(g["wall"], g["u"][0]): (k, g) for k, g in self.spec["glass_doors"].items() if k.startswith("GD-")}
         swings = {"2F": {("Y3", 8700): (-1, 0), ("Y2", 8700): (-1, 0), ("X2", 6925): (-1, 0)}, "1F": {("X3", 2250): (1, 0)}}
@@ -996,15 +997,20 @@ class House:
         return dict(lane_hits=lane_hits, usable=usable, mech_swing_hits=mech_sw, mech_aisle=mech_aisle)
 
     def outdoor_battery(self):
-        """屋外蓄電池 OB-1（v5.4。spec battery の rect・pad・id・高さ・容量）。配置図（A-02X・A-02Z）用。"""
+        """屋外蓄電池 OB-1（v5.5: 21kWh 級×2 台・カーポート東脇・架台で下端 FGL+base_z）。spec battery の units・rect・pad・step・guard・高さ・容量。配置図（A-02X・A-02Z）用。"""
         b = self.spec["battery"]
-        return dict(id=b["id"], rect=tuple(b["rect"]), pad=tuple(b["pad"]), height=b["height"], nominal_kwh=b["nominal_kwh"])
+        return dict(id=b["id"], rect=tuple(b["rect"]), pad=tuple(b["pad"]), height=b["height"], nominal_kwh=b["nominal_kwh"],
+                    units=[dict(u) for u in b["units"]], base_z=b["base_z"], step=tuple(b["step"]), guard=[tuple(p) for p in b["guard"]])
 
     def outdoor_battery_check(self):
-        """OB-1 の配置判定（v5.4 §2.6）: 給水管路から 200 以上・駐車場舗装（西端 x12,800）とカーポートに重ならない・建物の外装面から 3,000 以上・幹線／通信線と交差しない。"""
+        """OB-1 の配置判定（v5.5）: 給水管から 200 以上・カーポートから 1,000 以上（駐車枠・カーポートに重ならない）・建物の外装面から 3,000 以上・
+        塀の内面から 300 以上・下端が引込開閉器盤と同じ FGL+1,200 以上（浸水対策）・通信管との交差は許容リスト（feed_cross_allowed）の 1 か所だけ。
+        舗装との重なりは参考値（判定しない）。がけ 2H 範囲との重なりは要確認（cliff_overlap）。"""
         from shapely.geometry import LineString
         sp, lf = self.spec, self.spec["lifeline"]
-        b = sbox(*sp["battery"]["rect"])
+        bt = sp["battery"]
+        b = sbox(*bt["rect"])
+        pad = sbox(*bt["pad"])
         pave = self.dotcon
         carport = sbox(*self.carport)
         water = LineString(sp["utilities"]["water"]["line"])
@@ -1013,9 +1019,16 @@ class House:
         others = [LineString(pw["trunk"]), LineString(lf["comm"]["line"]), water]
         trunk_end = Point(*pw["battery_feed"][-1])
         cross = [i for i, o in enumerate(others) if feed.intersects(o) and not (i == 0 and feed.intersection(o).distance(trunk_end) < 1)]
+        names = {0: "trunk", 1: "comm", 2: "water"}
+        allowed = {k for k, v in names.items() if v in bt["feed_cross_allowed"]}
         bld = sbox(*self.outer_dims())
-        return dict(water_dist=b.distance(water), pave_overlap=b.intersection(pave).area / 1e6, carport_overlap=b.intersection(carport).area / 1e6,
-                    building_dist=b.distance(bld), cross=cross, feed_len=feed.length)
+        inner = self.fence_poly.buffer(-self.fence_t)
+        return dict(water_dist=b.distance(water), pave_overlap=pad.intersection(pave).area / 1e6,
+                    stall_overlap=sum(pad.intersection(sbox(*s)).area for s in self.stalls) / 1e6,
+                    carport_overlap=pad.intersection(carport).area / 1e6, carport_dist=pad.distance(carport),
+                    building_dist=b.distance(bld), fence_dist=pad.distance(inner.exterior),
+                    base_ok=bt["base_z"] >= lf["power"]["switchboard_min_h"], cliff_overlap=pad.intersection(self.cliff_zone).area / 1e6,
+                    cross=cross, cross_ok=all(c in allowed for c in cross), feed_len=feed.length)
 
     def surplus_report(self, unit=25.0):
         """余剰面積（v4.46）: 階ごとの「未割当」室の面積合計を 25m² 単位（単位数＝floor(m²/25)・端数）で。収納（用途のある物入れ）は含めない。"""

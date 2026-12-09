@@ -69,7 +69,7 @@ LAYERS = {
     "E-COMM": (140, "DASHDOT", 18, "通信引込（v4.23）"),
     "E-PV": (40, "Continuous", 25, "太陽光・PCS（v4.23）"),
     "E-SPARE": (8, "HIDDEN", 18, "予備管路（v4.23）"),
-    "E-BATT": (1, "Continuous", 35, "蓄電池（屋外 OB-1・v5.4。v4.23〜v5.2 は蓄電室）"),
+    "E-BATT": (1, "Continuous", 35, "蓄電池（屋外 OB-1 42kWh・v5.5。v5.4 は 16kWh、v4.23〜v5.2 は蓄電室）"),
     "A-PVRES": (6, "DASHED", 25, "ソーラー予約ゾーン（v4.23）"),
     "A-LEGAL": (1, "DASHED", 25, "法規制ライン（斜線・延焼ライン）"),
     "A-LEGAL-TEXT": (1, "Continuous", 18, "法規注記"),

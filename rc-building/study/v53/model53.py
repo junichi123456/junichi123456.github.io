@@ -468,10 +468,11 @@ def cost(p, floor=None, foot=None, dims=None, system="v52"):
     floor = floor if floor is not None else floor_area(p)
     foot = foot if foot is not None else building_area(p)
     dims = dims if dims is not None else outer_dims(p)
-    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims", "UTILITY")}
+    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims", "UTILITY", "BATTERY_REPLACE")}
     keep_b = L.BUILD_ITEMS["battery"]
     try:
         L.BUILD_ITEMS["battery"], L.UTILITY = (BATT_B, UTIL_B) if system == "B" else (BATT_V52, UTIL_V52)
+        L.BATTERY_REPLACE = (0, 0, 0)                      # v5.5: 交換積立は入れない（v5.3・v5.4 の検討資料の数値を変えない）
         L.FLOOR_V52, L.FOOT_V52 = floor, foot
         L.S_FLOOR, L.S_FOOT = floor / L.FLOOR_OLD, foot / L.FOOT_OLD
         L.REPAIR = 164.4 * L.S_FLOOR

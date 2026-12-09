@@ -1,6 +1,6 @@
-"""v5.4 蓄電室の撤廃の試験（外形 14.10×13.65m・7 室の縮小は v5.2 のまま。test_v52_layout.py の置換。spec_v54 §6.2）。
+"""v5.5 の試験（室・外形は v5.4 と同じ: 外形 14.10×13.65m・7 室の縮小は v5.2 のまま・蓄電室の撤廃は v5.4。v5.5 は屋外蓄電池 OB-1 の 2 日化・停電 2 日・LEGAL 167 行。spec_v55 §4.2）。
 
-    cd rc-building && python3 -m pytest tests/test_v54_layout.py -q
+    cd rc-building && python3 -m pytest tests/test_v55_layout.py -q
 """
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def A(rm, f, n):
 
 def test_battery_room_removed(h, rm):
     """蓄電室がない（v5.4）。ROOMS・PARTS・属性・spec のどれにも残らない。"""
-    import layout_v54 as LV
+    import layout_v55 as LV
     assert not hasattr(h, "battery_room") and not hasattr(h, "battery_walls") and not hasattr(h, "battery_door")
     assert not any(r[0] == "蓄電室" for r in LV.ROOMS) and not any(p[7] == "1h" for p in LV.PARTS)
     assert not hasattr(LV, "BATTERY")
@@ -61,11 +61,14 @@ def test_spare_room_merged(h, rm):
 
 
 def test_outdoor_battery(h):
-    """OB-1 の配置判定（spec_v54 §2.6 の 5 条件）。"""
+    """OB-1 の配置判定（spec_v55 §3.3）: 42kWh・21kWh 級×2・カーポート東脇・架台 FGL+1,200。"""
     ob = h.outdoor_battery()
-    assert ob["id"] == "OB-1" and ob["nominal_kwh"] == 16
+    assert ob["id"] == "OB-1" and ob["nominal_kwh"] == 42 and len(ob["units"]) == 2 and all(u["kwh"] == 21 for u in ob["units"])
+    assert ob["base_z"] == 1200 and ob["units"][0].get("pcs") is True
     ck = h.outdoor_battery_check()
-    assert ck["water_dist"] >= 200 and ck["pave_overlap"] == 0 and ck["carport_overlap"] == 0 and ck["building_dist"] >= 3000 and ck["cross"] == []
+    assert ck["water_dist"] >= 200 and ck["building_dist"] >= 3000 and ck["fence_dist"] >= 300
+    assert ck["carport_overlap"] == 0 and ck["carport_dist"] >= 1000 and ck["stall_overlap"] == 0
+    assert ck["base_ok"] and ck["cross"] == [1] and ck["cross_ok"] and abs(ck["feed_len"] - 11100) < 1 and ck["cliff_overlap"] > 0
 
 
 def test_mc9_in_mech_room(h):
@@ -140,7 +143,7 @@ def test_under_stair_storage(h):
     assert all(z["h"] > 1600 for z in us["zones"] if z["aisle"]) and all(z["h"] < 1000 for z in us["zones"] if z["dead"])
     # 床面積に影響しない（階段室の 9.00m² に含まれる）
     assert abs(sum(r.area for r in h.rooms if r.floor == "1F" and r.name == "階段") - 8.75) < 0.01
-    import layout_v54 as LV
+    import layout_v55 as LV
     assert [(z["kind"], z["rect"], z["h"], z["count"]) for z in us["zones"]] == [tuple(z) for z in LV.UNDER_STAIR]
 
 
@@ -185,11 +188,11 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) >= 160 and len(rows) == 165
+    assert len(rows) >= 160 and len(rows) == 167
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
     items = [x["item"] for x in rows]
-    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "蓄電室の撤廃（v5.4）", "停電時の電源（v5.4 屋外蓄電池）"):
+    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "蓄電室の撤廃（v5.4）", "停電時の電源（v5.5 屋外蓄電池・2 日）", "屋外蓄電池の浸水対策（想定浸水深 FGL+1.0m）", "屋外蓄電池とがけ 2H 範囲（東側道路）"):
         assert k in items, k
     assert abs(sm["total"] - 384.93) < 0.05
 
@@ -214,6 +217,10 @@ def test_history_saved():
     assert d52["version"] == "v5.2" and d52["commit"] == "68501ec" and abs(d52["floor_area"] - 384.93) < 0.05 and "layout_v52" in d52
     assert any(r[1] == "蓄電室" for r in d52["rooms"]) and "rect" in d52["battery"] and any(e[0] == "MB-1" for e in d52["mech_rooms"]["equipment"])
     assert not (ROOT / "src/layout_v52.py").exists()
+    d54 = json.load(open(ROOT / "docs/history/layout_v54.json", encoding="utf-8"))
+    assert d54["version"] == "v5.4" and d54["commit"] == "5adad78" and abs(d54["floor_area"] - 384.93) < 0.05 and "layout_v54" in d54
+    assert d54["battery"]["nominal_kwh"] == 16 and "MC-9" in json.dumps(d54["mech_rooms"], ensure_ascii=False) and abs(d54["ua_tb"] - 0.2474) < 0.0005
+    assert not (ROOT / "src/layout_v54.py").exists()
 
 
 def test_structure_prediction(h):
@@ -226,3 +233,38 @@ def test_structure_prediction(h):
     for k, v in wq.items():
         assert abs(se[k]["wall_rate"] - v) <= 0.02, k
     assert abs(PF.envelope_tb(h)["UA_tb"] - 0.2474) <= 0.0005
+
+
+def test_battery_two_days(h):
+    """v5.5 停電 2 日（spec_v55 §1.2・§3.5）: D モード・寿命末期・低温で 48h。"""
+    en = PF.energy(h, PF.heat_load(h))
+    bs = PF.battery_sizing(h, en)
+    assert abs(bs["factor"] - 0.684) < 1e-4 and abs(bs["factor_cold"] - 0.6498) < 1e-4
+    hr = bs["hours_no_sun"]
+    for key, v in ((("D", "new"), 72.5), (("D", "eol"), 51.7), (("D", "eol_cold"), 48.4), (("D", "reserve"), 29.4)):
+        assert abs(hr[key] - v) <= 0.1, (key, hr[key])
+    d = bs["design"]
+    assert d["ok"] and abs(d["nominal_min"] - 41.7) <= 0.1 and abs(d["need"] - 27.1) < 1e-6 and d["hours"] >= 48.0 and abs(d["cloudy_days"] - 3.1) <= 0.1
+    t = h.spec["battery"]["target"]
+    assert abs(t["hours_no_sun_new"] - hr[("D", "new")]) <= 0.1 and abs(t["hours_no_sun_eol"] - hr[("D", "eol")]) <= 0.1
+    assert abs(t["hours_no_sun_eol_cold"] - hr[("D", "eol_cold")]) <= 0.1 and abs(t["hours_reserve"] - hr[("D", "reserve")]) <= 0.1
+    assert abs(bs["pv"]["carport"]["avg"] - 18.8) <= 0.1 and bs["pv"]["carport"]["avg"] > bs["rows"]["D"]["kwh"]
+
+
+def test_carport_modules(h):
+    """カーポートの PV モジュール割付（25 枚・410W・5×5 横置き）と寸法の不変。"""
+    c = h.spec["exterior"]["carport"]
+    m = c["modules"]
+    en = PF.energy(h, PF.heat_load(h))
+    assert abs(m["n"] * m["w"] / 1000 - en["cp_kwp"]) / en["cp_kwp"] <= 0.01
+    assert 5 * m["size"][0] <= c["w"] and 5 * m["size"][1] <= c["d"]
+    assert (c["w"], c["d"]) == (8800, 6100) and list(h.carport[:2]) == [13000, -19400]
+
+
+def test_shading_unchanged_by_ob1(h):
+    """OB-1 は solar_obstacles にあり、カーポート・菜園の影損失は変わらない（spec_v55 §3.3）。"""
+    import sightshade as SS
+    import lifestyle as LS
+    assert sum(1 for it in SS.solar_obstacles(h).items if it[3] == "屋外蓄電池 OB-1") == 2
+    assert abs(SS.pv_shading(h)["carport"]["loss"] - 0.01045) <= 1e-4
+    assert abs(LS.farm_sun(h)["farm"]["loss"] - 0.0249) <= 1e-4

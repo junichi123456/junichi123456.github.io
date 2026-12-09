@@ -56,7 +56,7 @@ def features(h):
         if isinstance(p, Polygon) and not p.is_empty:
             add("Dotcon+", f"Dotcon+ 舗装 {i}", p, "d8c9a8", grp="外構", 標高TP_m=gl)
     add("外構", "ソーラーパーゴラ", sbox(*h.pergola), "b8892d", PV枚数=112, 容量kWp=27.1)
-    add("外構", "ソーラーカーポート", sbox(*h.carport), "b8892d", PV枚数=32)
+    add("外構", "ソーラーカーポート", sbox(*h.carport), "b8892d", PV枚数=h.spec["exterior"]["carport"]["modules"]["n"])
     add("外構", "雨水貯留槽", h.tank_poly(), "4a90a4", 備考="位置は spec.rainwater")
     add("外構", "がけ 2H 範囲", h.cliff_zone, "a67c52", 備考="がけの高さ 3.2〜3.3m の 2H 範囲")
     for i, b in enumerate(h.existing, 1):

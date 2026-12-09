@@ -115,6 +115,9 @@ def solar_obstacles(h):
     for (a0, b0, a1, b1) in h.screen:
         items.append((box(a0, b0, a1, b1), h.fgl - 400, h.screen_top, "目隠し壁"))
     items += fence_prisms(h)
+    bt = h.spec["battery"]                      # v5.5: 屋外蓄電池 OB-1（2 台。架台で下端 FGL+base_z、天端 FGL+base_z+height）
+    for u in bt["units"]:
+        items.append((box(*u["rect"]), h.fgl, h.fgl + bt["base_z"] + bt["height"], "屋外蓄電池 OB-1"))
     return Prisms(items)
 
 

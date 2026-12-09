@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v5.4 の検討資料: v5.3 の 4 案（P1〜P4）を「蓄電室なし」で再計算する。本番の間取りは v5.4（src/layout_v54.py）。
+"""v5.4 の検討資料: v5.3 の 4 案（P1〜P4）を「蓄電室なし」で再計算する。本番は v5.5（src/layout_v55.py、室は v5.4 と同じ。蓄電池は 42kWh・ブリーフ 62 章）。
 
 study/v53/families53.py の切替 BATTERY=False で蓄電室のない東列を生成し、次を出力する。
   docs/study/v54_nobattery.md                 比較表（同じスパン／族ごとの再最適）・探索の件数・評価（手で編集しない）
@@ -77,7 +77,7 @@ def run_all():
     c01, c02 = M.cost(p0, system="v52"), M.cost(p0, system="B")
     base = V.metrics(p0, m0, c02)
     base["X1"] = (c01["A-W"]["X"], c01["A-S"]["X"])
-    # 「v5.4 本番」の列は本番の House（src/layout_v54.py）の実測で上書き（F0 は v5.2 の形＝蓄電室あり）
+    # 「v5.4 本番」の列は本番の House（src/layout_v55.py）の実測で上書き（F0 は v5.2 の形＝蓄電室あり）
     sys.path.insert(0, str(ROOT / "src"))
     from house import House
     import performance as PF
@@ -116,7 +116,7 @@ def md(rows, base):
     a = w.append
     a("# v5.4 蓄電室なしの外形スタディ（v5.3 の 4 案を再計算）")
     a("")
-    a("> このファイルは `python3 study/v54.py` が生成する（手で編集しない）。本番の間取りは v5.4（`src/layout_v54.py`）。v5.3 の比較表（`v53_patterns.md`）は変えていない。")
+    a("> このファイルは `python3 study/v54.py` が生成する（手で編集しない）。本番は v5.5（`src/layout_v55.py`、室は v5.4 と同じ。蓄電池は 42kWh・ブリーフ 62 章）。v5.3 の比較表（`v53_patterns.md`）は変えていない。")
     a("")
     a("## 1. 方法")
     a("")
@@ -177,6 +177,8 @@ def md(rows, base):
     for k in ("P1′", "P2′", "P3′"):
         n = FIG[k]
         a(f"- {k}: ![{k} 1F](v54_{n}_1F.png) ![{k} 2F](v54_{n}_2F.png)")
+    a("")
+    a("v5.5 の蓄電系統（42kWh＋交換積立）では各案の X は +462 万円（同額）、順位は変わらない（本資料の数値は v5.4 の検討として固定）。")
     a("")
     return "\n".join(w) + "\n"
 

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461384.359351852
+2461384.494236111
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461384.359351852
+2461384.494247685
   9
 $TDUUPDATE
  40
@@ -553,7 +553,7 @@ $SPLINESEGS
   9
 $HANDSEED
   5
-1FA
+1FE
   9
 $SURFTAB1
  70
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{C7825EA3-A7C5-404D-8FAC-B093FECEB698}
+{4B8A0A5C-3E66-4FE3-AD0C-2B2AE6DAFE4C}
   9
 $VERSIONGUID
   2
-{4F47CF73-E02B-4761-9608-AE88A3CC97D9}
+{2F66F01C-79C9-49FC-8F48-8A5D42FBE798}
   9
 $EXTNAMES
 290
@@ -3817,7 +3817,7 @@ AcAecLayerStandard
 1000
 
 1000
-蓄電池（屋外 OB-1・v5.4。v4.23〜v5.2 は蓄電室）
+蓄電池（屋外 OB-1 42kWh・v5.5。v5.4 は 16kWh、v4.23〜v5.2 は蓄電室）
   0
 LAYER
   5
@@ -5021,7 +5021,7 @@ AcAecLayerStandard
   0
 APPID
   5
-1F7
+1FB
 330
 3
 100
@@ -5035,7 +5035,7 @@ HATCHBACKGROUNDCOLOR
   0
 APPID
   5
-1F8
+1FC
 330
 3
 100
@@ -6859,7 +6859,7 @@ JIS
 340
 8A
 342
-1FA
+1FE
 371
 13
 372
@@ -6981,7 +6981,7 @@ _CLOSEDBLANK
   0
 BLOCK_RECORD
   5
-1FA
+1FE
 330
 9
 100
@@ -7301,9 +7301,9 @@ AcDbBlockEnd
   0
 BLOCK
   5
-1FB
+1FF
 330
-1FA
+1FE
 100
 AcDbEntity
   8
@@ -7327,9 +7327,9 @@ _DOT
   0
 LINE
   5
-1FD
+201
 330
-1FA
+1FE
 100
 AcDbEntity
   8
@@ -7355,9 +7355,9 @@ AcDbLine
   0
 LWPOLYLINE
   5
-1FE
+202
 330
-1FA
+1FE
 100
 AcDbEntity
   8
@@ -7389,9 +7389,9 @@ AcDbPolyline
   0
 ENDBLK
   5
-1FC
+200
 330
-1FA
+1FE
 100
 AcDbEntity
   8
@@ -11851,7 +11851,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（1/6）
+法規チェックリスト（1/7）
   7
 JP
  11
@@ -11973,7 +11973,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（2/6）
+法規チェックリスト（2/7）
   7
 JP
  11
@@ -12095,7 +12095,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（3/6）
+法規チェックリスト（3/7）
   7
 JP
  11
@@ -12217,7 +12217,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（4/6）
+法規チェックリスト（4/7）
   7
 JP
  11
@@ -12339,7 +12339,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（5/6）
+法規チェックリスト（5/7）
   7
 JP
  11
@@ -12461,7 +12461,7 @@ AcDbText
  40
 2.0
   1
-法規チェックリスト（6/6）
+法規チェックリスト（6/7）
   7
 JP
  11
@@ -12551,7 +12551,7 @@ AcDbText
  40
 2.0
   1
-S-01
+A-17
   7
 JP
  11
@@ -12583,7 +12583,7 @@ AcDbText
  40
 2.0
   1
-基礎伏図・耐力壁配置図
+法規チェックリスト（7/7）
   7
 JP
  11
@@ -12615,7 +12615,7 @@ AcDbText
  40
 2.0
   1
-1:100
+—
   7
 JP
  11
@@ -12673,7 +12673,7 @@ AcDbText
  40
 2.0
   1
-S-02
+S-01
   7
 JP
  11
@@ -12705,7 +12705,7 @@ AcDbText
  40
 2.0
   1
-RC塀・止水・透水舗装 詳細図
+基礎伏図・耐力壁配置図
   7
 JP
  11
@@ -12737,7 +12737,7 @@ AcDbText
  40
 2.0
   1
-1:30
+1:100
   7
 JP
  11
@@ -12795,7 +12795,7 @@ AcDbText
  40
 2.0
   1
-S-03
+S-02
   7
 JP
  11
@@ -12827,7 +12827,7 @@ AcDbText
  40
 2.0
   1
-耐震検討（壁式RC・概算）
+RC塀・止水・透水舗装 詳細図
   7
 JP
  11
@@ -12859,7 +12859,7 @@ AcDbText
  40
 2.0
   1
-—
+1:30
   7
 JP
  11
@@ -12897,7 +12897,7 @@ AcDbPolyline
  20
 56.50000000000013
   0
-LWPOLYLINE
+TEXT
   5
 182
 330
@@ -12905,23 +12905,31 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-G-TABLE
+A-TEXT
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbText
  10
-236.0
+237.0
  20
-233.0
- 10
-236.0
- 20
-56.50000000000013
+53.300000000000125
+ 30
+0.0
+ 40
+2.0
+  1
+S-03
+  7
+JP
+ 11
+237.0
+ 21
+53.300000000000125
+ 31
+0.0
+100
+AcDbText
   0
-LWPOLYLINE
+TEXT
   5
 183
 330
@@ -12929,23 +12937,31 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-G-TABLE
+A-TEXT
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbText
  10
-252.0
+253.0
  20
-233.0
- 10
-252.0
- 20
-56.50000000000013
+53.300000000000125
+ 30
+0.0
+ 40
+2.0
+  1
+耐震検討（壁式RC・概算）
+  7
+JP
+ 11
+253.0
+ 21
+53.300000000000125
+ 31
+0.0
+100
+AcDbText
   0
-LWPOLYLINE
+TEXT
   5
 184
 330
@@ -12953,21 +12969,29 @@ LWPOLYLINE
 100
 AcDbEntity
   8
-G-TABLE
+A-TEXT
 100
-AcDbPolyline
- 90
-2
- 70
-0
+AcDbText
  10
-310.0
+311.0
  20
-233.0
- 10
-310.0
- 20
-56.50000000000013
+53.300000000000125
+ 30
+0.0
+ 40
+2.0
+  1
+—
+  7
+JP
+ 11
+311.0
+ 21
+53.300000000000125
+ 31
+0.0
+100
+AcDbText
   0
 LWPOLYLINE
   5
@@ -12978,6 +13002,104 @@ LWPOLYLINE
 AcDbEntity
   8
 G-TABLE
+370
+18
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+236.0
+ 20
+49.90000000000013
+ 10
+322.0
+ 20
+49.90000000000013
+  0
+LWPOLYLINE
+  5
+186
+330
+17
+100
+AcDbEntity
+  8
+G-TABLE
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+236.0
+ 20
+233.0
+ 10
+236.0
+ 20
+49.90000000000013
+  0
+LWPOLYLINE
+  5
+187
+330
+17
+100
+AcDbEntity
+  8
+G-TABLE
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+252.0
+ 20
+233.0
+ 10
+252.0
+ 20
+49.90000000000013
+  0
+LWPOLYLINE
+  5
+188
+330
+17
+100
+AcDbEntity
+  8
+G-TABLE
+100
+AcDbPolyline
+ 90
+2
+ 70
+0
+ 10
+310.0
+ 20
+233.0
+ 10
+310.0
+ 20
+49.90000000000013
+  0
+LWPOLYLINE
+  5
+189
+330
+17
+100
+AcDbEntity
+  8
+G-TABLE
 100
 AcDbPolyline
  90
@@ -12991,11 +13113,11 @@ AcDbPolyline
  10
 322.0
  20
-56.50000000000013
+49.90000000000013
   0
 LWPOLYLINE
   5
-186
+18A
 330
 17
 100
@@ -13021,7 +13143,7 @@ AcDbPolyline
   0
 TEXT
   5
-187
+18B
 330
 17
 100
@@ -13053,7 +13175,7 @@ AcDbText
   0
 TEXT
   5
-188
+18C
 330
 17
 100
@@ -13085,7 +13207,7 @@ AcDbText
   0
 TEXT
   5
-189
+18D
 330
 17
 100
@@ -13117,7 +13239,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-18A
+18E
 330
 17
 100
@@ -13143,7 +13265,7 @@ AcDbPolyline
   0
 TEXT
   5
-18B
+18F
 330
 17
 100
@@ -13175,7 +13297,7 @@ AcDbText
   0
 TEXT
   5
-18C
+190
 330
 17
 100
@@ -13207,7 +13329,7 @@ AcDbText
   0
 TEXT
   5
-18D
+191
 330
 17
 100
@@ -13239,7 +13361,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-18E
+192
 330
 17
 100
@@ -13265,7 +13387,7 @@ AcDbPolyline
   0
 TEXT
   5
-18F
+193
 330
 17
 100
@@ -13297,7 +13419,7 @@ AcDbText
   0
 TEXT
   5
-190
+194
 330
 17
 100
@@ -13329,7 +13451,7 @@ AcDbText
   0
 TEXT
   5
-191
+195
 330
 17
 100
@@ -13361,7 +13483,7 @@ AcDbText
   0
 TEXT
   5
-192
+196
 330
 17
 100
@@ -13393,7 +13515,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-193
+197
 330
 17
 100
@@ -13419,7 +13541,7 @@ AcDbPolyline
   0
 TEXT
   5
-194
+198
 330
 17
 100
@@ -13451,7 +13573,7 @@ AcDbText
   0
 TEXT
   5
-195
+199
 330
 17
 100
@@ -13483,7 +13605,7 @@ AcDbText
   0
 TEXT
   5
-196
+19A
 330
 17
 100
@@ -13515,7 +13637,7 @@ AcDbText
   0
 TEXT
   5
-197
+19B
 330
 17
 100
@@ -13547,7 +13669,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-198
+19C
 330
 17
 100
@@ -13573,7 +13695,7 @@ AcDbPolyline
   0
 TEXT
   5
-199
+19D
 330
 17
 100
@@ -13605,7 +13727,7 @@ AcDbText
   0
 TEXT
   5
-19A
+19E
 330
 17
 100
@@ -13637,7 +13759,7 @@ AcDbText
   0
 TEXT
   5
-19B
+19F
 330
 17
 100
@@ -13669,7 +13791,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-19C
+1A0
 330
 17
 100
@@ -13695,7 +13817,7 @@ AcDbPolyline
   0
 TEXT
   5
-19D
+1A1
 330
 17
 100
@@ -13727,7 +13849,7 @@ AcDbText
   0
 TEXT
   5
-19E
+1A2
 330
 17
 100
@@ -13759,7 +13881,7 @@ AcDbText
   0
 TEXT
   5
-19F
+1A3
 330
 17
 100
@@ -13791,7 +13913,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1A0
+1A4
 330
 17
 100
@@ -13817,7 +13939,7 @@ AcDbPolyline
   0
 TEXT
   5
-1A1
+1A5
 330
 17
 100
@@ -13849,7 +13971,7 @@ AcDbText
   0
 TEXT
   5
-1A2
+1A6
 330
 17
 100
@@ -13881,7 +14003,7 @@ AcDbText
   0
 TEXT
   5
-1A3
+1A7
 330
 17
 100
@@ -13913,7 +14035,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1A4
+1A8
 330
 17
 100
@@ -13939,7 +14061,7 @@ AcDbPolyline
   0
 TEXT
   5
-1A5
+1A9
 330
 17
 100
@@ -13971,7 +14093,7 @@ AcDbText
   0
 TEXT
   5
-1A6
+1AA
 330
 17
 100
@@ -14003,7 +14125,7 @@ AcDbText
   0
 TEXT
   5
-1A7
+1AB
 330
 17
 100
@@ -14035,7 +14157,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1A8
+1AC
 330
 17
 100
@@ -14061,7 +14183,7 @@ AcDbPolyline
   0
 TEXT
   5
-1A9
+1AD
 330
 17
 100
@@ -14093,7 +14215,7 @@ AcDbText
   0
 TEXT
   5
-1AA
+1AE
 330
 17
 100
@@ -14125,7 +14247,7 @@ AcDbText
   0
 TEXT
   5
-1AB
+1AF
 330
 17
 100
@@ -14157,7 +14279,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1AC
+1B0
 330
 17
 100
@@ -14183,7 +14305,7 @@ AcDbPolyline
   0
 TEXT
   5
-1AD
+1B1
 330
 17
 100
@@ -14215,7 +14337,7 @@ AcDbText
   0
 TEXT
   5
-1AE
+1B2
 330
 17
 100
@@ -14247,7 +14369,7 @@ AcDbText
   0
 TEXT
   5
-1AF
+1B3
 330
 17
 100
@@ -14279,7 +14401,7 @@ AcDbText
   0
 TEXT
   5
-1B0
+1B4
 330
 17
 100
@@ -14311,7 +14433,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1B1
+1B5
 330
 17
 100
@@ -14337,7 +14459,7 @@ AcDbPolyline
   0
 TEXT
   5
-1B2
+1B6
 330
 17
 100
@@ -14369,7 +14491,7 @@ AcDbText
   0
 TEXT
   5
-1B3
+1B7
 330
 17
 100
@@ -14401,7 +14523,7 @@ AcDbText
   0
 TEXT
   5
-1B4
+1B8
 330
 17
 100
@@ -14433,7 +14555,7 @@ AcDbText
   0
 TEXT
   5
-1B5
+1B9
 330
 17
 100
@@ -14465,7 +14587,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1B6
+1BA
 330
 17
 100
@@ -14491,7 +14613,7 @@ AcDbPolyline
   0
 TEXT
   5
-1B7
+1BB
 330
 17
 100
@@ -14523,7 +14645,7 @@ AcDbText
   0
 TEXT
   5
-1B8
+1BC
 330
 17
 100
@@ -14555,7 +14677,7 @@ AcDbText
   0
 TEXT
   5
-1B9
+1BD
 330
 17
 100
@@ -14587,7 +14709,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1BA
+1BE
 330
 17
 100
@@ -14613,7 +14735,7 @@ AcDbPolyline
   0
 TEXT
   5
-1BB
+1BF
 330
 17
 100
@@ -14645,7 +14767,7 @@ AcDbText
   0
 TEXT
   5
-1BC
+1C0
 330
 17
 100
@@ -14677,7 +14799,7 @@ AcDbText
   0
 TEXT
   5
-1BD
+1C1
 330
 17
 100
@@ -14709,7 +14831,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1BE
+1C2
 330
 17
 100
@@ -14735,7 +14857,7 @@ AcDbPolyline
   0
 TEXT
   5
-1BF
+1C3
 330
 17
 100
@@ -14767,7 +14889,7 @@ AcDbText
   0
 TEXT
   5
-1C0
+1C4
 330
 17
 100
@@ -14799,7 +14921,7 @@ AcDbText
   0
 TEXT
   5
-1C1
+1C5
 330
 17
 100
@@ -14831,7 +14953,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1C2
+1C6
 330
 17
 100
@@ -14857,7 +14979,7 @@ AcDbPolyline
   0
 TEXT
   5
-1C3
+1C7
 330
 17
 100
@@ -14889,7 +15011,7 @@ AcDbText
   0
 TEXT
   5
-1C4
+1C8
 330
 17
 100
@@ -14921,7 +15043,7 @@ AcDbText
   0
 TEXT
   5
-1C5
+1C9
 330
 17
 100
@@ -14953,7 +15075,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1C6
+1CA
 330
 17
 100
@@ -14979,7 +15101,7 @@ AcDbPolyline
   0
 TEXT
   5
-1C7
+1CB
 330
 17
 100
@@ -15011,7 +15133,7 @@ AcDbText
   0
 TEXT
   5
-1C8
+1CC
 330
 17
 100
@@ -15043,7 +15165,7 @@ AcDbText
   0
 TEXT
   5
-1C9
+1CD
 330
 17
 100
@@ -15075,7 +15197,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1CA
+1CE
 330
 17
 100
@@ -15101,7 +15223,7 @@ AcDbPolyline
   0
 TEXT
   5
-1CB
+1CF
 330
 17
 100
@@ -15133,7 +15255,7 @@ AcDbText
   0
 TEXT
   5
-1CC
+1D0
 330
 17
 100
@@ -15165,7 +15287,7 @@ AcDbText
   0
 TEXT
   5
-1CD
+1D1
 330
 17
 100
@@ -15197,7 +15319,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1CE
+1D2
 330
 17
 100
@@ -15223,7 +15345,7 @@ AcDbPolyline
   0
 TEXT
   5
-1CF
+1D3
 330
 17
 100
@@ -15255,7 +15377,7 @@ AcDbText
   0
 TEXT
   5
-1D0
+1D4
 330
 17
 100
@@ -15287,7 +15409,7 @@ AcDbText
   0
 TEXT
   5
-1D1
+1D5
 330
 17
 100
@@ -15319,7 +15441,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1D2
+1D6
 330
 17
 100
@@ -15345,7 +15467,7 @@ AcDbPolyline
   0
 TEXT
   5
-1D3
+1D7
 330
 17
 100
@@ -15377,7 +15499,7 @@ AcDbText
   0
 TEXT
   5
-1D4
+1D8
 330
 17
 100
@@ -15409,7 +15531,7 @@ AcDbText
   0
 TEXT
   5
-1D5
+1D9
 330
 17
 100
@@ -15441,7 +15563,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1D6
+1DA
 330
 17
 100
@@ -15467,7 +15589,7 @@ AcDbPolyline
   0
 TEXT
   5
-1D7
+1DB
 330
 17
 100
@@ -15499,7 +15621,7 @@ AcDbText
   0
 TEXT
   5
-1D8
+1DC
 330
 17
 100
@@ -15531,7 +15653,7 @@ AcDbText
   0
 TEXT
   5
-1D9
+1DD
 330
 17
 100
@@ -15563,7 +15685,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1DA
+1DE
 330
 17
 100
@@ -15589,7 +15711,7 @@ AcDbPolyline
   0
 TEXT
   5
-1DB
+1DF
 330
 17
 100
@@ -15621,7 +15743,7 @@ AcDbText
   0
 TEXT
   5
-1DC
+1E0
 330
 17
 100
@@ -15653,7 +15775,7 @@ AcDbText
   0
 TEXT
   5
-1DD
+1E1
 330
 17
 100
@@ -15685,7 +15807,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1DE
+1E2
 330
 17
 100
@@ -15711,7 +15833,7 @@ AcDbPolyline
   0
 TEXT
   5
-1DF
+1E3
 330
 17
 100
@@ -15743,7 +15865,7 @@ AcDbText
   0
 TEXT
   5
-1E0
+1E4
 330
 17
 100
@@ -15775,7 +15897,7 @@ AcDbText
   0
 TEXT
   5
-1E1
+1E5
 330
 17
 100
@@ -15807,7 +15929,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1E2
+1E6
 330
 17
 100
@@ -15833,7 +15955,7 @@ AcDbPolyline
   0
 TEXT
   5
-1E3
+1E7
 330
 17
 100
@@ -15865,7 +15987,7 @@ AcDbText
   0
 TEXT
   5
-1E4
+1E8
 330
 17
 100
@@ -15897,7 +16019,7 @@ AcDbText
   0
 TEXT
   5
-1E5
+1E9
 330
 17
 100
@@ -15929,7 +16051,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1E6
+1EA
 330
 17
 100
@@ -15955,7 +16077,7 @@ AcDbPolyline
   0
 TEXT
   5
-1E7
+1EB
 330
 17
 100
@@ -15987,7 +16109,7 @@ AcDbText
   0
 TEXT
   5
-1E8
+1EC
 330
 17
 100
@@ -16019,7 +16141,7 @@ AcDbText
   0
 TEXT
   5
-1E9
+1ED
 330
 17
 100
@@ -16051,7 +16173,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1EA
+1EE
 330
 17
 100
@@ -16077,7 +16199,7 @@ AcDbPolyline
   0
 TEXT
   5
-1EB
+1EF
 330
 17
 100
@@ -16109,7 +16231,7 @@ AcDbText
   0
 TEXT
   5
-1EC
+1F0
 330
 17
 100
@@ -16141,7 +16263,7 @@ AcDbText
   0
 TEXT
   5
-1ED
+1F1
 330
 17
 100
@@ -16173,7 +16295,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1EE
+1F2
 330
 17
 100
@@ -16199,7 +16321,7 @@ AcDbPolyline
   0
 TEXT
   5
-1EF
+1F3
 330
 17
 100
@@ -16231,7 +16353,7 @@ AcDbText
   0
 TEXT
   5
-1F0
+1F4
 330
 17
 100
@@ -16263,7 +16385,7 @@ AcDbText
   0
 TEXT
   5
-1F1
+1F5
 330
 17
 100
@@ -16295,7 +16417,7 @@ AcDbText
   0
 LWPOLYLINE
   5
-1F2
+1F6
 330
 17
 100
@@ -16321,7 +16443,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-1F3
+1F7
 330
 17
 100
@@ -16345,7 +16467,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-1F4
+1F8
 330
 17
 100
@@ -16369,7 +16491,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-1F5
+1F9
 330
 17
 100
@@ -16393,7 +16515,7 @@ AcDbPolyline
   0
 LWPOLYLINE
   5
-1F6
+1FA
 330
 17
 100
@@ -17505,7 +17627,7 @@ CREATED_BY_EZDXF
   3
 WRITTEN_BY_EZDXF
 350
-1F9
+1FD
   0
 DICTIONARYVAR
   5
@@ -17517,7 +17639,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-09T08:37:28.248729+00:00
+1.4.5 @ 2026-12-09T11:51:42.989878+00:00
   0
 VISUALSTYLE
   5
@@ -24071,7 +24193,7 @@ strokes_ogs.tif
   0
 DICTIONARYVAR
   5
-1F9
+1FD
 330
 2D
 100
@@ -24079,7 +24201,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-09T08:37:28.262498+00:00
+1.4.5 @ 2026-12-09T11:51:43.001190+00:00
   0
 ENDSEC
   0

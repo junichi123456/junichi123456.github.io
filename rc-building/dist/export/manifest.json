@@ -1,6 +1,6 @@
 {
  "version": "v4.32",
- "total_bytes": 286730,
+ "total_bytes": 289471,
  "files": [
   {
    "file": "csv/rooms.csv",
@@ -50,8 +50,8 @@
   {
    "file": "csv/lifeline.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 3088,
-   "sha256": "57844243a4e430338b4a740ec889685d993629255c1e7f35017d2ca3f32289a6",
+   "size": 3256,
+   "sha256": "b9c8d8f1e416dfe9b1a87838ef88765e59098151da63e11c3f12a65f616f4775",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "14 行"
@@ -95,11 +95,11 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 48432,
-   "sha256": "65cfcefe31549dd11d937cae9d300f9b6cf5b6c2eea6253741e340529306dce5",
+   "size": 50030,
+   "sha256": "8b72b18f8cf9babb083ccb4879d310aea15d615edfd5b66c23ed0b77a6fd475a",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "165 行"
+   "note": "167 行"
   },
   {
    "file": "csv/network.csv",
@@ -114,7 +114,7 @@
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
    "size": 1433,
-   "sha256": "a15719413bc535364b496adda9bf8302833359935258cf23968c8ed8cfe0cd40",
+   "sha256": "dd285dec6c666a77512ddc7f94240c1acb8ba0119d3cb2c06dd267bed2e5d6f4",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -122,8 +122,8 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 91785,
-   "sha256": "6832bc64fc391e71fce8ca3ddef33d17812f01497e22659b4e5406a417d143fb",
+   "size": 92760,
+   "sha256": "66c8915d836617eff65d1570d8780493f08b54fbc6c32e3640a39a36752e9147",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
@@ -132,7 +132,7 @@
    "file": "site.geojson",
    "format": "GeoJSON",
    "size": 14717,
-   "sha256": "6f313c6802cf02127586e4c268016c1c73d473f0b845abbb837aa9629df27480",
+   "sha256": "950de81ff5379052adba99c28c2cffa180bed4d25b3824d080a1f7788e72bf1d",
    "version": "v4.32",
    "coordinates": "WGS84 経緯度（局所 ENU 近似）",
    "note": "18 地物"
@@ -141,7 +141,7 @@
    "file": "site.kml",
    "format": "KML",
    "size": 29317,
-   "sha256": "efc8ce6b69e90319f73fa21fd9d571dce3394536488e595b227948d4c8b2b5d5",
+   "sha256": "64056a4aa0947936e7bc8451b2513b96bd5880085645644038868d4f783fd0b9",
    "version": "v4.32",
    "coordinates": "WGS84 経緯度（局所 ENU 近似）",
    "note": "18 地物"
