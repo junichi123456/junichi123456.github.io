@@ -33,6 +33,8 @@
 
 **v5.4 スタディ**: v5.3 の 4 案を蓄電室なしで再計算（P1′ だけ 347.40 m² に縮む。P4 は組み立て不可）→ [`docs/study/v54_nobattery.md`](docs/study/v54_nobattery.md)（`python3 study/v54.py`）。
 
+**v5.7 スタディ**: 蓄電室なしで間取りを組み直した矩形 4 案（最小 Q1 延床 351.78 m²・S0 の X 3.38 億（v5.6 比 −2,023 万円）、間口維持 Q2・シアター縦長 Q3・階段中央 Q4、参考に凹 QA・±10% 超 QB）→ [`docs/study/v57_patterns.md`](docs/study/v57_patterns.md)（`python3 study/v57.py`）。本番は v5.6 のまま。
+
 ### 以前の間取り（v5.2）
 **v5.2** は壁芯 **14.10×13.65m**（外寸 14.59×14.14m）・延床 **384.93m²**（v5.1 401.76m² 比 −16.83m²）・建築面積 206.82m²（v5.1 215.85m²）です。LD 21.16・キッチン 17.71・浴室 8.05・主寝室 8.16・居室1 8.16・ジム 32.40・玄関ホール 6.465m²（玄関比 7.77%）に縮小しました。偏心率は各階各方向 最大 0.070（≦0.13）、熱橋込み UA 0.2474（＜0.26）、LEGAL 165 行・不適合 0。余剰面積（25m² 刻み）は 1F 0 単位＋8.51m²・2F 1 単位＋10.42m²・計 1 単位＋18.93m²。部屋定義は [`docs/history/layout_v52.json`](docs/history/layout_v52.json)（v5.4 で `src/layout_v54.py` に置換）、旧定義は [`docs/history/layout_v51.json`](docs/history/layout_v51.json)、詳細はブリーフ 59 章。GLB・IFC・OBJ・.blend などの 3D 出力と CG 画像は v5.2 では再生成していません（stale）。
 
