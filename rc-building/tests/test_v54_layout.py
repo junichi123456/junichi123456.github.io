@@ -1,6 +1,6 @@
-"""v5.2 外形 14.10×13.65m（壁芯）・7 室の縮小の試験（仕様 §9・§10 の検算の pytest 化。v5.1 専用試験 test_v51_layout.py の置換）。
+"""v5.4 蓄電室の撤廃の試験（外形 14.10×13.65m・7 室の縮小は v5.2 のまま。test_v52_layout.py の置換。spec_v54 §6.2）。
 
-    cd rc-building && python3 -m pytest tests/test_v52_layout.py -q
+    cd rc-building && python3 -m pytest tests/test_v54_layout.py -q
 """
 from __future__ import annotations
 
@@ -38,6 +38,50 @@ def A(rm, f, n):
     return sum(r.area for r in rm[(f, n)])
 
 
+def test_battery_room_removed(h, rm):
+    """蓄電室がない（v5.4）。ROOMS・PARTS・属性・spec のどれにも残らない。"""
+    import layout_v54 as LV
+    assert not hasattr(h, "battery_room") and not hasattr(h, "battery_walls") and not hasattr(h, "battery_door")
+    assert not any(r[0] == "蓄電室" for r in LV.ROOMS) and not any(p[7] == "1h" for p in LV.PARTS)
+    assert not hasattr(LV, "BATTERY")
+    assert ("1F", "蓄電室") not in rm
+    eq = h.spec["mech_rooms"]["equipment"]
+    assert not any(e[0].startswith("MB-") for e in eq) and not any(s[0] in ("SL-B1", "SL-B2") for s in h.spec["mech_rooms"]["sleeves"])
+    assert not any(w.sound == "1h" for w in h.walls if hasattr(w, "sound"))
+    assert h.spec["battery"]["location"] == "outdoor" and h.spec["battery"]["id"] == "OB-1" and "outer" not in h.spec["battery"]
+
+
+def test_spare_room_merged(h, rm):
+    """未割当（1F 東）が 1 室 (8600,6300,14000,8750)・13.23m²（旧 蓄電室 4.30m² を統合）。"""
+    sp = rm[("1F", "未割当（1F 東）")]
+    assert len(sp) == 1 and tuple(sp[0].rect) == (8600, 6300, 14000, 8750) and abs(sp[0].area - 13.23) < 0.05
+    doors = [(w.c, op.u0, op.u1) for w in h.walls if w.floor == "1F" and w.axis == "x" and w.c == 6250 for op in w.openings]
+    assert doors == [(6250, 9000, 9800)]                                       # ジムから入る木製片開き戸 1 か所だけ
+    assert max(w.b for w in h.walls if w.floor == "1F" and w.axis == "x" and w.c == 6250 and w.cat == "partition") == 14000
+
+
+def test_outdoor_battery(h):
+    """OB-1 の配置判定（spec_v54 §2.6 の 5 条件）。"""
+    ob = h.outdoor_battery()
+    assert ob["id"] == "OB-1" and ob["nominal_kwh"] == 16
+    ck = h.outdoor_battery_check()
+    assert ck["water_dist"] >= 200 and ck["pave_overlap"] == 0 and ck["carport_overlap"] == 0 and ck["building_dist"] >= 3000 and ck["cross"] == []
+
+
+def test_mc9_in_mech_room(h):
+    """MC-9 排煙用予備電源盤は 2F 機械室内の壁掛けで、床置き機器・MD-1 の軌跡と重ならない。"""
+    mr = h.spec["mech_rooms"]
+    mc9 = [e for e in mr["equipment"] if e[0] == "MC-9"]
+    assert len(mc9) == 1
+    r = sb(*mc9[0][3])
+    assert sb(*mr["rect"]).contains(r) and mc9[0][5] == 900                       # 壁掛け（z0=900）
+    for e in mr["equipment"]:
+        if e[0] != "MC-9" and (len(e) < 6 or e[5] < 2000) and e[5] == 0 if len(e) > 5 else False:
+            assert not sb(*e[3]).intersects(r), e[0]                           # 床置き機器
+    cr = h.clearance_report()
+    assert cr["mech_swing_hits"]["MD-1"] == [] and cr["mech_aisle"] >= 900
+
+
 def test_grid_and_frame(h):
     assert h.gx == [0, 4800, 8500, 14100] and h.gy == [0, 4800, 8850, 13650] and h.t == 200
     assert abs(sum(h.floor_area(f) for f in h.floors) - 384.93) < 0.05          # v5.1 は 384.93（−16.83）
@@ -51,12 +95,12 @@ def test_room_areas(h, rm):
     for k, v in tg.items():
         assert abs(A(rm, *k) - v) <= 0.162, (k, A(rm, *k), v)
     assert abs(A(rm, "2F", "シアター") - 22.54) < 0.05 and 13.7 <= A(rm, "2F", "シアター") / 1.62 <= 14.3
-    assert 4.1 <= h.battery_room.area <= 4.5
 
 
 def test_genkan_ratio(h, rm):
     """v5.2 は 8〜10% の要件を廃止（施主は玄関を縮める指示。割合は参考値）。玄関ホールは 6.48m² ±0.162。"""
-    tot1 = sum(r.area for r in h.rooms if r.floor == "1F") + h.battery_room.area
+    tot1 = sum(r.area for r in h.rooms if r.floor == "1F")                       # v5.4: 171.94（蓄電室を足さない）
+    assert abs(tot1 - 171.94) < 0.05
     gen = sum(A(rm, "1F", n) for n in ("玄関土間", "式台", "玄関ホール", "玄関収納"))
     assert 0.07 <= gen / tot1 <= 0.085
     assert abs(A(rm, "1F", "玄関ホール") - 6.48) <= 0.162
@@ -96,14 +140,15 @@ def test_under_stair_storage(h):
     assert all(z["h"] > 1600 for z in us["zones"] if z["aisle"]) and all(z["h"] < 1000 for z in us["zones"] if z["dead"])
     # 床面積に影響しない（階段室の 9.00m² に含まれる）
     assert abs(sum(r.area for r in h.rooms if r.floor == "1F" and r.name == "階段") - 8.75) < 0.01
-    import layout_v52 as LV
+    import layout_v54 as LV
     assert [(z["kind"], z["rect"], z["h"], z["count"]) for z in us["zones"]] == [tuple(z) for z in LV.UNDER_STAIR]
 
 
 def test_gym_clearance_and_theater(h, rm):
     cr = h.clearance_report()
-    assert cr["min"][1] >= 800 and cr["rack_front"] >= 1000 and not any(cr["mech_swing_hits"].values()) and cr["mech_aisle"] >= 900
-    assert not cr["lane_hits"] and not cr["battery_swing_hits"]
+    assert not any(cr["mech_swing_hits"].values()) and cr["mech_aisle"] >= 900
+    assert not cr["lane_hits"] and abs(cr["usable"] - 32.40) <= 0.162                 # v5.4: 蓄電室との離隔 800 は対象なし
+    assert not any(k in cr for k in ("min", "rack_front", "battery_swing_hits", "zone"))
     assert sb(*rm[("2F", "シアター")][0].rect).intersection(sb(*rm[("1F", "ジム")][0].rect)).area / 1e6 > 20
 
 
@@ -140,20 +185,20 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) >= 160
+    assert len(rows) >= 160 and len(rows) == 165
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
     items = [x["item"] for x in rows]
-    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）"):
+    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "蓄電室の撤廃（v5.4）", "停電時の電源（v5.4 屋外蓄電池）"):
         assert k in items, k
     assert abs(sm["total"] - 384.93) < 0.05
 
 
 def test_surplus_table(h):
     sp = h.surplus_report()
-    assert abs(sp["1F"]["area"] - 8.51) < 0.1 and sp["1F"]["units"] == 0
+    assert abs(sp["1F"]["area"] - 13.23) < 0.05 and sp["1F"]["units"] == 0 and abs(sp["1F"]["rem"] - 13.23) < 0.05
     assert abs(sp["2F"]["area"] - 35.42) < 0.1 and sp["2F"]["units"] == 1
-    assert sp["計"]["units"] == 1 and abs(sp["計"]["rem"] - 18.93) < 0.1
+    assert sp["計"]["units"] == 1 and abs(sp["計"]["rem"] - 23.65) < 0.1 and abs(sp["計"]["area"] - 48.65) < 0.1
 
 
 def test_history_saved():
@@ -165,3 +210,19 @@ def test_history_saved():
     d5 = json.load(open(ROOT / "docs/history/layout_v51.json", encoding="utf-8"))
     assert d5["version"] == "v5.1" and d5["commit"] == "5148ecd" and "layout_v51" in d5 and abs(d5["floor_area"] - 401.76) < 0.05
     assert not (ROOT / "src/layout_v51.py").exists()
+    d52 = json.load(open(ROOT / "docs/history/layout_v52.json", encoding="utf-8"))
+    assert d52["version"] == "v5.2" and d52["commit"] == "68501ec" and abs(d52["floor_area"] - 384.93) < 0.05 and "layout_v52" in d52
+    assert any(r[1] == "蓄電室" for r in d52["rooms"]) and "rect" in d52["battery"] and any(e[0] == "MB-1" for e in d52["mech_rooms"]["equipment"])
+    assert not (ROOT / "src/layout_v52.py").exists()
+
+
+def test_structure_prediction(h):
+    """spec_v54 §3.1・§3.2 の予測（偏心率 ±0.002・UA ±0.0005・壁量）。"""
+    se = PF.seismic(h)["stories"]
+    exp = {("1F", "X方向"): 0.0700, ("1F", "Y方向"): 0.0249, ("2F", "X方向"): 0.0410, ("2F", "Y方向"): 0.0206}
+    for k, v in exp.items():
+        assert abs(se[k]["ecc"] - v) <= 0.002, (k, se[k]["ecc"])
+    wq = {("1F", "X方向"): 19.64, ("1F", "Y方向"): 21.82, ("2F", "X方向"): 20.42, ("2F", "Y方向"): 24.94}
+    for k, v in wq.items():
+        assert abs(se[k]["wall_rate"] - v) <= 0.02, k
+    assert abs(PF.envelope_tb(h)["UA_tb"] - 0.2474) <= 0.0005

@@ -118,8 +118,6 @@ def rooms_of(h, tg):
     rects = []
     for i, nm in enumerate(tg["rooms"]):
         rs = [r for r in h.rooms if r.floor == tg["floor"] and r.name == nm and (i > 0 or (r.rect[0] <= tg["anchor"][0] <= r.rect[2] and r.rect[1] <= tg["anchor"][1] <= r.rect[3]))]
-        if not rs and nm == "蓄電室":
-            rs = [h.battery_room]
         assert rs, (tg, nm)
         rects.append(rs[0].rect)
     return [min(r[0] for r in rects), min(r[1] for r in rects), max(r[2] for r in rects), max(r[3] for r in rects)], rects

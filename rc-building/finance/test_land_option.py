@@ -1,4 +1,4 @@
-"""小敷地（外周+2m＋西／南 7m）の試験（N=5,000）。v5.2 室面積の縮小（14.10×13.65・延床 384.93）で期待値を更新。pytest でも `python3 finance/test_land_option.py` でも動く。"""
+"""小敷地（外周+2m＋西／南 7m）の試験（N=5,000）。v5.2 室面積の縮小（14.10×13.65・延床 384.93）、v5.4 蓄電室の撤廃（蓄電池 3,000→410・光熱 +4.7）で期待値を更新。pytest でも `python3 finance/test_land_option.py` でも動く。"""
 import os
 import sys
 
@@ -40,7 +40,7 @@ def test_coverage_and_far():
 
 
 def test_building_and_land_cost():
-    for key, b in (("A-W", 25319), ("A-S", 25403), ("G", 30165), ("H", 25243)):
+    for key, b in (("A-W", 22599), ("A-S", 22683), ("G", 27445), ("H", 22524)):      # v5.4: 蓄電池 3,000→410（−2,590）と予備費 −130 で −2,720。v5.2 は 25,319／25,403／30,165／25,243
         assert abs(lo.building_cost("中", key)[1] - b) <= 1, key
     for key, l_ in (("A-W", 9380), ("A-S", 9434), ("G", 47902)):
         assert abs(lo.land_side("中", key)[1] - l_) <= 1, key
@@ -50,7 +50,7 @@ def test_contingency_includes_fire_and_pv():
     it, _ = lo.building_cost("中", "A-W")
     work = it["建築工事費"] + it["太陽光"] + it["蓄電池"] + it["外構"] + it["防火設備"]
     assert it["防火設備"] > 0 and it["予備費"] == round(work * 0.05)
-    assert it["太陽光"] == round(1400 * 10.2 / 37.3) == 383
+    assert it["太陽光"] == round(1400 * 10.2 / 37.3) == 383 and it["蓄電池"] == 410 and it["予備費"] == 873      # v5.4: OB-1＋MC-9
 
 
 def test_annual():
@@ -58,7 +58,7 @@ def test_annual():
     ap = lo.annual_path("中", "中", "A-W")
     assert abs(ap["house_tax"][0] - 232 * lo.S_FLOOR) < 1e-9
     assert abs(ap["land_tax"] - pm.land_tax_resid(lo.site_dims("A-W")["res"], pm.LAND_EVAL_UNIT["中"])) < 1e-9
-    assert abs(lo.totals("中", "中", "A-W")["年額0"] - 291.1) < 0.5
+    assert abs(lo.totals("中", "中", "A-W")["年額0"] - 295.8) < 0.5      # v5.4: 光熱 10.0→14.7（+4.7）。v5.2 は 291.1
 
 
 def test_lumps_equivalence():
@@ -80,7 +80,7 @@ def test_monotonic():
 
 def test_infeasible():
     t = lo.totals("中", "高", "G")
-    assert t["W0"] < 1000 and t["判定"] in ("不成立", "実質不成立")      # v5.2 は建物が安く W0=645（実質不成立）
+    assert t["判定"] in ("不成立", "実質不成立") and abs(t["W0"] - 3365) < 2      # v5.4: 蓄電池 −2,720 で W0 645→3,365（v5.2 は 645）。判定は実質不成立のまま
 
 
 def test_fire_glass():

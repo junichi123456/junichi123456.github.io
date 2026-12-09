@@ -18,6 +18,11 @@ sys.path.insert(0, HERE)
 import model53 as M  # noqa: E402
 import families53 as F  # noqa: E402
 
+OUT_DIR = HERE
+OUT_NAME = "search53_out.txt"
+ROWS_NAME = "search53_rows.csv"
+PAT_NAME = "patterns53.json"
+
 RANGE = dict(W=range(4800, 6001, 100), C=range(3700, 4001, 100), E=range(4800, 6401, 100), D=range(12250, 15051, 50))
 NOTCH = range(900, 1501, 100)
 FLOOR_MIN = M.V52["floor"] * (1 - M.LIM["floor"])
@@ -117,7 +122,7 @@ def main():
         tot.update(run_family(fam, out, rows, keep))
     out.insert(3, f"\n合計: 総当たり {tot['総当たり']} 通り → 組み立て可 {tot['組み立て可']} → 要件適合 {tot['要件適合（延床制約なし）']} → 成立（延床 −10% 以内）{tot['成立']}")
     rows.sort(key=key)
-    with open(os.path.join(HERE, "search53_rows.csv"), "w", newline="", encoding="utf-8") as fh:
+    with open(os.path.join(OUT_DIR, ROWS_NAME), "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
         w.writeheader()
         w.writerows(rows)
@@ -148,11 +153,11 @@ def main():
         R, m = M.check(p2)
         assert not R, R
         pats[fam] = dump(p2, m, M.cost(p2))
-    with open(os.path.join(HERE, "patterns53.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(OUT_DIR, PAT_NAME), "w", encoding="utf-8") as fh:
         json.dump(pats, fh, ensure_ascii=False, indent=1)
     out.append(f"\n所要 {time.time() - t0:.0f} 秒")
     txt = "\n".join(out)
-    open(os.path.join(HERE, "search53_out.txt"), "w", encoding="utf-8").write(txt + "\n")
+    open(os.path.join(OUT_DIR, OUT_NAME), "w", encoding="utf-8").write(txt + "\n")
     print(txt)
 
 

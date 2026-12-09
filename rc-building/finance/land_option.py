@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""小敷地（建物外周+2m＋西／南 7m）を買う場合の総費用と資産取り崩しモンテカルロ（v5.0・v5.1・v5.2 で外形縮小を反映）。
+"""小敷地（建物外周+2m＋西／南 7m）を買う場合の総費用と資産取り崩しモンテカルロ（v5.0・v5.1・v5.2 で外形縮小、v5.4 で蓄電室の撤廃＝屋外蓄電池 OB-1 を反映）。
 
 仕様: 費用の式・定数は docs/land_option_v50.md の 3 章。金額は 2026 年の円の実質値・税込・万円。
 portfolio_mc.py は変更せず、import して使う（pm.land_cost・pm.pre_occupancy_cost・pm.land_tax_resid・pm.simulate ほか）。
-法規・採光・防火は src/house.py の House と src/layout_v52.py の窓表から数値で判定する。
+法規・採光・防火は src/house.py の House と src/layout_v54.py の窓表から数値で判定する。
 
   python3 finance/land_option.py --grid cost                 # 費用表だけ（MC なし）
   python3 finance/land_option.py --grid all --n 100000 --csv finance/land_option_results.csv --md finance/land_option_tables.md
@@ -44,7 +44,7 @@ BUILD_ITEMS = dict(                    # 低・中・高（万円）。asset_pla
     work_base=(25000, 27500, 30000),   # 建築工事費（旧延床 666.12m² 相当）→ × S_FLOOR
     insul_add=(120, 155, 190),         # 外断熱 125 の増分
     pv=(1000, 1400, 2000),
-    battery=(2000, 3000, 4000),
+    battery=(290, 410, 600),           # v5.4 屋外 OB-1 16kWh 250/350/500＋MC-9 排煙用予備電源 40/60/100【仮定】。v5.2 は 2,000/3,000/4,000（室内 200kWh）
     outer=(2500, 4000, 6000),          # 外構（約 2,100m² 相当）→ 面積比例
     design_pct=(0.08, 0.10, 0.12),
     ll_review=(70, 135, 200),
@@ -61,7 +61,7 @@ SMALL_LAND = {
 GROUND_IMPROVE = (0, 800, 2500)        # 地盤改良・杭（建物に依存。× S_FOOT で全案共通）
 REPAIR = 164.4 * S_FLOOR               # 修繕積立 109.66（maintenance_plan.md 30 年 4,920 万の延床比例）
 INSURANCE = 25 + 10 * (FLOOR_V52 - 300) / (FLOOR_OLD - 300)   # 28.94（asset_plan の 300m²=25・666m²=35 の線形補間【仮定】）
-UTILITY = 10.0
+UTILITY = 14.7                         # 10.0＋4.7: v5.4 小敷地の買電増 1,347kWh×35 円（蓄電 200→16kWh、performance.self_consumption。docs/land_option_v50.md）
 KOKUHO = 130.0
 D0 = 360.0
 NISA = 1800.0
@@ -116,8 +116,8 @@ def site_dims(key):
 
 # ---------------------------------------------------------------- 防火（延焼のおそれのある部分）
 def face_glass():
-    """layout_v52.WINDOWS の (階, 面) ごとのガラス面積 m²。"""
-    import layout_v52 as LV
+    """layout_v54.WINDOWS の (階, 面) ごとのガラス面積 m²。"""
+    import layout_v54 as LV
     out = {}
     for f, side, u0, u1, sill, hh, name in LV.WINDOWS:
         out[(f, side)] = out.get((f, side), 0.0) + (u1 - u0) * hh / 1e6
@@ -343,7 +343,7 @@ LAND_CASES = ("低", "中", "高")
 def sim_params(t, mu, rule, k, b):
     ap = t["ap"]
     return dict(w0=float(t["W0"]), nisa=NISA, mu=mu, rule=rule, buffer_years=k, bond_w=b, prop_tax=False,
-                lumps={i: float(v) for i, v in enumerate(ap["tax"])}, repair=ap["repair"], insurance=ap["insurance"])
+                lumps={i: float(v) for i, v in enumerate(ap["tax"])}, repair=ap["repair"], insurance=ap["insurance"], utility=ap["utility"])
 
 
 def grid_cost():

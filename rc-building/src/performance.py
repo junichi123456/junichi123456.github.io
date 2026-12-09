@@ -255,44 +255,51 @@ def daily_profiles(h, en):
     }
 
 
+REF_DAYS = 7                 # v5.4: 参考表（7 日の必要公称）の日数。v5.2 の停電 7 日目標は撤廃（ブリーフ 61 章 Q1）
+REF_KWH_PER_M2 = 50          # 参考（推定。v5.2 の室内設置の原単位）
+REF_KWH_PER_T = 90
+
+
 def battery_sizing(h, en):
-    """7日分の使用可能量と公称容量 = 必要値 ÷ (DoD × 寿命末期 SOH × 効率)。面積・重量は推定の原単位。
-    推奨は防災モード C の 200kWh 級。自立日数は日射ゼロの場合の日数（新品は DoD のみ、寿命末期は DoD×SOH×効率）。"""
+    """v5.4 屋外蓄電池 OB-1 の自立時間と、参考として「7日分の必要公称」（rows A〜D）。公称 = 必要値 ÷ (DoD × 寿命末期 SOH × 効率)。
+    hours_no_sun[(ケース, new|eol)] は日射ゼロの自立時間（初日固定控除 emergency_fixed_kwh 後、新品は DoD のみ・寿命末期は DoD×SOH×効率）。
+    晴れの日は PV（12 月平均）が D モードの負荷を上回れば継続（pv・autonomy）。"""
     b = h.spec["battery"]
     f = b["dod"] * b["soh_eol"] * b["eff"]
-    days = b["days_target"]
     rows = {}
     for k, p in daily_profiles(h, en).items():
-        use = p["kwh"] * days + p.get("fixed", 0.0)
+        use = p["kwh"] * REF_DAYS + p.get("fixed", 0.0)
         nom = use / f
-        rows[k] = dict(p, use=use, nominal=nom, area=nom / b["kwh_per_m2"], tons=nom / b["kwh_per_t"])
+        rows[k] = dict(p, use=use, nominal=nom, area=nom / REF_KWH_PER_M2, tons=nom / REF_KWH_PER_T)
     nom = b["nominal_kwh"]
-    c = rows["C"]["kwh"]
-    eol = nom * f / c
-    new = nom * b["dod"] / c
-    eol_net = (nom * f - b["emergency_fixed_kwh"]) / c
+    use_new = nom * b["dod"]
+    use_eol = nom * f
+    fixed = b["emergency_fixed_kwh"]
+    hours = {}
+    for k in ("C", "D"):
+        ld = rows[k]["kwh"]
+        hours[(k, "new")] = max(use_new - fixed, 0.0) / ld * 24
+        hours[(k, "eol")] = max(use_eol - fixed, 0.0) / ld * 24
     dec = b["december_share"]
     pv = {}
-    for key, kwp, gen in (("now", en["pv_kwp"], en["pv_gen"]), ("ext", en["pv_kwp_ext"], en["pv_gen_ext"])):
+    for key, kwp, gen in (("now", en["pv_kwp"], en["pv_gen"]), ("ext", en["pv_kwp_ext"], en["pv_gen_ext"]), ("carport", en["cp_kwp"], en["cp_gen"])):
         avg = gen * dec / 31
         pv[key] = dict(kwp=kwp, gen=gen, avg=avg, cloudy=avg * b["cloudy_ratio"])
     def autonomy(load, kind):
         d = pv[kind]
-        usable = nom * f
         out = {}
         for nm, g in (("avg", d["avg"]), ("cloudy", d["cloudy"])):
             net = load - g
-            out[nm] = None if net <= 0 else usable / net          # None＝収支プラス（無期限）
+            out[nm] = None if net <= 0 else use_eol / net          # None＝収支プラス（無期限）
         return out
-    aut = {(case, kind): autonomy(rows[case]["kwh"], kind) for case in ("C", "B") for kind in ("now", "ext")}
-    return dict(factor=f, rows=rows, nominal=nom, usable_eol=nom * f, days_eol=eol, days_new=new, days_eol_net=eol_net,
-                room_area=(b["rect"][2] - b["rect"][0]) * (b["rect"][3] - b["rect"][1]) / 1e6, pv=pv, autonomy=aut,
-                weight_t=nom / b["kwh_per_t"])
+    aut = {(case, kind): autonomy(rows[case]["kwh"], kind) for case in ("C", "D") for kind in ("now", "ext", "carport")}
+    return dict(factor=f, rows=rows, nominal=nom, usable_new=use_new, usable_eol=use_eol, hours_no_sun=hours, pv=pv, autonomy=aut,
+                reserve_kwh=b["reserve_kwh"], fixed_kwh=fixed)
 
 
 def self_consumption(h, en, bs=None, eol=False, **over):
     """v4.39 全量自家消費（逆潮流なし）の年間収支の概算。各月21日の晴天・曇天の2日型・30分ごと。
-    月合計は energy() の発電量に合わせる。蓄電池は停電7日の予約より上だけを日常に使う。
+    月合計は energy() の発電量に合わせる。蓄電池は停電予約（reserve_kwh＝公称の 30%）より上だけを日常に使う。
     over: band・hw_day・heat_shift・ev・margin・kwp_pg・kwp_cp。"""
     import sightshade as SS
     ps = h.spec["pv_self"]
@@ -311,7 +318,7 @@ def self_consumption(h, en, bs=None, eol=False, **over):
     hw_day = over.get("hw_day", ps["hot_water_day"]); shift_heat = over.get("heat_shift", ps["heat_shift"])
     ev = over.get("ev", 0.0); margin = over.get("margin", ps["grid_margin_kw"]); bat_kw = ps["pcs_kw"]["battery"]
     eff = b["eff"]
-    reserve = (bs["rows"]["C"]["kwh"] * b["days_target"] + b["emergency_fixed_kwh"]) / eff
+    reserve = b["reserve_kwh"]                                  # v5.4: 停電予約 4.8kWh（公称の 30%）。v5.2 は C モード 7 日分
     band = over.get("band", max(0.0, b["nominal_kwh"] * b["dod"] * (b["soh_eol"] if eol else 1.0) - reserve))
     tilt_pg = h.spec["exterior"]["solar_pergola"]["tilt"]
     raw, tot = {}, {"pg": 0.0, "cp": 0.0}

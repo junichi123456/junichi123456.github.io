@@ -7,7 +7,8 @@ spec.yaml（設計条件）と data/site_gsi.json（国土地理院の地図・�
 
 v5.0: 間取りは src/layout_v50.py の表から生成する（壁芯 15.70×14.15m の長方形）。v4.47 以前は docs/history/layout_v447.json（コードは git 履歴 392cdeb）。
 v5.1: シアター 14 畳・階段 1 か所（有効 1.2m）・階段下収納・外形 14.40×13.95m（docs/history/layout_v51.json、コードは git 履歴 5148ecd）。
-v5.2: 室面積の縮小と外形 14.10×13.65m。表は src/layout_v52.py（v5.0 は docs/history/layout_v50.json、コードは git 履歴 27ca505）。。
+v5.2: 室面積の縮小と外形 14.10×13.65m（docs/history/layout_v52.json、コードは git 履歴 68501ec）。
+v5.4: 蓄電室の撤廃（未割当（1F 東）を 1 室 13.23m² に統合）。表は src/layout_v54.py。蓄電池は屋外 OB-1（spec battery）。
 """
 from __future__ import annotations
 
@@ -116,7 +117,6 @@ class House:
         self._stairs()
         self._entrance()
         self._gym_equipment()
-        self._battery_room()
         self._exterior()
         self._label_openings()
         for w in self.walls:
@@ -280,18 +280,16 @@ class House:
         return w
 
     def _rooms_and_partitions(self):
-        """部屋割り（v5.2）: src/layout_v52.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
+        """部屋割り（v5.4）: src/layout_v54.py の ROOMS・PARTS の表を読むだけ（室・LGS・扉をここに直書きしない）。
 
         壁芯 X1–X4 = 0 / 4,800 / 8,500 / 14,100、Y1–Y4 = 0 / 4,800 / 8,850 / 13,650。
         列 W x100–4,700 ／ C x4,900–8,400 ／ E x8,600–14,000、行 S y100–4,700 ／ M y4,900–8,750 ／ N y8,950–13,550（区画内法）。
-        蓄電室は h.rooms に入れず h.battery_room（_battery_room）。"""
-        import layout_v52 as LV
+        v5.4: 蓄電室は撤廃（h.battery_room は作らない。蓄電池は屋外 OB-1＝outdoor_battery()）。"""
+        import layout_v54 as LV
         self.LV = LV
         R, L = self._room, self._lgs
         short = {"トイレ（手洗い付）": "トイレ手洗", "PS・DS": "PS"}
         for name, f, rect, hab, kind in LV.ROOMS:
-            if name == "蓄電室":
-                continue
             r = R(name, f, rect, hab)
             r.kind = kind
             if name.startswith("廊下"):
@@ -323,10 +321,8 @@ class House:
         self.theater = byname("2F", "シアター")
         names = {("1F", "x", 10625, 1100): "UB 折戸（浴室）", ("1F", "y", 5750, 5100): "点検扉（DS）", ("2F", "y", 5750, 5100): "点検扉（DS）"}
         self.mech_doors = []
-        self.battery_walls = []
+        self.gym.label_at = (11300, 3000)
         for f, ax, c, a, b, t, doors, snd, note in LV.PARTS:
-            if snd == "1h":
-                continue                                       # 蓄電室の LGS 1h は _battery_room
             ds = []
             for (u0, u1, kind, sw) in doors:
                 ds.append((u0, u1, kind, sw if sw else 1, 0))
@@ -337,8 +333,8 @@ class House:
                 op.name = names.get((f, ax, c, op.u0), "開口" if op.operation == "opening" else op.name)
 
     def _net_areas(self):
-        """室の面積 ＝ 矩形 − 矩形にかかる RC の実部（開口を除く）− 内包する別室の外形（蓄電室・トイレ）。仕様 §2「面積の数え方」。"""
-        inc = {("1F", "ジム"): [self.spec["battery"]["outer"]]}
+        """室の面積 ＝ 矩形 − 矩形にかかる RC の実部（開口を除く）− 内包する別室の外形（v5.4: なし）。仕様 §2「面積の数え方」。"""
+        inc = {}
         for r in self.rooms:
             rp = sbox(*r.rect)
             solids = []
@@ -359,31 +355,10 @@ class House:
 
 
     def _gym_equipment(self):
-        """ジム機器（spec の gym_layout。蓄電室の外形との離隔 800・搬入路 R1・R2 に置かない）。(名称, 矩形, 高さ, 重量kg の目安)。"""
+        """ジム機器（spec の gym_layout。搬入路 R1・R2・遮音ドアの軌跡に置かない。v5.4 蓄電室撤去で離隔 800 は対象なし）。(名称, 矩形, 高さ, 重量kg の目安)。"""
         self.equipment = [(n, tuple(r), hh, kg) for n, r, hh, kg in self.spec["gym_layout"]["equipment"]]
         self.equipment_cg = list(self.equipment)
         self.treadmill_zone = (10850, 5050, 11350, 5950)           # トレッドミル後方の安全帯（v5.1）
-
-    def _battery_room(self):
-        """蓄電室（v5.0: 1F E-M 北東、ジムの北端）。h.rooms には入れず h.battery_room・h.battery_walls（LGS＋強化PB 1時間耐火、扉は特定防火設備）として別に持つ。
-        南の壁 y7,000（x13,350〜15,600）・西の壁 x13,400（y6,950〜9,050）は h.walls にも入れる（3D・図面の壁と同じ描画）。ジムの面積は _net_areas で外形を差し引く。"""
-        b = self.spec["battery"]
-        x0, y0, x1, y1 = b["rect"]
-        f = "1F"
-        iw, idp = b["inner"]
-        self.battery_room = Room("蓄電室", f, (x0, y0, x1, y1), False, ((x0 + x1) / 2, (y0 + y1) / 2), 0, area_override=iw * idp / 1e6)
-        self.gym.label_at = (11300, 3000)
-        fd = b["fire_door"]
-        for ff, ax, c, a, b_, t, doors, snd, note in self.LV.PARTS:
-            if snd != "1h":
-                continue
-            w = self._lgs(ff, ax, c, a, b_, [], t=t)
-            w.sound = snd
-            w.note = note
-            for (u0, u1, kind, sw) in doors:
-                z0 = self.fl[f]
-                self.battery_door = w.add(Opening("door", u0, u1, z0, z0 + 2000, f, "I", self.spec["mech_rooms"]["battery_door_name"], "swing", swing=sw, hinge=0, fire=True))
-            self.battery_walls.append(w)
 
     def _door(self, lv, wname, u0, u1, name="木製片開き戸", op="swing", swing=1, hinge=0, h=2000, fire=False):
         w = self.rc_walls[lv][wname]
@@ -425,7 +400,7 @@ class House:
         return op
 
     def _openings_rc(self):
-        """RC の扉・開口・窓（layout_v52.OPENINGS・WINDOWS の表から）。"""
+        """RC の扉・開口・窓（layout_v54.OPENINGS・WINDOWS の表から）。"""
         LV = self.LV
         gd = {(g["wall"], g["u"][0]): (k, g) for k, g in self.spec["glass_doors"].items() if k.startswith("GD-")}
         swings = {"2F": {("Y3", 8700): (-1, 0), ("Y2", 8700): (-1, 0), ("X2", 6925): (-1, 0)}, "1F": {("X3", 2250): (1, 0)}}
@@ -991,11 +966,6 @@ class House:
                 yield op
 
     # ------------------------------------------------------------------ v4.26 離隔・軌跡の判定
-    def mech_zones(self):
-        """蓄電室（LGS の面＝外形）の矩形。v5.0 の機械室は 2F（1F にはない）。離隔 800 はこの外形に対して適用する。"""
-        bo = self.spec["battery"]["outer"]
-        return dict(battery=sbox(*bo))
-
     def swing_zone(self, op, c_hinge, side):
         """開き戸の 1/4 円の軌跡。c_hinge=(x, y) 蝶番、side=(sx, sy) 開く向き。"""
         r = op.width
@@ -1004,25 +974,15 @@ class House:
         return Point(cx, cy).buffer(r, 64).intersection(q)
 
     def clearance_report(self):
-        """蓄電室の外形とジム機器・家具の離隔（施主指示 ≧800）、扉の軌跡・搬入通路・機械室の通路・ラック前の空きを判定する。"""
+        """ジム機器・家具の搬入通路 R1・R2・遮音ドアの軌跡との干渉、機械室の扉の軌跡・通路を判定する（v5.4: 蓄電室撤去で蓄電室との離隔 800 は対象なし）。"""
         gl = self.spec["gym_layout"]
-        need = gl["clearance"]
-        z = self.mech_zones()
-        solid = z["battery"]
         items = [(n, sbox(*r)) for n, r, *_ in self.equipment if n != "ストレッチマット"]
         items.append(("J-K1 測定カウンター", sbox(*gl["counter"])))
         items.append(("J-M1 鏡", sbox(*gl["mirror"])))
-        dist = [(n, g.distance(solid)) for n, g in items]
-        mn = min(dist, key=lambda t: t[1])
-        d = self.battery_door
-        w = d.wall                                                            # 蓄電室の扉: 西の LGS（x13,400）からジム側（西）へ外開き。蝶番は u0
-        bsw = self.swing_zone(d, (w.c + d.swing * self.pt / 2, d.u0), (d.swing, 1))
-        bsw_hits = [n for n, g in items if g.intersection(bsw).area > 1]
         lane_hits = [(k, n) for k, r in gl["lanes"].items() for n, g in items if g.intersection(sbox(*r)).area > 1]
         ds = sbox(*gl["door_swing"])
         lane_hits += [("遮音ドア軌跡", n) for n, g in items if g.intersection(ds).area > 1]
-        zone = solid.buffer(need, join_style=2).intersection(sbox(*self.gym.rect)).difference(solid)
-        usable = self.gym.area - zone.area / 1e6
+        usable = self.gym.area
         # 機械室の扉 MD-1（X2、機械室＝西側へ内開き）の軌跡と機器
         mr = self.spec["mech_rooms"]
         mech_sw = {}
@@ -1032,14 +992,30 @@ class House:
             sw = self.swing_zone(op, hp, (op.swing, 1 if op.hinge == 0 else -1))
             mech_sw[did] = [e[2] for e in mr["equipment"] if sbox(*e[3]).intersects(sw) and e[1] == room and (len(e) < 6 or e[5] < 2000)]
         fl_ = [e[3] for e in mr["equipment"] if e[1] == "機械室" and (len(e) < 6 or e[5] == 0)]
-        mrr = sbox(*mr["rect"])
-        # 床置き機器の前の通路: 機械室の壁（内法の矩形）と他の床置き機器の最小距離の最小値（機器どうし・壁との離れ）
         mech_aisle = (min(a[1] for a in fl_) - mr["rect"][1]) if fl_ else 9999       # 床置き機器の南端と機械室の南壁面の間（機器の前の通路）
-        racks = [e for e in mr["equipment"] if e[0].startswith("MB-") and "ラック" in e[2]]
-        pcs = [e for e in mr["equipment"] if e[0].startswith("MB-") and "PCS" in e[2]]
-        rack_front = min(e[3][1] for e in racks) - max(e[3][3] for e in pcs)       # PCS（南の壁沿い）の北面からラックの前面まで
-        return dict(min=mn, items=dist, need=need, battery_swing_hits=bsw_hits, lane_hits=lane_hits, zone_area=zone.area / 1e6,
-                    usable=usable, mech_swing_hits=mech_sw, mech_aisle=mech_aisle, rack_front=rack_front, zone=zone, battery_swing=bsw)
+        return dict(lane_hits=lane_hits, usable=usable, mech_swing_hits=mech_sw, mech_aisle=mech_aisle)
+
+    def outdoor_battery(self):
+        """屋外蓄電池 OB-1（v5.4。spec battery の rect・pad・id・高さ・容量）。配置図（A-02X・A-02Z）用。"""
+        b = self.spec["battery"]
+        return dict(id=b["id"], rect=tuple(b["rect"]), pad=tuple(b["pad"]), height=b["height"], nominal_kwh=b["nominal_kwh"])
+
+    def outdoor_battery_check(self):
+        """OB-1 の配置判定（v5.4 §2.6）: 給水管路から 200 以上・駐車場舗装（西端 x12,800）とカーポートに重ならない・建物の外装面から 3,000 以上・幹線／通信線と交差しない。"""
+        from shapely.geometry import LineString
+        sp, lf = self.spec, self.spec["lifeline"]
+        b = sbox(*sp["battery"]["rect"])
+        pave = self.dotcon
+        carport = sbox(*self.carport)
+        water = LineString(sp["utilities"]["water"]["line"])
+        pw = lf["power"]
+        feed = LineString(pw["battery_feed"])
+        others = [LineString(pw["trunk"]), LineString(lf["comm"]["line"]), water]
+        trunk_end = Point(*pw["battery_feed"][-1])
+        cross = [i for i, o in enumerate(others) if feed.intersects(o) and not (i == 0 and feed.intersection(o).distance(trunk_end) < 1)]
+        bld = sbox(*self.outer_dims())
+        return dict(water_dist=b.distance(water), pave_overlap=b.intersection(pave).area / 1e6, carport_overlap=b.intersection(carport).area / 1e6,
+                    building_dist=b.distance(bld), cross=cross, feed_len=feed.length)
 
     def surplus_report(self, unit=25.0):
         """余剰面積（v4.46）: 階ごとの「未割当」室の面積合計を 25m² 単位（単位数＝floor(m²/25)・端数）で。収納（用途のある物入れ）は含めない。"""

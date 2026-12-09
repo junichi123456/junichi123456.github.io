@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from model53 import Pat, REQ, TOL, LDK_MIN, LDK_MAX, K_ZONE, a  # noqa: E402
 
+BATTERY = True     # True: v5.3 の既定（蓄電室あり）。False: v5.4 の蓄電室なし（study/v54.py が切り替える）。gym_depth・gym_cell・model53.check が参照
 R25 = lambda v: int(round(v / 25.0) * 25)              # noqa: E731
 C25 = lambda v: int(math.ceil(v / 25.0 - 1e-9) * 25)   # noqa: E731
 MECH = [  # v5.2 の機械室機器（機械室 2,700×3,850 の南西隅からの相対位置 mm、z0、kg）。spec mech_rooms.equipment と同じ
@@ -40,8 +41,12 @@ def _has(p, f, name):
 
 # ================================================================== F0（v5.2 の再現）
 def gen_F0():
-    import yaml
-    import layout_v52 as LV
+    import json
+    from types import SimpleNamespace
+    # v5.4: 基準 F0 は v5.2 のまま（docs/history/layout_v52.json から読む。src/layout_v52.py は v5.4 で layout_v54.py になった）
+    hist = json.load(open(os.path.join(os.environ.get("RC_REPO", str(Path(__file__).resolve().parents[2])), "docs", "history", "layout_v52.json"), encoding="utf-8"))
+    LV = SimpleNamespace(**hist["layout_v52"])
+    LV.ROOMS = [(n, f, tuple(r), hb, k) for n, f, r, hb, k in LV.ROOMS]
     p = Pat("F0", dict(W=LV.GRID_X[0], C=LV.GRID_X[1], E=LV.GRID_X[2], D=LV.D), "v5.2（基準）")
     W, D = LV.W, LV.D
     p.outline = {"1F": [(0, 0, W, D)], "2F": [(0, 0, W, D)]}
@@ -70,9 +75,7 @@ def gen_F0():
         p.rc_open.append((f, ax, c, u0, u1, h, label))
     p.win_explicit = [(f, s, u0, u1, h, sill, ("AW-LS" if "LDK・南" in lab else "AW-LW" if "LDK・西" in lab else lab))
                       for f, s, u0, u1, sill, h, lab in LV.WINDOWS]
-    spec = yaml.safe_load(open(os.path.join(os.environ.get("RC_REPO", str(Path(__file__).resolve().parents[2])), "spec.yaml"),
-                               encoding="utf-8"))
-    p.mech_equipment = [(tuple(e[3]), e[5], e[6]) for e in spec["mech_rooms"]["equipment"] if e[1] == "機械室"]
+    p.mech_equipment = [(tuple(e[3]), e[5], e[6]) for e in hist["mech_rooms"]["equipment"] if e[1] == "機械室"]      # v5.2 の機器（MC-9 を含まない）
     return p
 
 
@@ -353,16 +356,51 @@ def stair_bed_block(p, f, x0, x1, y0, y1, bed, key, entry="S"):
 
 
 def gym_depth(Ei):
-    """ジム 32.40 ＋蓄電室の外形 2,250×2,100 が入る区画の奥行（25 刻みで 32.40±0.162 に入る最小）。"""
+    """ジム 32.40 ＋蓄電室の外形 2,250×2,100 が入る区画の奥行（25 刻みで 32.40±0.162 に入る最小）。
+    BATTERY=False（v5.4・蓄電室なし）: ジム 32.40 だけが入る区画の奥行。"""
+    if not BATTERY:
+        d = C25(32.40 * 1e6 / Ei)
+        return d if abs(Ei * d / 1e6 - 32.40) <= TOL else None
     d = C25((32.40 * 1e6 + 2250 * 2100) / Ei)
     g = (Ei * d - 2250 * 2100) / 1e6
     return d if abs(g - 32.40) <= TOL else None
+
+
+def _gym_cell_nb(p, x0, x1, y0, y1, gd, at="S"):
+    """v5.4（蓄電室なし）: ジムは矩形 Ei×gd。区画が 32.40±0.162 ならジムが全部。余り ≧700（rest_d≧600）は 未割当（1F 東）、
+    400〜699 は 収納（ジム）、それ未満は LGS ふかし（死に代）。at='S': ジムが区画の南、'N': 北。"""
+    Ei, Dc = x1 - x0, y1 - y0
+    if abs(Ei * Dc / 1e6 - 32.40) <= TOL:
+        gd = Dc
+    if gd > Dc:
+        p.rej.append(f"ジム {gd} が区画 {Dc} を超える")
+        return False
+    rest_d = Dc - gd - 100
+    if at == "S":
+        g = (x0, y0, x1, y0 + gd)
+        rest = (x0, y0 + gd + 100, x1, y1)
+    else:
+        g = (x0, y1 - gd, x1, y1)
+        rest = (x0, y0, x1, y1 - gd - 100)
+    p.add("ジム", "1F", g, "gym", True)
+    if gd == Dc:
+        pass
+    elif rest_d < 300:
+        p.notes.append(f"1F ジムの余り {Dc - gd} は LGS ふかし")
+    else:
+        nm, rl = ("未割当（1F 東）", "spare") if rest_d >= 600 else ("収納（ジム）", "aux")
+        p.add(nm, "1F", rest, rl)
+        p.doors.append(("1F", "ジム", nm, 800, 2000, "ジム倉庫"))
+    p.battery_outer = None
+    return True
 
 
 def gym_cell(p, x0, x1, y0, y1, gd, at="S"):
     """ジム（L 字）＋蓄電室（ジムの東端の外壁の角、内法 2,150×(2,000〜2,090)）。区画の奥行 Dc に対して:
     ジムが Dc 全部で 32.40±0.162 に入れば余りなし。入らなければジムの奥行 gd とし、余り ≧700 は 未割当（1F 東）、400〜699 は 収納（ジム）、
     それ未満は蓄電室を深くして吸収（4.1〜4.5）。at='S': ジムが区画の南、'N': 北（蓄電室はジムの北東＝外壁の角）。"""
+    if not BATTERY:
+        return _gym_cell_nb(p, x0, x1, y0, y1, gd, at)
     Ei, Dc = x1 - x0, y1 - y0
     bd = 2000
     rest_d = Dc - gd - 100

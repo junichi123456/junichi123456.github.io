@@ -1,129 +1,57 @@
 {
  "version": "v4.32",
- "total_bytes": 12570079,
+ "total_bytes": 286730,
  "files": [
-  {
-   "file": "kawazanyo_IFC4.ifc",
-   "format": "IFC4",
-   "size": 2093839,
-   "sha256": "beba10655e1cffb119ed8e9c4cd2ddf9f02688d2a0426587737b6f767ef47d44",
-   "version": "v4.32",
-   "coordinates": "建物ローカル（原点=X1・Y1 壁芯交点、z=0=設計GL、mm、Z上）。真北は TrueNorth と IfcMapConversion",
-   "note": "壁78・窓18・扉36・室48・家具61・照明193"
-  },
-  {
-   "file": "model_exterior_obj.zip",
-   "format": "OBJ+MTL",
-   "size": 351728,
-   "sha256": "c0e2f0454cba96e574dd194f71dc83eb312098c54b6a55f5c12b4bf05f058e04",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "154 objects, 21863 vertices, 35791 faces"
-  },
-  {
-   "file": "model_interior_obj.zip",
-   "format": "OBJ+MTL",
-   "size": 748416,
-   "sha256": "c45d3c200978657df71a17df8ac6fc403b1ad6e4056ad653e9193bc310feb2b2",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "588 objects, 50559 vertices, 83043 faces"
-  },
-  {
-   "file": "model_3d.dxf",
-   "format": "3D DXF(MESH, R2010)",
-   "size": 1221059,
-   "sha256": "a17409d9265a034000eda8ff03adbc194bb3e2d1b0ba991259ed7d7e14e1c50e",
-   "version": "v4.32",
-   "coordinates": "建物ローカル（原点=X1・Y1 壁芯交点、z=0=設計GL、mm、Z上）。既存の平面 DXF と同じ原点・向き",
-   "note": "102 MESH, 40 レイヤー"
-  },
-  {
-   "file": "kawazanyo_master.blend",
-   "format": "Blender master .blend",
-   "size": 2115634,
-   "sha256": "d25b9c8f0e436b3790e4a6090e34078860fc6da8ea1b8088fd16d57bdc80a585",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "カメラ83・材質187・オブジェクト930・撮影は src/shoot.py（手で編集しない）・model_hash=c889698c00cdf2a56d2a61a9f50ef4d02cc31870484e0188f2812a3aa462f68a"
-  },
-  {
-   "file": "model_exterior.fbx",
-   "format": "FBX",
-   "size": 1151692,
-   "sha256": "aed42811aaa2346fc829eaac415a7b98fbdf58134e14fd134c99a48cd292ab8b",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "glb_sha256=2f24a15189b3b037d1a42ee226f791b3615891d179afff693d8eeeb11cefc8c1"
-  },
-  {
-   "file": "model_interior.fbx",
-   "format": "FBX",
-   "size": 2994380,
-   "sha256": "8d08b4cc99f74315d6b69fe4dff6cd1908a1e04e233585c8714b2d5a65aa94b1",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "glb_sha256=d7e9fc524da48d433a69568ddbf2166a047f248d5ffd0eb9a5b54feeeee3b98a"
-  },
-  {
-   "file": "model_exterior.usdz",
-   "format": "USDZ",
-   "size": 1605292,
-   "sha256": "9a39170ddcd655668881c473c4f894872943d3db1230f902bd50b7f4af7b8be8",
-   "version": "v4.32",
-   "coordinates": "真北ワールド（建物中心まわりに回転、m、Y上、-Z=真北、+X=東）",
-   "note": "glb_sha256=2f24a15189b3b037d1a42ee226f791b3615891d179afff693d8eeeb11cefc8c1"
-  },
   {
    "file": "csv/rooms.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 18324,
-   "sha256": "aaab06351b1bd2cf79ecbabfba18e146fc76835373f45fadb2b306c6a119906b",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "55 行"
-  },
-  {
-   "file": "csv/openings.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 8538,
-   "sha256": "9574011f4ece856726f09f63e76013a1a92cce574db4c9b77bba1a9f08a02c54",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "58 行"
-  },
-  {
-   "file": "csv/fittings_schedule.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 1924,
-   "sha256": "168e97f0673fdac97f67b2cb7c361e0ea37d706d6d13ec938607dace3e83f7c4",
-   "version": "v4.32",
-   "coordinates": "座標なし（表）",
-   "note": "33 行"
-  },
-  {
-   "file": "csv/finishes.csv",
-   "format": "CSV(UTF-8 BOM)",
-   "size": 17300,
-   "sha256": "a705f1de958e1b3c7edd7258bfbf24eca9c32013ee0fe2d747f33d7d218fcacd",
+   "size": 17834,
+   "sha256": "f9397d7bd5572a2527744487d3f0a6fdcac7e848a36b6626751a706658b09ccd",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "54 行"
   },
   {
-   "file": "csv/equipment.csv",
+   "file": "csv/openings.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 2045,
-   "sha256": "8a4736be2849122a079580e9c0ba59bf3c0def1b8314e68d03c1d35c0dea3466",
+   "size": 8392,
+   "sha256": "6d58d8a62838b83837fd0b0a6d6e8b8dc9ad0a78ac64735e7f4231437e751823",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "20 行"
+   "note": "57 行"
+  },
+  {
+   "file": "csv/fittings_schedule.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 1824,
+   "sha256": "33e95b29cd8e595b82422120508d245ab407432ff7b6f9251298336498487552",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "32 行"
+  },
+  {
+   "file": "csv/finishes.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 16958,
+   "sha256": "41783f7b59add947baa98bb626ca3e6ef3e7755a4a1467e3a27df48507a74c52",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "53 行"
+  },
+  {
+   "file": "csv/equipment.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 1760,
+   "sha256": "5be483189e09c1bd2e241ba3fed2e5a0608635ee6635a4d0d7932c12badd3f73",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "17 行"
   },
   {
    "file": "csv/lifeline.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 2961,
-   "sha256": "f308832bda672b4cb0d0a5b3185a2adbfbb246ea20e3c0d8b11d644027e9fa0d",
+   "size": 3088,
+   "sha256": "57844243a4e430338b4a740ec889685d993629255c1e7f35017d2ca3f32289a6",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "14 行"
@@ -131,20 +59,20 @@
   {
    "file": "csv/lights.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 29196,
-   "sha256": "730a668e04b077c6f24c41f49671b2195654bee77b602dedaefdfef8763230b6",
+   "size": 29688,
+   "sha256": "305b5305cab75f62eb0795fd6430cf9ee2243e81ab4e9232479ea6a41e9ce0b8",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "198 行"
+   "note": "201 行"
   },
   {
    "file": "csv/illuminance.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 2917,
-   "sha256": "19512c89d3a42f69c5a521d469e3cb3f24981b3338b572b17b8228787e1d00cf",
+   "size": 2787,
+   "sha256": "72e71e3feee9b5de3939658869c6445cfdbf4c2c63e8253194dcfe66892ca244",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "45 行"
+   "note": "43 行"
   },
   {
    "file": "csv/furniture.csv",
@@ -167,8 +95,8 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 48167,
-   "sha256": "a949036ddcfbeb15ee4202eeef81dd3095bf16e9adce404e2978e4fda7b15cda",
+   "size": 48432,
+   "sha256": "65cfcefe31549dd11d937cae9d300f9b6cf5b6c2eea6253741e340529306dce5",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "165 行"
@@ -186,7 +114,7 @@
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
    "size": 1433,
-   "sha256": "2e9c62be6ef548507342b29cbbd3bc27a22e341d03ac34438d513df64884ab84",
+   "sha256": "a15719413bc535364b496adda9bf8302833359935258cf23968c8ed8cfe0cd40",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -194,8 +122,8 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 92485,
-   "sha256": "9fbaa8cb6e5e60254cdc29ad44244f48185d8a1769d3a4476a4bff7e4a5a5bb9",
+   "size": 91785,
+   "sha256": "6832bc64fc391e71fce8ca3ddef33d17812f01497e22659b4e5406a417d143fb",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
@@ -220,6 +148,14 @@
   }
  ],
  "skipped": [
+  {
+   "format": "IFC4",
+   "reason": "依存モジュールなし: ifcopenshell"
+  },
+  {
+   "format": "OBJ+MTL",
+   "reason": "失敗: ValueError: No available triangulation engine!"
+  },
   {
    "format": "3D DXF",
    "reason": "失敗: ValueError: No available triangulation engine!"

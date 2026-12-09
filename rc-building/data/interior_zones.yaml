@@ -46,7 +46,7 @@ cuts:
   Z1-22a: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 6500, y: 5700, dir: N, look: "廊下（北）への開口・階段下収納の戸（v5.0 新間取り・未撮影）"}
   Z1-22b: {slug: corr1c, zone: Z1-22, floor: 1F, room: 廊下（中央）, x: 6500, y: 8700, dir: S, look: "ホールへの開口（GD-2）（v5.0 新間取り・未撮影）"}
   Z1-32a: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 11650, y: 5300, dir: S, look: "ジム全景・トレッドミル（v5.0 新間取り・未撮影）"}
-  Z1-32b: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 11550, y: 2200, dir: N, look: "蓄電室の扉・ケーブルクロスオーバー（v5.0 新間取り・未撮影）"}
+  Z1-32b: {slug: gym, zone: Z1-32, floor: 1F, room: ジム, x: 11550, y: 2200, dir: N, look: "ジム北側（未割当（1F 東）の扉・トレッドミル）（v5.4・未撮影）"}
   Z1-13a: {slug: laundry, zone: Z1-13, floor: 1F, room: ランドリー, x: 4200, y: 12750, dir: S, look: "洗濯乾燥機・作業カウンター（v5.0 新間取り・未撮影）"}
   Z1-13b: {slug: laundry, zone: Z1-13, floor: 1F, room: ランドリー, x: 4300, y: 9900, dir: N, look: "X2 の戸・物干し（v5.0 新間取り・未撮影）"}
   Z1-23a: {slug: corr1n, zone: Z1-23, floor: 1F, room: 廊下（北）, x: 6200, y: 9650, dir: E, look: "廊下（北東）への開口・居室1 の戸（v5.0 新間取り・未撮影）"}

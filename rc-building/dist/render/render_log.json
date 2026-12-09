@@ -21,10 +21,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.2",
-   "prev_stale_since": "v5.1",
+   "stale_since": "v5.4",
+   "prev_stale_since": "v5.2",
    "status": "stale",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）"
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
   },
   {
    "id": "C01b",
@@ -44,10 +44,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.2",
-   "prev_stale_since": "v5.1",
+   "stale_since": "v5.4",
+   "prev_stale_since": "v5.2",
    "status": "stale",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）"
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
   },
   {
    "id": "C02",
@@ -86,9 +86,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.2",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）",
-   "prev_stale_since": "v5.1"
+   "stale_since": "v5.4",
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+   "prev_stale_since": "v5.2"
   },
   {
    "id": "C03",
@@ -127,9 +127,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.2",
-   "prev_stale_since": "v5.1",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）"
+   "stale_since": "v5.4",
+   "prev_stale_since": "v5.2",
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
   },
   {
    "id": "C04",
@@ -149,10 +149,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.2",
-   "prev_stale_since": "v5.1",
+   "stale_since": "v5.4",
+   "prev_stale_since": "v5.2",
    "status": "stale",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）"
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
   },
   {
    "id": "C05",
@@ -191,9 +191,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.2",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）",
-   "prev_stale_since": "v5.1"
+   "stale_since": "v5.4",
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+   "prev_stale_since": "v5.2"
   },
   {
    "id": "C06",
@@ -213,10 +213,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.2",
-   "prev_stale_since": "v5.1",
+   "stale_since": "v5.4",
+   "prev_stale_since": "v5.2",
    "status": "stale",
-   "note": "v5.2 室面積の再縮小・外形 14.10×13.65（未撮影）"
+   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
   }
  ],
  "textures": {
@@ -285,8 +285,9 @@
     "status": "stale",
     "issues": [],
     "def_hash": "e556062fc631",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "T2_plan_2F": {
     "id": "T2_plan_2F",
@@ -326,8 +327,9 @@
     "status": "stale",
     "issues": [],
     "def_hash": "6fc5e82f0599",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-01_ld": {
     "id": "R1-01_ld",
@@ -376,8 +378,9 @@
     "front_mm": 6907,
     "wall_angle": 44.7,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-02_kitchen": {
     "id": "R1-02_kitchen",
@@ -422,9 +425,9 @@
     "front_mm": 7217,
     "wall_angle": 44.2,
     "alt": null,
-    "stale_since": "v4.43",
-    "prev_stale_since": "v4.37",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "prev_stale_since": "v4.43",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
    },
    "R1-03_doma": {
     "id": "R1-03_doma",
@@ -469,8 +472,9 @@
     "front_mm": 2725,
     "wall_angle": 25.3,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-04_hall": {
     "id": "R1-04_hall",
@@ -515,8 +519,9 @@
     "front_mm": 3962,
     "wall_angle": 40.1,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-05_gym": {
     "id": "R1-05_gym",
@@ -561,8 +566,9 @@
     "front_mm": 8287,
     "wall_angle": 31.2,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-06_stair1": {
     "id": "R1-06_stair1",
@@ -607,8 +613,9 @@
     "front_mm": 4469,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-08_mechW": {
     "id": "R1-08_mechW",
@@ -653,8 +660,9 @@
     "front_mm": 2593,
     "wall_angle": 25.0,
     "alt": "4 隅（壁から 700 内側）はいずれも離隔 400mm・正面 1,500mm を満たさない（SW・SE・NE・NW）ため、戸口（SSD-4@x11750y8950）から室内へ 450mm 入った位置に立ち戸を開け、22mm（水平 79°）を例外として許可。正面の壁まで 2593mm",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-09_mechE": {
     "id": "R1-09_mechE",
@@ -699,54 +707,9 @@
     "front_mm": 2177,
     "wall_angle": 43.6,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
-   },
-   "R1-10_battery": {
-    "id": "R1-10_battery",
-    "kind": "R",
-    "floor": "1F",
-    "room": "蓄電室",
-    "cam": [
-     16425,
-     7925,
-     3100
-    ],
-    "target": [
-     15157.145214777902,
-     5206.07663889005,
-     3100
-    ],
-    "lens": 24,
-    "exposure": -0.5,
-    "when": "2026-06-21T08:00",
-    "wb": 5500,
-    "sun_k": 3900,
-    "channels": {
-     "L": [
-      5000,
-      100
-     ],
-     "D": 0,
-     "F": 0
-    },
-    "render_seconds": 951.3,
-    "metrics": {
-     "black": 0.0049,
-     "white": 0.0038,
-     "mean": 125.9763,
-     "std": 68.8804,
-     "window_area": 0.0
-    },
-    "status": "stale",
-    "issues": [],
-    "def_hash": "0d1c1dcab74d",
-    "clearance": 700,
-    "front_mm": 8551,
-    "wall_angle": 25.0,
-    "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-11_laundry": {
     "id": "R1-11_laundry",
@@ -791,8 +754,9 @@
     "front_mm": 4162,
     "wall_angle": 38.7,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-13_wash": {
     "id": "R1-13_wash",
@@ -837,8 +801,9 @@
     "front_mm": 3031,
     "wall_angle": 31.9,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-14_bath": {
     "id": "R1-14_bath",
@@ -883,8 +848,9 @@
     "front_mm": 3608,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-15_corr1": {
     "id": "R1-15_corr1",
@@ -929,8 +895,9 @@
     "front_mm": 1876,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R1-16_wc1b": {
     "id": "R1-16_wc1b",
@@ -975,8 +942,9 @@
     "front_mm": 2366,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-01_roomB": {
     "id": "R2-01_roomB",
@@ -1025,8 +993,9 @@
     "front_mm": 3194,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-02_roomC": {
     "id": "R2-02_roomC",
@@ -1075,8 +1044,9 @@
     "front_mm": 3254,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-03_corr2w": {
     "id": "R2-03_corr2w",
@@ -1121,8 +1091,9 @@
     "front_mm": 1834,
     "wall_angle": 25.0,
     "alt": "4 隅（壁から 700 内側）はいずれも離隔 400mm・正面 1,500mm を満たさない（SW・SE・NE・NW）ため、戸口（WD-6@x1400y6125）から室内へ 450mm 入った位置に立ち戸を開け、22mm（水平 79°）を例外として許可。正面の壁まで 1834mm",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-04_roomD": {
     "id": "R2-04_roomD",
@@ -1171,8 +1142,9 @@
     "front_mm": 3254,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-06_corr2s": {
     "id": "R2-06_corr2s",
@@ -1217,8 +1189,9 @@
     "front_mm": 1538,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-07_theater": {
     "id": "R2-07_theater",
@@ -1263,8 +1236,9 @@
     "front_mm": 7319,
     "wall_angle": 45.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-08_ante": {
     "id": "R2-08_ante",
@@ -1309,8 +1283,9 @@
     "front_mm": 2958,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-09_wicM": {
     "id": "R2-09_wicM",
@@ -1355,8 +1330,9 @@
     "front_mm": 5986,
     "wall_angle": 28.2,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-10_library": {
     "id": "R2-10_library",
@@ -1405,8 +1381,9 @@
     "front_mm": 7117,
     "wall_angle": 44.2,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-11_stair1": {
     "id": "R2-11_stair1",
@@ -1451,8 +1428,9 @@
     "front_mm": 4579,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-14_stair2": {
     "id": "R2-14_stair2",
@@ -1497,8 +1475,9 @@
     "front_mm": 1621,
     "wall_angle": 30.3,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-15_corr2n": {
     "id": "R2-15_corr2n",
@@ -1543,8 +1522,9 @@
     "front_mm": 1893,
     "wall_angle": 25.0,
     "alt": "4 隅（壁から 700 内側）はいずれも離隔 400mm・正面 1,500mm を満たさない（SW・SE・NE・NW）ため、戸口（WD-12@x7400y13500）から室内へ 450mm 入った位置に立ち戸を開け、22mm（水平 79°）を例外として許可。正面の壁まで 1893mm",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-16_dress": {
     "id": "R2-16_dress",
@@ -1591,8 +1571,9 @@
     "front_mm": 3017,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-17_shower": {
     "id": "R2-17_shower",
@@ -1637,8 +1618,9 @@
     "front_mm": 3333,
     "wall_angle": 30.4,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-18_wc2b": {
     "id": "R2-18_wc2b",
@@ -1683,15 +1665,16 @@
     "front_mm": 2366,
     "wall_angle": 25.0,
     "alt": null,
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-13_archive": {
     "status": "stale",
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（未撮影）",
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
     "prev": "6b0cd202f6eb",
-    "prev_stale_since": "v4.42"
+    "prev_stale_since": "v4.43"
    },
    "R2-05_master": {
     "id": "R2-05_master",
@@ -1700,8 +1683,9 @@
     "room": "主寝室",
     "status": "stale",
     "issues": [],
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（新しい室・未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    },
    "R2-19_roomA": {
     "id": "R2-19_roomA",
@@ -1710,8 +1694,9 @@
     "room": "居室A",
     "status": "stale",
     "issues": [],
-    "stale_since": "v4.43",
-    "note": "外形 16.25m 角へ縮小（新しい室・未撮影）"
+    "stale_since": "v5.4",
+    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
+    "prev_stale_since": "v4.43"
    }
   },
   "master": {

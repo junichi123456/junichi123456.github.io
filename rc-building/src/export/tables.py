@@ -106,7 +106,7 @@ def sheet_finish(h):
 def sheet_equipment(h):
     rows = []
     for id_, room, name, r, hh, *_z in h.spec["mech_rooms"]["equipment"]:
-        rows.append(["機械・蓄電", id_, room, name, *[round(v) for v in r], round(hh), _z[1] if len(_z) > 1 else ""])      # v4.47 質量 kg
+        rows.append(["機械", id_, room, name, *[round(v) for v in r], round(hh), _z[1] if len(_z) > 1 else ""])      # v4.47 質量 kg
     for name, r, hh, kg in getattr(h, "equipment_cg", h.equipment):
         rows.append(["ジム機器", "", "ジム", name, *[round(v) for v in r], round(hh), kg])
     return rows

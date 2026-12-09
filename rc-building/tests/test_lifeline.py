@@ -1,4 +1,4 @@
-"""v4.23 ライフライン・蓄電室・ソーラー予約ゾーン・雨水貯留槽の受け入れ試験（House を1回だけ構築する）。
+"""v4.23 ライフライン・蓄電（v5.4 は屋外 OB-1）・ソーラー予約ゾーン・雨水貯留槽の受け入れ試験（House を1回だけ構築する）。
 
     python3 tests/test_lifeline.py
 """
@@ -46,32 +46,39 @@ def test_pv_numbers():
 
 
 def test_battery_sizing():
+    """v5.4: 屋外 OB-1（16kWh 級）の自立時間。7 日・200kWh の目標は撤廃（rows の公称は参考）。"""
     c = _get()
     bs, h = c["bs"], c["h"]
     r = bs["rows"]
     assert abs(bs["factor"] - 0.684) < 1e-9
-    # v4.43: 建物の縮小（延べ −11.3%）で日負荷がさらに減る。A 57.8→55.0、B 85.0→84.5（C・D の防災・停電モードは不変）。v4.41: A 60.6→57.8、B 85.5→85.0
-    assert abs(r["A"]["kwh"] - 48.83) < 0.3 and abs(r["B"]["kwh"] - 83.36) < 0.3      and abs(r["C"]["kwh"] - 18.5) < 0.01 and abs(r["D"]["kwh"] - 10.5) < 0.01
-    assert abs(r["A"]["nominal"] - 499.7) < 4 and abs(r["B"]["nominal"] - 853.1) < 4 and abs(r["C"]["nominal"] - 198) < 2
-    assert h.spec["battery"]["nominal_kwh"] >= r["C"]["nominal"]
-    assert abs(bs["days_eol"] - 7.39) < 0.05 and abs(bs["days_new"] - 9.73) < 0.05 and bs["days_eol_net"] >= 7.0     # v5.0 延床 444.31m² で日負荷 A 55.0→51.2・B 84.5→83.8
+    assert abs(r["A"]["kwh"] - 48.83) < 0.3 and abs(r["B"]["kwh"] - 83.36) < 0.3 and abs(r["C"]["kwh"] - 18.5) < 0.01 and abs(r["D"]["kwh"] - 10.5) < 0.01
+    assert abs(r["C"]["nominal"] - 198) < 2                                      # 参考: 7 日分の必要公称（v5.2 の 200kWh 級の根拠）
+    b = h.spec["battery"]
+    assert b["nominal_kwh"] == 16 and b["location"] == "outdoor" and b["reserve_kwh"] == 4.8 and abs(b["reserve_kwh"] / b["nominal_kwh"] - 0.30) < 1e-9
+    hr = bs["hours_no_sun"]
+    assert hr[("D", "new")] >= 18 and hr[("D", "eol")] >= 10                      # 日射ゼロの D モード 新品 19.0h・末期 11.1h
+    assert abs(hr[("D", "new")] - 19.0) < 0.1 and abs(hr[("D", "eol")] - 11.1) < 0.1
+    assert abs(b["target"]["hours_no_sun_new"] - hr[("D", "new")]) < 0.1 and abs(b["target"]["hours_no_sun_eol"] - hr[("D", "eol")]) < 0.1
+    assert bs["pv"]["carport"]["avg"] > r["D"]["kwh"] and abs(bs["pv"]["carport"]["avg"] - 18.8) < 0.1     # 12 月平均の PV（カーポート）＞ D 負荷 → 晴れの日は継続
     a = bs["autonomy"]
-    assert a[("C", "ext")]["cloudy"] is None and 28 < a[("C", "now")]["cloudy"] < 30
-    assert 8.8 < a[("B", "now")]["avg"] < 9.5 and 1.8 < a[("B", "now")]["cloudy"] < 2.1      # v4.43: 8.7（負荷の減少）。v4.41: 8.1→8.4
+    assert a[("D", "carport")]["avg"] is None                                    # 収支プラス（無期限）
+    assert hr[("C", "new")] > 10 and hr[("C", "eol")] > 6
 
 
 def test_legal_rows():
     c = _get()
     items = {r["item"]: r for r in c["rows"]}
     assert sum(r["result"] == house_legal.NG for r in c["rows"]) == 0
-    for k in ("蓄電池（理論上1週間）", "建ぺい率（予約ゾーンを満たした場合・参考）", "蓄電池の届出・位置構造", "電気工作物の区分・系統連系（逆潮流なし）", "太陽光の全量自家消費（逆潮流なし）", "汚水管 勾配（φ150）"):
+    for k in ("蓄電室の撤廃（v5.4）", "停電時の電源（v5.4 屋外蓄電池）", "建ぺい率（予約ゾーンを満たした場合・参考）", "蓄電池の届出・位置構造", "屋外蓄電池の離隔・保有距離", "屋内に蓄電池を置かない（火災の区画が不要）", "電気工作物の区分・系統連系（逆潮流なし）", "太陽光の全量自家消費（逆潮流なし）", "汚水管 勾配（φ150）"):
         assert k in items, k
-    assert items["蓄電池の届出・位置構造"]["result"] == house_legal.CHK
+    assert items["蓄電池の届出・位置構造"]["result"] == house_legal.CHK and items["停電時の電源（v5.4 屋外蓄電池）"]["result"] == house_legal.CHK
+    assert items["蓄電室の撤廃（v5.4）"]["result"] == house_legal.OK and items["ジム機器の配置（v5.4）"]["result"] == house_legal.OK
+    assert not any("蓄電室とジム機器" in r["item"] or "蓄電室の扉" in r["item"] or "蓄電池の保有距離" == r["item"] for r in c["rows"])
     k = "電気工作物の区分・系統連系（逆潮流なし）"
     assert items[k]["result"] == house_legal.CHK and "RPR" in items[k]["planned"]
     assert items["太陽光の全量自家消費（逆潮流なし）"]["result"] == house_legal.OK
     assert len(c["rows"]) == 165      # v4.47: +2（2F 機械室の床・吊り荷重／遮音・防振）。以前: v4.44: −2（2階 書庫の可燃物・警報器、書庫の積載荷重を削除）。v4.43: +1（シアター↔居室D の遮音）
-    assert sum(r["result"] == house_legal.CHK for r in c["rows"]) == 42    # v4.47: 38→40（上の 2 行）。以前: # v4.44: 42→38（書庫 2 行・避難室・2階 水回りの読み替え）
+    assert sum(r["result"] == house_legal.CHK for r in c["rows"]) == 43    # v5.4: 42→43（蓄電室 1 行が適合→撤廃、停電時の電源・屋内に蓄電池を置かない 等が要確認）。v4.47: 38→40（上の 2 行）。以前: # v4.44: 42→38（書庫 2 行・避難室・2階 水回りの読み替え）
     assert "27.01%" in items["建ぺい率（予約ゾーンを満たした場合・参考）"]["planned"], items["建ぺい率（予約ゾーンを満たした場合・参考）"]["planned"]
     assert "29.39%" in items["建ぺい率（予約ゾーンを満たした場合・参考）"]["planned"]      # v4.43: 建築面積 312.54→279.04m² で 31.37/33.74 → 29.99/32.36。v4.41: 35.21/32.83 → 31.37/33.74（RZ-a のみ／RZ 全体の表記順）
 
@@ -81,36 +88,39 @@ def test_self_consumption():
     sc = PF.self_consumption(h, en, bs)
     assert abs(sc["gen"] - en["pv_gen"]) < 5 and abs(sc["load"] - en["total"]) < 5
     assert abs(sc["self"] + sc["grid"] - en["total"]) < 5                 # 需要＝自家消費＋買電
-    assert abs(sc["self"] - 13263) < 30 and abs(sc["curtail"] - 25085) < 50 and abs(sc["grid"] - 3422) < 30      # v5.2 外形 14.10×13.65m（需要 16,911→16,684kWh）      # v5.1 外形の縮小（需要 18,989→16,911kWh）      # v4.46: 需要 18,895→18,989kWh（窓 +7.56m²）     # v4.44: 需要 18,919→18,895kWh（南窓の拡大・2F 水回りの削減）。v4.43: 18,919
-    assert 0.34 < sc["sc_rate"] < 0.35 and 0.78 < sc["ss_rate"] < 0.80 and 30.6 < sc["peak_surplus"] < 31.0
-    assert abs(sc["reserve"] - 142.7) < 0.1 and abs(sc["band"] - 37.3) < 0.1
+    assert abs(sc["self"] - 10631) < 50 and abs(sc["curtail"] - 28029) < 60 and abs(sc["grid"] - 6054) < 50      # v5.4: 屋外 16kWh（band 9.6kWh・PCS 5.9kW）。v5.2 は 13,263／25,085／3,422      # v5.2 外形 14.10×13.65m（需要 16,911→16,684kWh）      # v5.1 外形の縮小（需要 18,989→16,911kWh）      # v4.46: 需要 18,895→18,989kWh（窓 +7.56m²）     # v4.44: 需要 18,919→18,895kWh（南窓の拡大・2F 水回りの削減）。v4.43: 18,919
+    assert 0.27 < sc["sc_rate"] < 0.28 and 0.63 < sc["ss_rate"] < 0.65 and 30.6 < sc["peak_surplus"] < 31.0
+    assert abs(sc["reserve"] - 4.8) < 1e-9 and abs(sc["band"] - 9.6) < 1e-9
     e = PF.self_consumption(h, en, bs, eol=True)
-    assert abs(e["band"] - 1.26) < 0.1 and abs(e["self"] - 8203) < 30 and abs(e["grid"] - 8481) < 30
+    assert abs(e["band"] - 6.72) < 0.01 and abs(e["self"] - 9818) < 50 and abs(e["grid"] - 6866) < 50
     assert len(sc["months"]) == 12 and abs(sum(m["self"] for m in sc["months"]) - sc["self"]) < 5
     assert sc["months"][11]["gen"] < sc["months"][11]["load"] * 1.1 and sc["months"][4]["curtail"] > 3000   # v5.1 外形の縮小で需要が減り 12月は需給が拮抗（v5.0 までは不足）、5月は抑制
     ps = h.spec["pv_self"]["pcs_kw"]
-    assert abs(sum(ps.values()) - h.spec["pv_reserve"]["pcs_limit_kw"]) < 1e-9 and h.spec["pv_self"]["export"] == "none"
-    assert bs["days_eol_net"] >= 7.0                                      # 停電7日は不変
+    assert abs(sum(ps.values()) - 35.4) < 1e-9 and sum(ps.values()) <= h.spec["pv_reserve"]["pcs_limit_kw"] and h.spec["pv_self"]["export"] == "none"     # v5.4: PV 29.5＋蓄電 5.9
+    sm_ = PF.self_consumption(h, en, bs, kwp_pg=0.0)                       # 小敷地（カーポートのみ）。資産計画の前提
+    assert abs(sm_["self"] - 6585) < 50 and abs(sm_["grid"] - 10100) < 60
 
 
-def test_battery_room():
-    from shapely.geometry import box as sbox
+def test_outdoor_battery():
+    """v5.4: 蓄電室は撤廃。OB-1 は屋外・カーポート西の柱脇。幹線 HH [14200,-14000] へ給電線、主分電盤（MC-4）までは DS 経由（SF-1）。"""
+    from shapely.geometry import LineString, Point, box as sbox
     c = _get()
     h = c["h"]
-    x0, y0, x1, y1 = h.battery_room.rect
-    # v5.0: 蓄電室は 1F E-M 北東（内法 2,150×2,000）。「1 階南半分」の判定は E-M 区画に読み替え（要確認）
-    assert (x0, y0, x1, y1) == (11850, 6300, 14000, 8300) and y0 >= h.gy[1] and y1 <= h.gy[2]
-    assert abs(h.battery_room.area - 4.30) < 0.05
-    assert abs(h.gym.area - 32.40) < 0.05 and h.gym.rect[0] >= h.gx[2], h.gym.area       # v5.0 ジム 40〜42m²（X3 より東）
-    room = sbox(*h.spec["battery"]["outer"])
-    for name, r, hh, kg in h.equipment:
-        assert sbox(*r).distance(room) >= 800, name
-    # 扉の開き範囲（ジム側＝西へ W900）に機器がない
-    d = h.battery_door
-    sw = sbox(d.wall.c - d.width, d.u0, d.wall.c, d.u1)
-    for name, r, hh, kg in h.equipment:
-        assert not sbox(*r).intersection(sw).area > 1, name
-    assert x1 == 14000                                   # 東外壁の内面（v5.2。v5.1 は 14,300）
+    assert not hasattr(h, "battery_room")
+    assert abs(h.gym.area - 32.40) < 0.05 and h.gym.rect[0] >= h.gx[2], h.gym.area
+    b = h.spec["battery"]
+    r = sbox(*b["rect"])
+    assert r.contains(Point(*h.spec["lifeline"]["power"]["pcs"]["battery"]))             # PCS は OB-1 に一体
+    feed = h.spec["lifeline"]["power"]["battery_feed"]
+    assert feed[-1] == h.spec["lifeline"]["power"]["hh"][1] and r.distance(Point(*feed[0])) <= 60      # 給電線は OB-1 の基礎から HH へ
+    assert abs(LineString(feed).length - 5150) < 1
+    ck = h.outdoor_battery_check()
+    assert ck["building_dist"] >= 3000 and ck["water_dist"] >= 200 and not ck["cross"]
+    sf1 = [s_ for s_ in h.spec["mech_rooms"]["sleeves"] if s_[0] == "SF-1"][0]
+    assert "OB-1" in sf1[5] and sf1[2] == [5200, 5700]                                    # 2F スラブの金属管（DS 内）
+    mr_ = next(r_ for r_ in h.rooms if r_.name == "機械室" and r_.floor == "2F")
+    x, y = h.spec["lifeline"]["power"]["panels"]["main"]
+    assert mr_.rect[0] <= x <= mr_.rect[2] and mr_.rect[1] <= y <= mr_.rect[3]           # 主分電盤（MC-4）は 2F 機械室
 
 
 def test_cg_and_3d_unchanged():
@@ -119,7 +129,7 @@ def test_cg_and_3d_unchanged():
     import tempfile
     from model3d import export_glb
     h = _get()["h"]
-    assert all(r.name != "蓄電室" for r in h.rooms) and all(w in h.walls for w in h.battery_walls) and len(h.battery_walls) == 3
+    assert all(r.name != "蓄電室" for r in h.rooms) and not hasattr(h, "battery_walls")     # v5.4: 蓄電室は撤廃。3D は環境制約（三角分割エンジンなし）で stale
     with tempfile.TemporaryDirectory() as d:
         export_glb(h, Path(d) / "a.glb")
         export_glb(h, Path(d) / "b.glb")
@@ -215,15 +225,6 @@ def test_power_clearances():
     assert lines["comm"].distance(lines["trunk"]) >= 299
 
 
-def test_battery_room_distance_to_panels():
-    from shapely.geometry import Point
-    h = _get()["h"]
-    x, y = h.spec["lifeline"]["power"]["panels"]["main"]
-    b = __import__("shapely.geometry", fromlist=["box"]).box(*h.battery_room.rect)
-    mr_ = next(r for r in h.rooms if r.name == "機械室" and r.floor == "2F")      # v4.47 主分電盤は 2F 機械室（X3 の RC 面）
-    assert mr_.rect[0] <= x <= mr_.rect[2] and mr_.rect[1] <= y <= mr_.rect[3] and Point(x, y).distance(b) < 12000      # v4.46: 主分電盤は機械室（蓄電室の西隣）、配線 約 3m。v4.44: 機械室（東）が蓄電室の真北（Y3 の向こう）へ移り、配線 約5m（蓄電 PCS→主分電盤。旧 約1m）
-
-
 def _sheet_problems(sh):
     import test_site_integrated as T
     bad = []
@@ -266,10 +267,10 @@ def test_lifeline_sheets():
 GLB_V422 = ("1ebf8317fc534856", "121d63fc75614a23")      # v4.47 意図した変更: 機械室を 2F 東へ・Y3 を RC 化・1F 主寝室の窓を北へ（直前 d6f93ec9f9818a9a／0f7fb342bd52ff0d）。以前: v4.46 意図した変更: 施主の書き込みに寄せた間取り・窓・家具・機械室（直前 80ddb433cc990ce4／581a07d59ffa5b81）。# v4.45 意図した変更: 1F トイレ撤去・キッチン縮小・接続開口 4.3m・2F 多目的ホールの分割・家具・照明・配管（直前 f8b0d7d0c327d551／450b0be7a978b1e5）。# v4.44 意図した変更: 通り芯の均等化・室構成の見直し
 _OLD_GLB = ("4acf124d2dff7667", "2fd58dda4c84e612")      # v4.43 意図した変更: 壁芯 16.25m 角（5.90/4.45/5.90・6.125/6.0/4.125）・1F の居室A/WIC/FC の廃止・2F の寝室 5 室・書庫・収納の組み替え・窓の増減・階段幅 950・家具・照明の移動（直前 7482a9e1d0f1a029／60d85e5b8bcd9166）。# v4.42 意図した変更: 居室E の書庫化（西窓・LGS・引戸の廃止、書架）（直前 9ea0292c4c6449b7／596e779e483bbf8c）。# v4.41 意図した変更: 壁芯 17.25m 角への縮小・北の行と中央列の組み替え・玄関ポーチ・目隠し壁・ジム機器の x −1,000（直前 ab57e0f8e2c78731／e2518d1a42292423）。# v4.40 意図した変更: FDN の外の扉の撤去・人通口 12・駐車場の舗装（西端 12,800・面取り）と菜園（東へ 700）・管路帯・インターロッキング・ボラード 2 基・PS 3・点検口の目地（直前 5f0b725a4ab51e83／6b47dad692c98805）。# v4.38 意図した変更: 西窓 u1,900〜4,000・C1/C2 の吹出し廃止・収納の扉の目地・H-S3 の台輪（直前 c51c8601220f3a43／7eceaa47eadc4f2b）。# v4.37 意図した変更: 西窓 AW-LW・収納 4 点・L-K2 D825（直前 50f8ffbfacc3da67／28087fc12d73af16）。# v4.36 意図した変更: L 字窓の撤回（角柱・方立・西窓の撤去）・キッチンの L 字化・テーブルの北移動・L-K2・窓辺の収納（直前 b370081a3c3a0d20／0129d8bd899b1f7f）。# v4.35 意図した変更: テーブルの北移動・Y2 西端の袖壁の短縮・L-K1（直前 a34272db8aa00b43／902964e0b5bc695a）。# v4.29 意図した変更: 内装 GLB のみ（外観 GLB は不変）。内装の配色（壁を明るい壁と暗い壁に面ごとに塗り分け、蹴込み板 W5、床・天井・巾木の色）。直前: 1222daf2c09d58f7（段階1・3 は 8a24d25bf22dae70。段階4 で暗い壁を開口のない区間に置く変更）。  v4.28 段階2 意図した変更: 内装 GLB は 2階の脱衣所・居室E の仕上げ（床シート・壁パネル）と家具・照明の配置変更で変化（外観 GLB は段階1のまま）。段階1: 2階の部屋割り（居室E・脱衣所・トイレ・廊下・収納の分割）・扉の移設・北窓 AW-9。直前(v4.27): ("dba61049f6cebf79", "6fb2bc39bf8ad262")      # v4.27 意図した変更: 扉を x10,600 の u4,550〜5,750 へ移動（SSD-2 を塞ぎ IW-1 を撤去）・ジムの S・E 壁の増し打ち（local_thick を 3D が描く）・照明/機器の移動。直前: ("9263258e77804ac9", "1a5daf7157595946")      # v4.26: 室内 GLB はさらに、ジムの照明ラインから蓄電室の矩形を除いたため変化（外観 GLB は 9263258e…のまま）。 X3 の扉 D(9,300〜10,100) を RC で塞いだ意図した変更（旧 v4.25: 3f32bbe4…／a5956372…）。旧 v4.24: 739f6a23…／0d2f2ca3…。      # model.glb／model_interior.glb の SHA-256 先頭16桁。v4.22 は 9e2ddbd5…／66f2eabaf…。v4.24 で更新: ジム拡張部の LGS 間仕切り2本と式台の縮小（x12,000→10,500）が GLB に入るため（CG・3D の描画コードは不変）
 # v4.25: 586→588（間仕切り②−1・y14,250−1・y14,650＋1・9,550 の分割＋1・室内窓＋1・x3 開口の分割など、実測）
-A02X_COUNT = 606  # v4.47: 611→610。以前: v4.46: 598→611（窓・扉・蓄電室の位置などの実測）。# v4.45: 596→598（扉の増減）。# v4.43: 599→589（建物外形 16.25m 角・窓の増減の実測）。# v4.41: 601→599（縮小に伴う実測）。# v4.40: 587→601（菜園の移動・舗装の外形・管路帯・さや管・点検桝・番号 16 ほかの実測値）。# v4.37: 582→587（西窓・収納 4 点）。# v4.36: 588→582（L 字窓の撤回ほか）。#                                          # v4.24: +2（ジム拡張部の間仕切り2本）。 v4.22 の 561 + 予約ゾーン（外形・点ハッチ・ラベル2）・蓄電室の塗り・番号3件・凡例2行 ほか
+A02X_COUNT = 608  # v5.4: 606→608（蓄電室の塗りを OB-1（矩形・基礎・給電線）に置換、注記）。以前の 606: v4.47: 611→610。以前: v4.46: 598→611（窓・扉・蓄電室の位置などの実測）。# v4.45: 596→598（扉の増減）。# v4.43: 599→589（建物外形 16.25m 角・窓の増減の実測）。# v4.41: 601→599（縮小に伴う実測）。# v4.40: 587→601（菜園の移動・舗装の外形・管路帯・さや管・点検桝・番号 16 ほかの実測値）。# v4.37: 582→587（西窓・収納 4 点）。# v4.36: 588→582（L 字窓の撤回ほか）。#                                          # v4.24: +2（ジム拡張部の間仕切り2本）。 v4.22 の 561 + 予約ゾーン（外形・点ハッチ・ラベル2）・蓄電室の塗り・番号3件・凡例2行 ほか
 # v4.25: 471→474（間仕切り②−1・y14,250−1・y14,650＋1・9,550 の分割＋1・扉＋1−1・室内窓＋2 など、実測）
 # v4.27: 520→525（搬入線の折れ点 +2 と S・E 壁 t300 の増し打ち線・寸法などの実測）
-A03_COUNT = 520  # v4.47: 573→553（機械室・分電盤・スリーブが A-03 から A-04 へ）。以前: v4.46: 572→573（機械室・蓄電室の再配置と 1F 北東の寝室・廊下）。# v4.45: 554→572（廊下（西）・未割当・LGS・戸の増加、トイレの撤去）。# v4.43: 538→512（1F の居室A・WIC・FC の廃止、収納・納戸の組み替えの実測）。# v4.41: 529→538（北の行の室・扉・LGS の増減の実測）。# v4.37: 520→529（西窓 AW-LW・ZIP）。# v4.36: 528→520（角柱の円と注記・方立・西窓の撤去、KB-C2・L-K2 などの増減の実測値）。# v4.35: 526→528（袖壁の短縮と回遊①の折れ点）。# v4.32 意図した変更: 525→526（拡大詳細に「通信スリーブ SL-C は E-07」の 1 行）。                                          # v4.26 意図した変更: 474→520（離隔帯・搬入動線・機械室の扉3か所・スリーブ12・機器の詳細）。以前の内訳: # v4.22 の 411 + 蓄電室（間仕切り・扉・ラック・PCS・束壁・室名）と拡大詳細 52 = 463。v4.24: 463→471（+8。ジム拡張部の間仕切り2・移設した遮音ドア・拡張部の室名と面積・要確認の注記・框ラベルの移動、H-S1 撤去とマット移動を差し引いた実測値）
+A03_COUNT = 471  # v5.4: 520→471（蓄電室（塗り・LGS 1h 3 壁・扉・ラック・PCS・室名・面積・拡大詳細）を撤去、1F の拡大詳細・離隔帯を撤去、未割当 1 室に統合、OB-1 は A-02X・A-02Z に追加）。以前: v4.47: 573→553（機械室・分電盤・スリーブが A-03 から A-04 へ）。以前: v4.46: 572→573（機械室・蓄電室の再配置と 1F 北東の寝室・廊下）。# v4.45: 554→572（廊下（西）・未割当・LGS・戸の増加、トイレの撤去）。# v4.43: 538→512（1F の居室A・WIC・FC の廃止、収納・納戸の組み替えの実測）。# v4.41: 529→538（北の行の室・扉・LGS の増減の実測）。# v4.37: 520→529（西窓 AW-LW・ZIP）。# v4.36: 528→520（角柱の円と注記・方立・西窓の撤去、KB-C2・L-K2 などの増減の実測値）。# v4.35: 526→528（袖壁の短縮と回遊①の折れ点）。# v4.32 意図した変更: 525→526（拡大詳細に「通信スリーブ SL-C は E-07」の 1 行）。                                          # v4.26 意図した変更: 474→520（離隔帯・搬入動線・機械室の扉3か所・スリーブ12・機器の詳細）。以前の内訳: # v4.22 の 411 + 蓄電室（間仕切り・扉・ラック・PCS・束壁・室名）と拡大詳細 52 = 463。v4.24: 463→471（+8。ジム拡張部の間仕切り2・移設した遮音ドア・拡張部の室名と面積・要確認の注記・框ラベルの移動、H-S1 撤去とマット移動を差し引いた実測値）
 
 
 if __name__ == "__main__":

@@ -63,24 +63,21 @@ def _equip_by_id(h, prefix):
     return [e for e in h.spec["mech_rooms"]["equipment"] if e[0].startswith(prefix)]
 
 
-def battery_room_draw(h, sh, t):
-    """蓄電室（v5.0: ジム北東の E-M 区画）: 塗り・室名と面積・蓄電池ラック・蓄電 PCS。LGS 1h・扉は h.walls に入っており壁として描かれる。"""
-    x0, y0, x1, y1 = h.battery_room.rect
-    sh.hatch_polys([sbox(*t(x0, y0), *t(x1, y1))], layer="E-BATT", pattern="ANSI31", spacing=2.5, color=1)
+def ob1_draw(h, sh, t, note=True):
+    """屋外蓄電池 OB-1（v5.4。キャビネット W400×L1,200・基礎・給電線 battery_feed）。A-02X・A-02Z の配置図に描く。"""
+    ob = h.outdoor_battery()
+    x0, y0, x1, y1 = ob["rect"]
+    px0, py0, px1, py1 = ob["pad"]
+    sh.hatch_polys([sbox(*t(x0, y0), *t(x1, y1))], solid=True, color=1, layer="E-BATT")
     sh.rect(*t(x0, y0), *t(x1, y1), "E-BATT")
-    for e in _equip_by_id(h, "MB-"):
-        sh.rect(*t(*e[3][:2]), *t(*e[3][2:]), "E-BATT" if "ラック" in e[2] else "E-PV", lineweight=35)
-    xc = (x0 + x1) / 2
-    sh.text("蓄電室", t(xc, 7100), 1.6, "A-ROOM", "MIDDLE_CENTER")
-    sh.text(f"{h.battery_room.area:.1f}m²", t(xc, 6800), 1.3, "A-ROOM", "MIDDLE_CENTER")
+    sh.rect(*t(px0, py0), *t(px1, py1), "E-BATT", lineweight=25)
+    sh.pline(t.pts(h.spec["lifeline"]["power"]["battery_feed"]), "E-POWER", lineweight=25)
+    if note:
+        sh.text("屋外蓄電池 OB-1（16kWh 級・LFP）", t(x0 - 300, (y0 + y1) / 2), 1.4, "A-TEXT", "MIDDLE_RIGHT")
 
 
 def gym_clearance_draw(h, sh, t):
-    """離隔帯（A-HIDDEN の破線）と搬入動線 R1・R2（A-FLOW）。"""
-    cr = h.clearance_report()
-    for g in iter_polygons(cr["zone"]):
-        sh.pline([t(*p) for p in g.exterior.coords], "A-HIDDEN", closed=True)
-    sh.text(f"離隔帯 {cr['need']}", t(12800, 5800), 1.2, "A-TEXT", "MIDDLE_CENTER")
+    """搬入動線 R1・R2（A-FLOW）。v5.4 蓄電室の撤去で離隔帯は廃止。"""
     gl = h.spec["gym_layout"]["lanes"]
     r1, r2 = gl["R1"], gl["R2"]
     xm, yc = (r2[0] + r2[2]) / 2, (r1[1] + r1[3]) / 2
@@ -104,7 +101,7 @@ def _swing_leaf(sh, t2, hinge, open_dir, closed_dir, width, scale):
 
 
 def _mech_floor(mr, room):
-    """機器の階（v4.47）: 「機械室」は mech_rooms.floor（2F）、「蓄電室」は 1F。"""
+    """機器の階（v4.47）: 「機械室」は mech_rooms.floor（2F）。"""
     return mr.get("floor", "1F") if room == "機械室" else "1F"
 
 
@@ -126,15 +123,12 @@ def _rc_strip(h, sh, t2, floor, wname, win, scale):
 
 
 def machine_battery_detail(h, sh, number_xy, scale=100, floor="1F"):
-    """差込みの拡大詳細（v5.0）。floor="1F" は蓄電室（ジム北東 E-M 区画。A-03）、floor="2F" は 2F 機械室（西中央。天吊りは破線・MD-1 の軌跡・SO-1・PS-M・SX・SR・SF の記号。A-04）。
+    """差込みの拡大詳細（v5.0）。v5.4 は 2F のみ（蓄電室の拡大詳細は撤去）。floor="2F" は 2F 機械室（西中央。天吊りは破線・MD-1 の軌跡・SO-1・PS-M・SX・SR・SF の記号。A-04）。
     number_xy＝見出しの用紙座標。縮尺 1:scale（本図は 1:100）。室・扉・機器・スリーブはすべて spec の mech_rooms から読む。位置はいずれも仮置き（要確認）。戻り値: 枠の下端（用紙 y）。"""
     mr = h.spec["mech_rooms"]
-    bx0, by0, bx1, by1 = h.battery_room.rect
-    if floor == "1F":
-        wins = [(f"蓄電室（{h.battery_room.area:.2f}m²）― ジム北（E-M 東の区画）。LGS 1h・特定防火設備（南＝ジム側へ外開き）（1:{scale}）", (11300, 5800, 14600, 9100))]
-    else:
-        mrm = next(r for r in h.rooms if r.floor == "2F" and r.name == "機械室")
-        wins = [(f"機械室（2F W-M 東 {mrm.area:.2f}m²）― 天吊りは破線・MD-1・SO-1・PS-M・屋上フード SR（1:{scale}）", (1800, 4600, 5900, 9100))]
+    assert floor == "2F"
+    mrm = next(r for r in h.rooms if r.floor == "2F" and r.name == "機械室")
+    wins = [(f"機械室（2F W-M 東 {mrm.area:.2f}m²）― 天吊りは破線・MD-1・SO-1・PS-M・MC-9 排煙用予備電源・屋上フード SR（1:{scale}）", (1800, 4600, 5900, 9100))]
     sh.text(f"拡大詳細 1:{scale}", (number_xy[0], number_xy[1] - 3), 2.0, "A-TEXT", paper=True)
     top = number_xy[1] - 8
     left0 = number_xy[0]
@@ -153,55 +147,30 @@ def machine_battery_detail(h, sh, number_xy, scale=100, floor="1F"):
         t2 = _T(top)
         sh.text(title, (left + 1, top + 1.0), 1.1, "A-TEXT", paper=True)
         sh.rect(*sh.P(left, top - ph - 4), *sh.P(left + pw + 4, top), "G-TABLE")
-        if floor == "1F":
-            for wn in ("X4", "Y3"):
-                _rc_strip(h, sh, t2, "1F", {"X4": "E", "Y3": "Y3"}[wn], win, scale)
-            sh.text("ジム", t2(11500, 5950), 1.2, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("蓄電室", t2((bx0 + bx1) / 2, 7100), 1.2, "A-ROOM", "MIDDLE_CENTER")
-            sh.text(f"{h.battery_room.area:.2f}m²", t2((bx0 + bx1) / 2, 6850), 1.0, "A-ROOM", "MIDDLE_CENTER")
-            sh.hatch_polys([sbox(*t2(bx0, by0), *t2(bx1, by1))], layer="E-BATT", pattern="ANSI31", spacing=2.0, color=1)
-            sh.rect(*t2(bx0, by0), *t2(bx1, by1), "E-BATT")
-            for w in h.battery_walls:                                     # 蓄電室の LGS 1h（特定防火設備の扉を抜く）
-                u = w.a
-                for a_, b_ in sorted((op.u0, op.u1) for op in w.openings) + [(w.b, w.b)]:
-                    if a_ > u:
-                        if w.axis == "x":
-                            sh.rect(*t2(u, w.c - w.t / 2), *t2(a_, w.c + w.t / 2), "A-CUT-LGS")
-                        else:
-                            sh.rect(*t2(w.c - w.t / 2, u), *t2(w.c + w.t / 2, a_), "A-CUT-LGS")
-                    u = max(u, b_)
-            d = h.battery_door
-            _swing_leaf(sh, t2, (d.wall.c + d.swing * h.pt / 2, d.u0), (d.swing, 0), (0, 1), d.width, scale)
-            sh.text("特定防火設備 W900 外開き・自閉", t2(d.wall.c - d.width - 150, d.u1 + 250), 1.0, "A-TEXT", "MIDDLE_RIGHT")
-            z = h.clearance_report()["zone"].intersection(sbox(x0, y0, x1, y1))
-            for g in iter_polygons(z):
-                sh.pline([t2(*p) for p in g.exterior.coords], "A-HIDDEN", closed=True)
-            sh.text("離隔 800", t2(12900, 5850), 1.0, "A-TEXT", "MIDDLE_CENTER")
-        else:
-            sh.text(f"機械室 {mrm.area:.2f}m²（2F）", t2(3350, 7300), 1.2, "A-ROOM", "MIDDLE_CENTER")
-            sh.text("DS", t2(5300, 5800), 0.9, "A-ROOM", "MIDDLE_CENTER")
-            for wn in ("X2", "Y2", "Y3"):
-                _rc_strip(h, sh, t2, "2F", wn, win, scale)
-            for w in h.walls:                                              # 西の二重壁 D-55（t200）
-                if w.cat == "partition" and w.floor == "2F" and w.axis == "y" and abs(w.c - 1900) < 1:
-                    sh.rect(*t2(w.c - w.t / 2, w.a), *t2(w.c + w.t / 2, w.b), "A-CUT-LGS")
-            for did, room, op in h.mech_doors:                         # 機械室の扉 MD-1（X2、機械室＝西側へ内開き。蝶番は u0）
-                _swing_leaf(sh, t2, (op.wall.c - h.t / 2, op.u0), (-1, 0), (0, 1), op.width, scale)
-                sh.text(f"{did} W{op.width:.0f} 内開き", t2(op.wall.c + h.t / 2 + 200, (op.u0 + op.u1) / 2), 1.0, "A-TEXT", "MIDDLE_LEFT")
-            for sid, fl_, (sx0, sy0, sx1, sy1) in mr.get("slab_openings", []):
-                sh.rect(*t2(sx0, sy0), *t2(sx1, sy1), "A-HIDDEN", lineweight=35)
-                sh.text(sid, t2((sx0 + sx1) / 2, (sy0 + sy1) / 2), 0.9, "A-TEXT", "MIDDLE_CENTER")
-            px0, py0, px1, py1 = mr["ps_m"]
-            sh.rect(*t2(px0, py0), *t2(px1, py1), "A-HIDDEN", lineweight=35)
-            sh.text("PS-M", t2((px0 + px1) / 2, (py0 + py1) / 2), 0.9, "A-TEXT", "MIDDLE_CENTER")
+        sh.text(f"機械室 {mrm.area:.2f}m²（2F）", t2(3350, 7300), 1.2, "A-ROOM", "MIDDLE_CENTER")
+        sh.text("DS", t2(5300, 5800), 0.9, "A-ROOM", "MIDDLE_CENTER")
+        for wn in ("X2", "Y2", "Y3"):
+            _rc_strip(h, sh, t2, "2F", wn, win, scale)
+        for w in h.walls:                                              # 西の二重壁 D-55（t200）
+            if w.cat == "partition" and w.floor == "2F" and w.axis == "y" and abs(w.c - 1900) < 1:
+                sh.rect(*t2(w.c - w.t / 2, w.a), *t2(w.c + w.t / 2, w.b), "A-CUT-LGS")
+        for did, room, op in h.mech_doors:                         # 機械室の扉 MD-1（X2、機械室＝西側へ内開き。蝶番は u0）
+            _swing_leaf(sh, t2, (op.wall.c - h.t / 2, op.u0), (-1, 0), (0, 1), op.width, scale)
+            sh.text(f"{did} W{op.width:.0f} 内開き", t2(op.wall.c + h.t / 2 + 200, (op.u0 + op.u1) / 2), 1.0, "A-TEXT", "MIDDLE_LEFT")
+        for sid, fl_, (sx0, sy0, sx1, sy1) in mr.get("slab_openings", []):
+            sh.rect(*t2(sx0, sy0), *t2(sx1, sy1), "A-HIDDEN", lineweight=35)
+            sh.text(sid, t2((sx0 + sx1) / 2, (sy0 + sy1) / 2), 0.9, "A-TEXT", "MIDDLE_CENTER")
+        px0, py0, px1, py1 = mr["ps_m"]
+        sh.rect(*t2(px0, py0), *t2(px1, py1), "A-HIDDEN", lineweight=35)
+        sh.text("PS-M", t2((px0 + px1) / 2, (py0 + py1) / 2), 0.9, "A-TEXT", "MIDDLE_CENTER")
         # 機器（spec の mech_rooms.equipment。天吊りは破線）
-        short = {"蓄電池ラック": "ラック", "蓄電 PCS（壁掛け）": "PCS", "全館空調・全熱交換ユニット": "空調・全熱交換", "排煙機（西系統）": "排煙機（西）", "排煙機（東系統）": "排煙機（東）",
+        short = {"排煙用予備電源盤": "MC-9 予備電源", "全館空調・全熱交換ユニット": "空調・全熱交換", "排煙機（西系統）": "排煙機（西）", "排煙機（東系統）": "排煙機（東）",
                  "全館調湿ユニット": "調湿", "ネットワークラック（防振マット": "ラック", "特定負荷分電盤": "特定負荷", "主分電盤": "主分電盤", "浄水器": "浄水器"}
         for eid, room, nm, r, hh, *zz in mr["equipment"]:
             if _mech_floor(mr, room) != floor:
                 continue
             z0_ = zz[0] if zz else 0
-            lay = "E-BATT" if eid.startswith("MB-") and "ラック" in nm else ("E-POWER" if "分電盤" in nm else ("E-PV" if "PCS" in nm else "A-VIS"))
+            lay = "E-POWER" if ("分電盤" in nm or "電源盤" in nm) else ("E-PV" if "PCS" in nm else "A-VIS")
             if z0_ >= 2000:
                 lay = "A-HIDDEN"                                     # 天吊り: 破線
             sh.rect(*t2(r[0], r[1]), *t2(r[2], r[3]), lay, lineweight=35)
@@ -265,7 +234,7 @@ def stair_marks(h, sh, t, floor):
             sh.text("DN", t(xb - 120, y0 + d * 400), 1.8, "A-STRS", "MIDDLE_RIGHT")
 
 
-FLOWS = {   # v5.2 動線（座標は layout_v52 の廊下・扉の中心）
+FLOWS = {   # v5.2 動線（座標は layout_v54 の廊下・扉の中心。v5.2 から不変）
     "1F": [("回遊", [(6350, 3300), (6350, 9500), (9200, 9500), (9200, 13000), (10500, 13000), (10500, 10300)]),
            ("家事", [(2800, 7600), (3750, 8100), (3750, 8850), (3750, 9550), (3000, 9550), (1500, 9550), (3750, 9550), (4100, 11800)]),
            ("搬入", [(7650, -3000), (7650, 1500), (7650, 2850), (8500, 2850), (11000, 2850)])],
@@ -752,7 +721,6 @@ def floor_plan(h, floor, number):
             sh.rect(*t(r[0], r[1]), *t(r[2], r[3]), "A-VIS", lineweight=25)
             vert = (r[3] - r[1]) > (r[2] - r[0]) * 1.3
             sh.text(name, t((r[0] + r[2]) / 2, (r[1] + r[3]) / 2), 1.3, "A-TEXT", "MIDDLE_CENTER", rot=90 if vert else 0)
-        battery_room_draw(h, sh, t)
         gym_clearance_draw(h, sh, t)
         z = h.treadmill_zone
         sh.rect(*t(z[0], z[1]), *t(z[2], z[3]), "A-HIDDEN")
@@ -765,7 +733,7 @@ def floor_plan(h, floor, number):
     cy = legend(sh, 285, cy - 1, [("A-CUT", f"RC壁 t={h.t:.0f}（耐力壁）", "hatch"), ("A-CUT-LGS", f"外断熱{h.spec['building']['insulation']}＋外装{h.spec['building']['cladding']}", "ins"),
                                     ("A-CUT-LGS", "乾式間仕切（LGS）t=100", "line"), ("A-GRID", "通り芯（壁芯）", "line"),
                                     ("A-FLOW", "動線（回遊・家事・搬入）", "line")])
-    notes = [("h", "計画の考え方（v5.2 室面積の縮小・外形 14.10×13.65m）")]
+    notes = [("h", "計画の考え方（v5.4 蓄電室の撤廃・外形 14.10×13.65m）")]
     seis = PF.seismic(h)["stories"]
     ecc_txt = "・".join(f"{f[0]}{n[0]} {v['ecc']:.3f}" for (f, n), v in seis.items())
     R_ = lambda f_, n_: next(r for r in h.rooms if r.floor == f_ and r.name == n_)
@@ -773,14 +741,14 @@ def floor_plan(h, floor, number):
         cr = h.clearance_report()
         ldk_k = R_("1F", "リビング・ダイニング").area + R_("1F", "キッチン").area
         gen = sum(R_("1F", n_).area for n_ in ("玄関土間", "式台", "玄関ホール", "玄関収納"))
-        tot1 = sum(r.area for r in h.rooms if r.floor == "1F") + h.battery_room.area
+        tot1 = sum(r.area for r in h.rooms if r.floor == "1F")
         notes += [("t", f"LDK {ldk_k:.2f}m²（{ldk_k / 1.62:.1f}畳）＝LD {R_('1F', 'リビング・ダイニング').area:.2f}m²（{R_('1F', 'リビング・ダイニング').area / 1.62:.1f}畳）＋キッチン {R_('1F', 'キッチン').area:.2f}m²（アイランド 2,700×1,000・動線 1,100）。玄関まわり {gen:.2f}m²（1F 有効面積 {tot1:.2f}m² の {gen / tot1 * 100:.1f}%）"),
                   ("t", "動線: 玄関ホール→廊下（中央）→廊下（北）→廊下（北東）→階段（1 か所・有効 1,200・踊場 1,350）→2F 廊下（北東）。家事: キッチン↔ランドリー（Y3 の引戸）↔洗面・脱衣↔浴室（北西）"),
-                  ("t", f"ジム {R_('1F', 'ジム').area:.2f}m²（X3 より東）。搬入: 玄関→土間→式台→ホール→東へ約 2.5m→遮音ドア Ts-45 W1,200（X3 u2,250〜3,450）→ジム（R1 幅 1,300）。蓄電室 {h.battery_room.area:.2f}m²（内法 2,150×2,000・LGS 1h・外開き）と機器の離隔 {cr['min'][1]:,.0f}（≧800）"),
+                  ("t", f"ジム {R_('1F', 'ジム').area:.2f}m²（X3 より東）。搬入: 玄関→土間→式台→ホール→東へ約 2.5m→遮音ドア Ts-45 W1,200（X3 u2,250〜3,450）→ジム（R1 幅 1,300）。搬入通路 R1・R2・遮音ドアの軌跡に機器なし（蓄電室は v5.4 で撤廃）"),
                   ("t", f"寝室 1F 2 室（主寝室・居室1）は RC X3＋階段で隔て、ランドリー・浴室・ジムと直接接しない。階段下収納 {h.under_stair['def1_area']:.2f}m²（天井高 1.0〜1.6m の部分。踊場の下。1F 廊下（北東）の戸から入る。床面積は階段に含む）"),
-                  ("t", "1F の未割当はなし（外形を決める階）。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h))),
+                  ("t", "1F 東の中段は未割当 13.23m²（v5.4 蓄電室撤去。ジムから扉 1 か所）。余剰（25m² 単位）— " + " ／ ".join(surplus_lines(h))),
                   ("t", f"偏心率（重心＝荷重の図心）: {ecc_txt}（各 ≦0.13）。壁量は各方向 ≧12cm/m²"),
-                  ("t", "要確認: ①1F の居室を 1 室とすること ②蓄電室の「南半分」の読み替え ③階段 1 か所の避難（避難用開閉窓・はしごの代替）④開口まわりの壁梁（構造設計者）⑤CG は未撮影（stale）"),
+                  ("t", "要確認: ①1F の居室を 1 室とすること ②階段 1 か所の避難（避難用開閉窓・はしごの代替）③開口まわりの壁梁（構造設計者）④CG は未撮影（stale）"),
                   ("t", "玄関: SICなし（玄関収納ウォークインに下足入れ）。二重框: 土間 1FL-360 → 式台 1FL-180 → ホール 1FL。階段は R170・T250・20 段。廊下はすべて内法 1,100"),
                   ("t", "ジム床: 5,000N/m²（提案）・浮き床。直天井（CH 約2,900）を推奨。窓は天井際の FIX 高窓（窓台 FL+2,000）に集約。排煙: LDK・ジムは機械排煙（令126条の3）。窓は全窓 FIX の樹脂サッシ・Low-E トリプル（LDK の 2 窓はクアッド）。南・東・西は外付け電動スクリーン"),
                   ]
@@ -794,7 +762,7 @@ def floor_plan(h, floor, number):
                   ]
     notes += [("t", "寸法: mm、面積: 壁芯内法の概算")]
     cy = side_panel(sh, 284, cy - 3, notes, width=118)
-    if True:                                            # v4.26 拡大詳細は注記欄の下端から 4mm 下（凡例・注記と重ねない）。v4.47 2F にも機械室の詳細
+    if floor == "2F":                                   # v4.26 拡大詳細は注記欄の下端から 4mm 下（凡例・注記と重ねない）。v5.4 1F の蓄電室の詳細は撤去、2F の機械室だけ
         btm = machine_battery_detail(h, sh, (284, cy - 4 + 8), floor=floor)
         tb_top = sh.MARGIN + sh.TB[1]
         assert btm >= tb_top + 3, (btm, tb_top)         # 表題欄の上端から 3mm 以上離す
@@ -1226,7 +1194,7 @@ def openings_smoke_sheet(h, number):
              ("t", "全窓（1・2階）: 外側を防犯合わせガラス（CP 認定品）。窓台: 居室 FL+1,000、ジム FL+2,000"),
              ("t", "換気は全館空調・全熱交換（窓に依存しない）。排煙時は機械室の給気ダンパーが連動して開く"),
              ("t", "開口 H2,200 で天井 2,800 のため防煙垂れ壁 600（≧500）。欄間パネル100 は不要（ガラス扉の欄間は意匠として残す）（要確認）"),
-             ("t", "排煙機: 2F 機械室（天吊り）に 120m³/分×2台（西・東系統）。排煙口は各居室の天井、手動開放装置は床から0.8〜1.5m。予備電源は蓄電池 200kWh 級（蓄電室、PV と連携、30分以上）")]
+             ("t", "排煙機: 2F 機械室（天吊り）に 120m³/分×2台（西・東系統）。排煙口は各居室の天井、手動開放装置は床から0.8〜1.5m。予備電源は MC-9（2F 機械室、蓄電池内蔵・30 分以上）")]
     side_panel(sh, 190, y2 - 6, notes, width=210)
     return sh
 
@@ -1290,7 +1258,7 @@ def energy_sheet(h, number):
             ["合計 年間発電量", f"{en['pv_kwp']:.1f}kWp・{en['pv_gen']:,.0f} kWh（需要の {en['pv_gen'] / en['total'] * 100:.0f}%）"],
             ["全量自家消費（逆潮流なし）", f"自家消費 {sc['self']:,.0f}kWh（{sc['sc_rate'] * 100:.0f}%）・出力抑制 {sc['curtail']:,.0f}kWh・買電 {sc['grid']:,.0f}kWh（自給率 {sc['ss_rate'] * 100:.0f}%）"],
             ["拡張後（予約ゾーン RZ）", f"RZ {h.pv_reserve.area / 1e6:.0f}m² → {en['rz_kwp']:.1f}kWp・{en['rz_gen']:,.0f}kWh（影3%は推定）。合計 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh（需要の {en['pv_gen_ext'] / en['total'] * 100:.0f}%）"],
-            ["蓄電池（停電時）", f"{bsz['rows']['C']['kwh']:.1f}kWh/日の防災モードで7日 → 必要公称 {bsz['rows']['C']['nominal']:.0f}kWh → 200kWh級（蓄電室 {h.battery_room.area:.1f}m²）。A年平均 {bsz['rows']['A']['nominal']:.0f}・B冬 {bsz['rows']['B']['nominal']:.0f}kWh は南半分に収まらない"]]
+            ["蓄電池（停電時）", f"屋外 OB-1 {bsz['nominal']:.0f}kWh 級: D モード {bsz['rows']['D']['kwh']:.1f}kWh/日 日射ゼロ 新品 {bsz['hours_no_sun'][('D', 'new')]:.1f}h／末期 {bsz['hours_no_sun'][('D', 'eol')]:.1f}h、12 月平均の PV {bsz['pv']['carport']['avg']:.1f}kWh/日（カーポート {bsz['pv']['carport']['kwp']:.1f}kWp のみ。全体 {bsz['pv']['now']['kwp']:.1f}kWp は {bsz['pv']['now']['avg']:.1f}）＞ D {bsz['rows']['D']['kwh']:.1f}。停電予約 {bsz['reserve_kwh']}kWh"]]
     sh.text("(5) 必要発電量 — 日よけ付き菜園（ソーラーパーゴラ）＋3台用ソーラーカーポート", (200, y2 - 6), 2.8, "A-TEXT", paper=True)
     y2 = sh.table(200, y2 - 9, [62, 140], rows, row_h=5.0, h=2.0)
     side_panel(sh, 200, y2 - 6, [("t", "本館とは構造的に分離した独立架台（鉄骨・軒高2.8m・南向き10°）。パネルを列状にすき間をあけて並べ（被覆率70%）、光と雨を下の菜園・庭に落とす。営農型太陽光（ソーラーシェアリング）やソーラーパーゴラとして実例がある"),
@@ -1308,7 +1276,7 @@ def energy_sheet(h, number):
     crows = [["ケース", "自家消費", "出力抑制", "買電", "自家消費率"]]
     for lab, kw in (("0 蓄電池を日常に使わない・給湯は夜", dict(band=0, hw_day=False, heat_shift=0)),
                     ("1 ＋給湯を昼に", dict(band=0, heat_shift=0)),
-                    ("2 ＋蓄電池（予約より上）", dict(heat_shift=0)),
+                    ("2 ＋蓄電池（停電予約 4.8kWh より上）", dict(heat_shift=0)),
                     ("3 ＋暖房の30%を昼に（基本・新品）", {}),
                     ("3e 同・蓄電池の寿命末期", dict(eol=True)),
                     (f"4 ＋将来EV {ev:g}kWh/日", dict(ev=ev))):
@@ -1316,7 +1284,7 @@ def energy_sheet(h, number):
         crows.append([lab, f"{r_['self']:,.0f}", f"{r_['curtail']:,.0f}", f"{r_['grid']:,.0f}", f"{r_['sc_rate'] * 100:.1f}%"])
     sh.text("(7) 余剰の振り分けの効果（年 kWh）", (12, yl - 6), 2.8, "A-TEXT", paper=True)
     yl = sh.table(12, yl - 9, [70, 26, 26, 26, 22], crows, row_h=4.6, h=1.8)
-    side_panel(sh, 12, yl - 4, [("t", f"停電7日の予約（{sc['reserve']:.0f}kWh）は日常に使わない。月平均気温・日内の形・暖房の昼移し30%は仮定。実施設計で時刻別の発電・負荷シミュレーションで確定")], width=175)
+    side_panel(sh, 12, yl - 4, [("t", f"停電予約（{sc['reserve']:.1f}kWh）は日常に使わない。月平均気温・日内の形・暖房の昼移し30%は仮定。実施設計で時刻別の発電・負荷シミュレーションで確定")], width=175)
     return sh
 
 
@@ -1579,7 +1547,7 @@ def finish_sheet(h, number):
     sh.text("内装仕上表 — 安全で、掃除と手入れが簡単な仕上げに統一", (12, 280), 3.6, "A-TEXT", paper=True)
     rows = [["階", "室名", "面積", "床", "巾木", "壁", "天井", "配色（v4.29）", "安全・清掃の要点"]]
     for f, n, c, a, (fl, sk, wa, ce, note) in IN.finish_schedule(h):
-        col = IN.color_of(h, n)["text"] if n != "蓄電室" else "IV1＋W3（アクセント壁）／床 F4／天井 C2"
+        col = IN.color_of(h, n)["text"]
         rows.append([f, n + (f" ×{c}" if c > 1 else ""), f"{a:.1f}", fl, sk, wa, ce, col, note])
     y = sh.table(12, 272, [8, 28, 9, 60, 34, 54, 30, 66, 103], rows, row_h=3.6, h=1.35)
     sh.text("共通: 出隅 R10（手の届く高さ）、コンセントはシャッター付き、床の段差5mm以下（掃除ロボット走行）、照明は調光・調色 LED、家具は突っ張り式（RC 壁に固定しない）。数量・品番は実施設計で決める",
@@ -1925,9 +1893,7 @@ def _integrated_building(h, sh, t):
             p0 = t(op.u0, w.c) if w.axis == "x" else t(w.c, op.u0)
             p1 = t(op.u1, w.c) if w.axis == "x" else t(w.c, op.u1)
             sh.line(p0, p1, "A-GLAZ" if op.kind == "window" else "A-DOOR", lineweight=35)
-    bx0, by0, bx1, by1 = h.battery_room.rect          # v4.23 蓄電室（E-BATT 塗り）
-    sh.hatch_polys([sbox(*t(bx0, by0), *t(bx1, by1))], solid=True, color=1, layer="E-BATT")
-    sh.rect(*t(bx0, by0), *t(bx1, by1), "E-BATT")
+    ob1_draw(h, sh, t, note=False)                    # v5.4 屋外蓄電池 OB-1（旧 蓄電室の E-BATT 塗りに代わる）
     o = h.outer_dims()                               # 屋根（パラペット）外形
     sh.rect(*t(o[0], o[1]), *t(o[2], o[3]), "A-HIDDEN")
     for cn in h.canopies:                            # 連続庇
@@ -2101,7 +2067,7 @@ def _integrated_items(h):
         (f"縦樋 ×{len(ex['canopy']['downpipes'])}", "西系統→貯留槽・東系統→浸透桝", "A-02", [tuple(p) for p in ex["canopy"]["downpipes"]]),
         ("防犯カメラ ×2（門）", "赤外線 940nm", "A-02D",
          [(h.gates[1][1][0] - 300, h.y_gate + 400), (h.gates[0][2][0] + 300, h.y_gate + 400)]),
-        ("蓄電室（1階・ジム北東角）", f"{h.spec['battery']['nominal_kwh']}kWh級・{h.battery_room.area:.1f}m²", "A-03", ctr(h.battery_room.rect)),
+        ("屋外蓄電池 OB-1", f"{h.spec['battery']['nominal_kwh']}kWh 級・LFP・施錠キャビネット（カーポート脇）", "A-02Z", ctr(h.outdoor_battery()["rect"])),
         ("将来ソーラー予約ゾーン", f"{h.pv_reserve.area / 1e6:.1f}m²（塀内面から1.3m）", "A-02Z", [(h.pv_reserve_a.centroid.x, h.pv_reserve_a.centroid.y - 2500)]),
         ("雨水貯留槽（密閉・防虫）", f"{h.spec['exterior']['retention_tank_m3']}m³・パーゴラの下へ移設", "A-02Z", ctr(h.tank)),
     ]
@@ -2293,7 +2259,7 @@ def site_integrated(h, number, legal_summary):
             ("E-EXLT", "外構照明（●）", "line"), ("A-SYMB", "番号丸（下表）", "line"),
             ("A-ROAD-CW", "車道（#333333）", "cw"), ("A-ROAD-SW", "歩道（#333333・要確認）", "sw"),
             ("A-DONATE", "寄付地（市へ割譲の提案・要確認）", "don"), ("A-DONATE-BND", "寄付地境界（旧敷地境界）", "line"),
-            ("E-PLNT", "植栽（仮置き・要確認）", "plnt"), ("A-PVRES", "将来ソーラー予約ゾーン（破線＋点）", "line"), ("E-BATT", "蓄電室（1階・塗り）", "line"),
+            ("E-PLNT", "植栽（仮置き・要確認）", "plnt"), ("A-PVRES", "将来ソーラー予約ゾーン（破線＋点）", "line"), ("E-BATT", "屋外蓄電池 OB-1（塗り）", "line"),
             ("E-WATER", "上水（給水管・量水器 □）", "line"), ("E-SEWER", "汚水（○×は汚水桝）", "line")]
     cy = legend(sh, X, 276, rows)
     ly = 276 - 4.6 * 6
@@ -2542,7 +2508,7 @@ def _section_box(sh, x, y, w, hh, title, items, notes):
 
 
 def lifeline_sheet(h, number):
-    """A-02Z ライフライン配置・経路図（A3 横・1:300）。引込点・経路・HH・盤・PCS・上下水・雨水・予約ゾーン・蓄電室・寄付地。
+    """A-02Z ライフライン配置・経路図（A3 横・1:300）。引込点・経路・HH・盤・PCS・上下水・雨水・予約ゾーン・屋外蓄電池 OB-1・寄付地。
     すべて新しい境界の内側に置き、東・北の寄付地には何も入れない。位置・深さはすべて仮置き（要確認）。"""
     ll = h.spec["lifeline"]
     pw = ll["power"]
@@ -2551,8 +2517,6 @@ def lifeline_sheet(h, number):
     site_base(h, sh, t, contours=False, margin=3000, roads=True, margin_top=4500, road_avoid=(14, 266, 112, 288), donation=True)
     fence_draw(h, sh, t)
     house_outline(h, sh, t)
-    bx0, by0, bx1, by1 = h.battery_room.rect
-    sh.hatch_polys([sbox(*t(bx0, by0), *t(bx1, by1))], solid=True, color=1, layer="E-BATT")
     pg, cp = h.pergola, h.carport
     sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-VIS")
     sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-VIS")
@@ -2581,8 +2545,7 @@ def lifeline_sheet(h, number):
     for key in ("main", "essential"):
         x, y = pw["panels"][key]
         sh.rect(*t(x - 350, y - 125), *t(x + 350, y + 125), "E-POWER", lineweight=35)
-    x, y = pw["pcs"]["battery"]
-    sh.rect(*t(x - 300, y - 250), *t(x + 300, y + 250), "E-PV", lineweight=35)
+    ob1_draw(h, sh, t)                                                       # v5.4 OB-1（蓄電 PCS 一体）と給電線 battery_feed
     # ---- 番号引出し（番号表は右欄）
     S = sh.S
     call = [("電力・通信 地中引込点（南側道路の電柱から。電柱位置は要確認）", (15500, -31589), (17700, -31000)),
@@ -2592,7 +2555,7 @@ def lifeline_sheet(h, number):
             ("建物南面で基礎スリーブ（止水）→ 床下ピット → 未割当（1F 東）→ 2F 機械室", (13000, -245), (15600, -1800)),
             ("PCS（カーポートの柱）", (13000, -19400), (13000, -21200)),
             ("主分電盤・特定負荷分電盤（2F 機械室）", (12400, 9500), (17500, 10500)),
-            ("蓄電室 200kWh 級・蓄電 PCS（双方向、AC 結合）", (14300, 7300), (17500, 7600)),
+            ("屋外蓄電池 OB-1（16kWh 級・LFP）・蓄電 PCS 一体。給電 PE φ50 → 幹線 HH（新設）", (12600, -18200), (10900, -16200)),
             ("PCS（パーゴラ東端・屋外）", (-9000, 15000), (-7000, 13500)),
             ("PV AC 配線 → 西面スリーブ。雨水管と交差（上下 0.3m）", (-4000, 16000), (-2800, 17500)),
             ("HH（予約ゾーン）と予備管路 PE φ65×2 → パーゴラの溝へ合流", (-9500, 9000), (-8000, 8000)),
@@ -2614,7 +2577,7 @@ def lifeline_sheet(h, number):
     rows = [("E-POWER", "電力 引込・幹線（地中管路）", "line"), ("E-COMM", "通信 引込（光・別管）", "line"),
             ("E-PV", "太陽光 AC 配線・PCS", "line"), ("E-SPARE", "予備管路（予約ゾーン→パーゴラ）", "line"),
             ("E-WATER", "上水", "line"), ("E-SEWER", "汚水", "line"), ("A-DRAIN", "雨水（貯留槽・浸透桝）", "line"),
-            ("A-PVRES", "将来ソーラー予約ゾーン・基礎候補 □", "line"), ("E-BATT", "蓄電室（1階）", "line"),
+            ("A-PVRES", "将来ソーラー予約ゾーン・基礎候補 □", "line"), ("E-BATT", "屋外蓄電池 OB-1", "line"),
             ("A-DONATE", "寄付地（設備なし）", "don"), ("A-LEGAL", "がけ条例 2H 範囲", "line"),
             ("A-SITE", "敷地境界（新・塀の外面）", "line")]
     cy = legend(sh, X, 276, rows)
@@ -2651,9 +2614,9 @@ LIFELINE_STANDARDS = [
     ["桝の間隔", "管内径の120倍以下（φ150 で18m）、起点・曲がり・合流に設置", "施行令 第8条", "最大 9.1m（適合）"],
     ["汚水桝と雨水桝", "法定値なし（推定: 1.0m 以上・別系統）", "市の排水設備基準（要確認）", "1.6m"],
     ["最終桝", "境界から1m 以内（推定）", "八王子市 排水設備（要確認）", "約1.9m（ゴミ置きの目隠し壁の北。要確認）"],
-    ["系統連系（逆潮流なし）", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等が要る", "電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701（要確認）", "売電しない。受電点の CT で PCS を負荷追従制御・RPR で停止。PCS 合計 49.5kW（PV 29.5＋蓄電 20）。小規模事業用電気工作物の届出・使用前自己確認（要確認）"],
-    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・東京都火災予防条例（閾値・条番号とも要確認）", "200kWh 級 → 所轄消防署（八王子消防署）と事前協議"],
-    ["蓄電池（建築基準法）", "建築設備（法2条3号）。専用の離隔規定は見当たらない（要確認）", "—", "1時間耐火の区画を自主設定"],
+    ["系統連系（逆潮流なし）", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等が要る", "電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701（要確認）", "売電しない。受電点の CT で PCS を負荷追従制御・RPR で停止。PCS 合計 35.4kW（PV 29.5＋蓄電 5.9。v5.2 は 49.5kW）。小規模事業用電気工作物の届出・使用前自己確認（要確認）"],
+    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・東京都火災予防条例（閾値・条番号とも要確認）", "屋外 16kWh 級 → 10kWh 超の届出・離隔の要否を所轄消防署（八王子消防署）と事前協議"],
+    ["蓄電池（建築基準法）", "建築設備（法2条3号）。専用の離隔規定は見当たらない（要確認）", "—", "屋外設置のため区画は設けない（v5.4。屋内の電池は MC-9 の内蔵電池のみ）"],
     ["排煙の予備電源", "30分以上", "令126条の3（告示の適合は要確認）", "特定負荷に排煙機"],
 ]
 
@@ -2698,8 +2661,8 @@ def lifeline_tables(h, number):
     _flow_line(sh, [(cx[0] + W, r1 - 4.5), (cx[1], r1 - 4.5)])
     _flow_line(sh, [(cx[1] + W, r1 - 4.5), (cx[2], r1 - 4.5)])
     _flow_line(sh, [(cx[2] + W, r1 - 4.5), (cx[3], r1 - 4.5)])
-    _flow_box(sh, cx[2], r2, W, H_, "蓄電 PCS（双方向・AC 結合）", "E-BATT")
-    _flow_box(sh, cx[3], r2, W, H_, "蓄電池 200kWh 級（LFP・蓄電室）", "E-BATT")
+    _flow_box(sh, cx[2], r2, W, H_, "蓄電 PCS（ハイブリッド・屋外）", "E-BATT")
+    _flow_box(sh, cx[3], r2, W, H_, "屋外蓄電池 16kWh 級（LFP・OB-1）", "E-BATT")
     _flow_line(sh, [(cx[2] + W / 2, r1 - H_), (cx[2] + W / 2, r2)])
     _flow_line(sh, [(cx[2] + W, r2 - 4.5), (cx[3], r2 - 4.5)], "E-BATT")
     _flow_box(sh, cx[2], r3, W, H_, "特定負荷分電盤（2F 機械室）")
@@ -2715,22 +2678,27 @@ def lifeline_tables(h, number):
     _flow_line(sh, [(cx[0] + W / 2, r3), (cx[0] + W / 2, r2 - H_)], "E-SPARE", arrow=False)
     sh.text("平常時は逆潮流なし（売電しない）: 受電点の CT で PV・蓄電 PCS を負荷追従制御、逆電力で RPR が停止。", (X0, r3 - H_ - 4), 1.6, "A-TEXT", paper=True)
     sh.text("商用停電時は蓄電 PCS が自立出力に切り替え、特定負荷だけに給電し、PV が充電", (X0, r3 - H_ - 7), 1.6, "A-TEXT", paper=True)
-    # ---- 蓄電容量表
+    # ---- 蓄電容量表（v5.4: OB-1 の自立時間。7 日分は参考）
     yy = r3 - H_ - 14
-    sh.text("蓄電容量（7日分・公称 = 必要値 ÷ (DoD 0.9 × 寿命末期 SOH 0.8 × 効率 0.95 = %.3f)）" % bs["factor"], (X0, yy), 2.2, "A-TEXT", paper=True)
-    rows = [["ケース", "kWh/日", "7日 使用可能量", "公称容量", "面積（推定）", "重量（推定）"]]
-    for k in "ABCD":
+    sh.text("屋外蓄電池 OB-1 の自立時間（日射ゼロ・初日固定 %.1fkWh 控除後）" % bs["fixed_kwh"], (X0, yy), 2.2, "A-TEXT", paper=True)
+    sh.text("参考: 7日分の公称 = 必要値 ÷ (DoD 0.9 × SOH 0.8 × 効率 0.95 = %.3f)" % bs["factor"], (X0, yy - 3), 1.6, "A-TEXT", paper=True)
+    yy -= 3
+    rows = [["ケース", "kWh/日", "OB-1 新品", "OB-1 寿命末期", "7日 参考 公称"]]
+    for k in "CD":
         r = bs["rows"][k]
-        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", f"{r['use']:.0f}kWh", f"{r['nominal']:.0f}kWh", f"{r['area']:.1f}m²", f"{r['tons']:.1f}t"])
-    yy = sh.table(X0, yy - 3, [50, 16, 28, 22, 24, 24], rows, row_h=4.6, h=1.7)
+        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", f"{bs['hours_no_sun'][(k, 'new')]:.1f} 時間", f"{bs['hours_no_sun'][(k, 'eol')]:.1f} 時間", f"{r['nominal']:.0f}kWh"])
+    for k in "AB":
+        r = bs["rows"][k]
+        rows.append([f"{k} {r['name']}", f"{r['kwh']:.1f}", "—", "—", f"{r['nominal']:.0f}kWh"])
+    yy = sh.table(X0, yy - 3, [50, 16, 28, 30, 28], rows, row_h=4.6, h=1.7)
     a = bs["autonomy"]
     fmt = lambda v: "収支プラス" if v is None else f"約{v:.1f}日"
-    notes = [("t", f"推奨: 公称 200kWh 級（防災モード C）。日射ゼロ・寿命末期で {bs['days_eol']:.1f}日（新品 {bs['days_new']:.1f}日、排煙・ポンプ 6.1kWh 控除後 {bs['days_eol_net']:.1f}日）。A・B は室が12〜18m²・7〜10t になり南半分に入らない。"),
-             ("t", f"12月に太陽光で毎日充電する場合（日射は年の5.5%・曇天は平均の20%、推定）。防災モード: 現状 平均日 {fmt(a[('C', 'now')]['avg'])}・曇天 {fmt(a[('C', 'now')]['cloudy'])}、拡張後 曇天でも{fmt(a[('C', 'ext')]['cloudy'])}。通常の冬: 現状 平均日 {fmt(a[('B', 'now')]['avg'])}・曇天 {fmt(a[('B', 'now')]['cloudy'])}、拡張後 平均日 {fmt(a[('B', 'ext')]['avg'])}・曇天 {fmt(a[('B', 'ext')]['cloudy'])}。")]
+    notes = [("t", f"v5.4: 停電 7 日（200kWh 級）の要件は撤廃（要確認 Q1）。OB-1 {bs['nominal']:.0f}kWh 級は日射ゼロで D モード 新品 {bs['hours_no_sun'][('D', 'new')]:.1f}h／寿命末期 {bs['hours_no_sun'][('D', 'eol')]:.1f}h。晴れの日は PV（12 月平均 カーポートのみ {bs['pv']['carport']['avg']:.1f}kWh/日）が D の {bs['rows']['D']['kwh']:.1f}kWh/日を上回り継続。停電予約 {bs['reserve_kwh']}kWh は日常に使わない。排煙の予備電源は MC-9（2F 機械室）が別に持つ。"),
+             ("t", f"12月に太陽光で毎日充電する場合（日射は年の5.5%・曇天は平均の20%、推定）。D モード: 全体 平均日 {fmt(a[('D', 'now')]['avg'])}・曇天 {fmt(a[('D', 'now')]['cloudy'])}、カーポートのみ 平均日 {fmt(a[('D', 'carport')]['avg'])}・曇天 {fmt(a[('D', 'carport')]['cloudy'])}。防災モード C: 全体 平均日 {fmt(a[('C', 'now')]['avg'])}・曇天 {fmt(a[('C', 'now')]['cloudy'])}。")]
     yy = side_panel(sh, X0, yy - 4, notes, width=176)
     sh.text("要確認（追加）", (X0, yy - 1), 2.4, "A-TEXT", paper=True)
     chk = ["1 南側道路の電柱・通信柱・公共汚水/雨水桝・配水管の位置と深さ、分流式か", "2 地中電線の埋設深さ（電技解釈120条の改正）と離隔", "3 東京都水道局の土被り・量水器位置",
-           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 蓄電池の火災予防条例上の閾値・届出・区画（八王子消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 49.5kW（蓄電 PCS を含むか）",
-           "7 地上置きパネルの建築物該当性", "8 蓄電室の束壁と S-03 の偏心率", "9 ジム機器の移動の了承（施主）", "10 現地の浸透試験（雨水貯留槽の要否）"]
+           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 屋外蓄電池（10kWh 超）の火災予防条例上の閾値・届出・離隔（八王子消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 35.4kW（蓄電 PCS を含むか）",
+           "7 地上置きパネルの建築物該当性", "8 MC-9（排煙用予備電源盤）の認定品・容量", "9 ジム機器の移動の了承（施主）", "10 現地の浸透試験（雨水貯留槽の要否）"]
     side_panel(sh, X0, yy - 6, [("t", "　".join(chk))], width=176)
     return sh

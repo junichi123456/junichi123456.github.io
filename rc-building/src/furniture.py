@@ -91,7 +91,7 @@ def items(h):
     def add(i, fl, room, name, kind, rect, H, mat, z0=None, base="plinth", **kw):
         out.append(Item(i, fl, room, name, kind, tuple(float(v) for v in rect), FL[fl] if z0 is None else z0, H, mat, base, **kw))
 
-    # ---- v5.2 家具の再配置（spec_v52 §6.10）。座標は layout_v52 の室内法。1F LD は x100〜4,700・y100〜4,700、キッチンは y4,900〜8,750（v5.1 は docs/history/layout_v51.json）
+    # ---- v5.2 家具の再配置（spec_v52 §6.10）。座標は layout_v54（v5.2 と同じ）の室内法。1F LD は x100〜4,700・y100〜4,700、キッチンは y4,900〜8,750（v5.1 は docs/history/layout_v51.json）
     tx, ty = 1950.0, 2925.0           # 食卓 1,700×850（v5.2: 177.5cm 品を 170cm に短縮。西端は窓辺の収納 LDK-C2 に接し、東にチェア。LD の通行帯 1,200 を確保）
     add("L-T1", "1F", LDK, T["name"], "table_osb", (tx - T["w"] / 2, ty - T["d"] / 2, tx + T["w"] / 2, ty + T["d"] / 2), T["h"], "osb",
         base="legs690", product="table_osb")
@@ -301,8 +301,6 @@ def check(h, its):
             for name, r, hh, kg in h.equipment:
                 if sbox(*r).intersection(p).area > 1:
                     errs.append((it.id, "ジム機器と重なる: " + name))
-            if sbox(*h.battery_room.rect).intersection(p).area > 1:
-                errs.append((it.id, "蓄電室と重なる"))
             if sbox(*h.treadmill_zone).intersection(p).area > 1:
                 errs.append((it.id, "トレッドミル後方の安全帯と重なる"))
         if it.z0 + it.h > h.fl[it.floor] + h.ch[it.floor] + 1:

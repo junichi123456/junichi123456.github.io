@@ -182,8 +182,7 @@ def _v50_rows(h, add, se, ecc):
     for r in h.rooms:
         R.setdefault((r.floor, r.name), []).append(r)
     A = lambda f, n: sum(r.area for r in R[(f, n)])
-    br = h.battery_room
-    tot1 = sum(r.area for r in h.rooms if r.floor == "1F") + br.area
+    tot1 = sum(r.area for r in h.rooms if r.floor == "1F")                       # v5.4 蓄電室は撤廃（未割当（1F 東）に統合）
     gen_names = ("玄関土間", "式台", "玄関ホール", "玄関収納")
     gen = sum(A("1F", n) for n in gen_names)
     r52 = s["rooms_v52"]
@@ -207,8 +206,10 @@ def _v50_rows(h, add, se, ecc):
     t2 = [r for (f, n), rs in R.items() for r in rs if n.startswith("トイレ") and f == "2F"]
     add("ブリーフ", "トイレ（手洗い付）1 階・2 階とも 1 か所", "施主要件（v5.0）", "各 3.5〜3.8m²",
         f"1F {len(t1)} か所 {sum(r.area for r in t1):.2f}m²・2F {len(t2)} か所 {sum(r.area for r in t2):.2f}m²", judge(len(t1) == 1 and len(t2) == 1 and 3.5 <= t1[0].area <= 3.8 and 3.5 <= t2[0].area <= 3.8))
-    bt_ = h.battery_room
-    add("ブリーフ", "蓄電室 1 か所", "施主要件（v5.0）", "4.1〜4.5m²", f"{bt_.area:.2f}m²（内法 2,150×2,000、1F E-M 東・ジムの北）", judge(4.1 <= bt_.area <= 4.5))
+    sp1 = [r for r in h.rooms if r.floor == "1F" and r.name.startswith("未割当")]
+    add("ブリーフ", "蓄電室の撤廃（v5.4）", "施主指示（v5.4）", "屋内に蓄電室・蓄電池を置かない",
+        f"なし（旧 蓄電室 4.30m² は未割当（1F 東）{sum(r.area for r in sp1):.2f}m² に統合。LGS 1h・特定防火設備・排気を撤去）",
+        judge(not hasattr(h, "battery_room") and not any(r.name == "蓄電室" for r in h.rooms) and len(sp1) == 1 and not any(w.sound == "1h" for w in h.walls if hasattr(w, "sound"))))
     th, fr = A("2F", "シアター"), A("2F", "前室（音響ロック）")
     th_t = s["theater"]
     add("ブリーフ", "シアター 14 畳（22.19〜23.17m²）＋前室（音響ロック）", "施主要件（v5.1）", f"シアター {th_t['tatami']} 畳（許容 13.7〜14.3 畳＝{th_t['range_m2'][0]}〜{th_t['range_m2'][1]}m²）・前室（扉 2 枚）を維持",
@@ -324,9 +325,10 @@ def checks(h):
         judge((sm['building_area'] + pg_area + en['cp_area']) / sm['site_area'] <= h.spec['site']['coverage_limit']))
     bs = PF.battery_sizing(h, en)
     bt = h.spec["battery"]
-    add("ブリーフ", "蓄電池（理論上1週間）", "施主指示（v4.23）・ブリーフ31章", f"1階南半分に1週間相当（日射ゼロ・寿命末期 SOH {bt['soh_eol']:.1f}）",
-        f"公称 {bt['nominal_kwh']}kWh 級（LFP）。防災モード {bs['rows']['C']['kwh']:.1f}kWh/日 → 必要公称 {bs['rows']['C']['nominal']:.0f}kWh、自立 {bs['days_eol']:.1f}日（新品 {bs['days_new']:.1f}日、排煙・ポンプ {bt['emergency_fixed_kwh']}kWh 控除後 {bs['days_eol_net']:.1f}日）。蓄電室 {bs['room_area']:.1f}m²（v4.46: 1 階 E-M 区画（Y2〜Y3）のジムの北端。1 階南半分（D/2＋500）の判定は E-M 区画に読み替え＝要確認。1F 居室A とは RC t250 で区画）",
-        judge(bt["nominal_kwh"] >= bs["rows"]["C"]["nominal"] and bs["days_eol_net"] >= bt["days_target"] and bt["rect"][1] >= h.gy[1] and bt["rect"][3] <= h.gy[2]))   # v4.46: 蓄電室は E-M 区画（Y2〜Y3）のジム北端（旧「南半分 D/2＋500」を読み替え。要確認）
+    hrs = bs["hours_no_sun"]
+    add("ブリーフ", "停電時の電源（v5.4 屋外蓄電池）", "施主指示（v5.4）・ブリーフ61章", "停電 7 日（200kWh 級）の要件は撤廃。屋外 OB-1 の特定負荷で D モード（最低）を継続",
+        f"OB-1 {bt['nominal_kwh']}kWh 級（LFP・屋外）。D モード {bs['rows']['D']['kwh']:.1f}kWh/日・日射ゼロで新品 {hrs[('D', 'new')]:.1f}h／寿命末期 {hrs[('D', 'eol')]:.1f}h（初日固定 {bt['emergency_fixed_kwh']}kWh 控除後）。12 月平均の PV（カーポート 10.2kWp のみ）{bs['pv']['carport']['avg']:.1f}kWh/日 ＞ D {bs['rows']['D']['kwh']:.1f}（晴れの日は継続）。停電予約 {bt['reserve_kwh']}kWh は日常に使わない。7 日の要件の撤廃は要確認 Q1",
+        CHK)
     pr_pct = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve_a.area / 1e6) / sm["site_area"] * 100
     pr_all = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve.area / 1e6) / sm["site_area"] * 100
     add("集団規定", "建ぺい率（予約ゾーンを満たした場合・参考）", "法53条・法2条1号", "屋根と柱をもつ架台は建築物として扱う見込み",
@@ -339,11 +341,11 @@ def checks(h):
         f"現状 {en['pv_kwp']:.2f}kWp・{en['pv_gen']:,.0f}kWh/年（需要の{en['pv_gen'] / en['total'] * 100:.0f}%）／拡張後 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh/年（{en['pv_gen_ext'] / en['total'] * 100:.0f}%）。影の損失 {h.spec['pv_reserve']['shade_loss'] * 100:.0f}% は推定"
         f"。全量自家消費では拡張の効果は自家消費 +約{ext['self'] - sc['self']:,.0f}kWh/年（主に冬・停電時）",
         judge(h.pv_reserve.area > 0))
-    add("ブリーフ", "太陽光の全量自家消費（逆潮流なし）", "施主指示（v4.39）・ブリーフ47章", "売電しない。余剰は昼の給湯・躯体蓄熱・蓄電池（停電7日の予約より上）へ、残りは PCS で出力抑制",
-        f"自家消費 約{sc['self']:,.0f}kWh/年（自家消費率 {sc['sc_rate'] * 100:.0f}%・自給率 {sc['ss_rate'] * 100:.0f}%）、出力抑制 約{sc['curtail']:,.0f}kWh、買電 約{sc['grid']:,.0f}kWh。寿命末期は自家消費 約{sce['self']:,.0f}kWh・買電 約{sce['grid']:,.0f}kWh。停電7日の予約 {sc['reserve']:.0f}kWh は日常に使わない",
-        judge(sc["band"] >= 0 and sce["band"] >= 0 and bs["days_eol_net"] >= bt["days_target"]))
+    add("ブリーフ", "太陽光の全量自家消費（逆潮流なし）", "施主指示（v4.39）・ブリーフ47章", "売電しない。余剰は昼の給湯・躯体蓄熱・蓄電池（停電予約 4.8kWh より上）へ、残りは PCS で出力抑制",
+        f"自家消費 約{sc['self']:,.0f}kWh/年（自家消費率 {sc['sc_rate'] * 100:.0f}%・自給率 {sc['ss_rate'] * 100:.0f}%）、出力抑制 約{sc['curtail']:,.0f}kWh、買電 約{sc['grid']:,.0f}kWh。寿命末期は自家消費 約{sce['self']:,.0f}kWh・買電 約{sce['grid']:,.0f}kWh。停電予約 {sc['reserve']:.1f}kWh は日常に使わない",
+        judge(sc["band"] >= 0 and sce["band"] >= 0))
     add("関連法令", "蓄電池の届出・位置構造", "対象火気省令・東京都火災予防条例", "定格容量の閾値超で届出・離隔／区画（閾値・条番号とも確信なし）",
-        f"{bt['nominal_kwh']}kWh 級 → 所轄消防署（八王子消防署）と事前協議。蓄電室は1時間耐火区画を自主設定", CHK)
+        f"{bt['nominal_kwh']}kWh 級・屋外 → 10kWh 超の届出・離隔の要否を所轄消防署（八王子消防署）と事前協議（屋外設置・建物から約 {h.outdoor_battery_check()['building_dist'] / 1000:.0f}m）", CHK)
     add("関連法令", "電気工作物の区分・系統連系（逆潮流なし）", "電気事業法・電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等の保護装置（条番号・要件は要確認）",
         f"売電しない。受電点の CT で PV・蓄電 PCS を負荷追従で出力抑制（最大 約{sc['peak_surplus']:.0f}kW）、逆電力で RPR が PCS を止める。PCS 合計 {h.spec['pv_reserve']['pcs_limit_kw']}kW（PV {ps['pergola'] + ps['carport']:.1f}＋蓄電 {ps['battery']:.1f}）、拡張後 {en['pv_kwp_ext']:.1f}kWp も同じ上限。{en['pv_kwp']:.1f}kWp は小規模事業用電気工作物の見込み（届出・使用前自己確認）。東京電力パワーグリッドと連系協議", CHK)
     import maintenance as MT
@@ -377,7 +379,7 @@ def checks(h):
     add("ブリーフ", "ユニットバスの近似色", "施主の命令（v4.29）", "浴室・シャワーの壁は W5、床は F3 に近い色", "ユニットバスのメーカー標準色に W5・F3 そのものはない。近似色で選定（要施主確認）", CHK)
     add("ブリーフ", "暗い壁の塗料", "施主の命令（v4.29）", "暗い壁（W1〜W5）は退色しにくく、汚れが見えやすい", "無機顔料系の艶消し耐汚染塗料とする（製品・退色は要確認）", CHK)
     add("ブリーフ", "ガラス扉の乳白の帯の縁", "施主の命令（v4.29）", "GD-1・GD-2 の帯 #F2F2EE は明るい壁 IV1 と LRV 差 1", "玄関ホールから見える正面の壁を W3 にするか、帯の上下の縁に W3 の細線（幅5）を中間膜に印刷（要確認）", CHK)
-    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。再撮影は要判断）", CHK)
+    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。v5.4 も 3D・CG は未再生成。再撮影は要判断）", CHK)
     for c in IN.stair_checks(h):
         add("安全", f"{c['name']} の寸法", "品確法 評価方法基準（高齢者等配慮 等級5相当）",
             f"勾配≦6/7、{sp['stair']['step_rule'][0]}≦2R+T≦{sp['stair']['step_rule'][1]}、蹴込み≦{sp['stair']['max_nosing_gap']}",
@@ -559,7 +561,7 @@ def checks(h):
     add("単体規定", "防煙垂れ壁（LDK↔ホール・キッチン↔ホール）", "令126条の2第1項", "防煙壁: 間仕切壁または天井から50cm以上下方に突き出した不燃の垂れ壁",
         f"開口 H2,200・天井{h.ch['1F']:,}のため垂れ壁{h.ch['1F'] - 2200}（≧500）で適合。欄間パネル100は不要（ガラス扉の欄間は意匠として残す。透明扉は防煙壁に数えない）。審査機関に確認", judge(h.ch["1F"] - 2200 >= 500))
     add("単体規定", "排煙の予備電源・手動開放", "令126条の3第1項5号・11号", "手動開放装置（床から0.8〜1.5m）・予備電源",
-        "各室に手動開放装置、蓄電池 200kWh 級（PV と連携）を予備電源に兼用", OK)
+        "各室に手動開放装置、予備電源は MC-9（排煙用予備電源盤・蓄電池内蔵・30 分以上、2F 機械室）", OK)
     add("単体規定", "内装制限（火気使用室）", "法35条の2・令128条の4第4項", "2階建て住宅の1階で火気を使う室",
         "IHクッキングヒーターなら対象外。ガス採用時は準不燃", CHK)
     add("単体規定", "非常用の照明", "令126条の4", "一戸建ての住宅は除外", "—", NA)
@@ -593,10 +595,10 @@ def checks(h):
         f"Co=0.2（等級3: 0.3）、短期許容せん断 {se['fs']:.2f}N/mm²",
         f"最小余裕 {wf} {wd}: τ={wv['耐震等級3（Co=0.3）']['tau']:.2f}N/mm²（等級3）→ {wv['耐震等級3（Co=0.3）']['ratio']:.1f}倍", judge(wv["耐震等級3（Co=0.3）"]["ratio"] >= 1.0))
     ecc = max(v["ecc"] for v in se["stories"].values())
-    cr = h.clearance_report()                                                       # v4.26 機械室・蓄電室とジム機器の離隔（施主指示）
-    add("ブリーフ", "蓄電室とジム機器の離隔（施主指示 ≧800）", "施主指示（v4.26）・仕様 v5.0", f"蓄電室の外形（LGS の面）とジムの機器・家具の距離 {cr['need']}mm 以上",
-        f"最小 {cr['min'][1]:,.0f}mm（{cr['min'][0]}）。蓄電室扉の軌跡・搬入通路 R1・R2・遮音ドアの軌跡に機器なし。J-K1 測定カウンターは S 壁沿い (10,800, 100)〜(11,600, 475)。離隔帯 {cr['zone_area']:.2f}m² を除く有効面積 {cr['usable']:.2f}m²",
-        judge(cr["min"][1] >= cr["need"] and not cr["battery_swing_hits"] and not cr["lane_hits"]))
+    cr = h.clearance_report()                                                       # v5.4 ジム機器の搬入通路・扉の軌跡（蓄電室撤去で離隔 800 は対象なし）
+    add("ブリーフ", "ジム機器の配置（v5.4）", "施主指示（v4.26）・仕様 v5.4", "搬入通路 R1・R2・遮音ドアの軌跡に機器を置かない（蓄電室撤去で離隔 800 は対象なし）",
+        f"搬入通路 R1・R2・遮音ドアの軌跡に機器なし。J-K1 測定カウンターは S 壁沿い (10,800, 100)〜(11,600, 475)。ジム有効面積 {cr['usable']:.2f}m²",
+        judge(not cr["lane_hits"]))
     stubs = []
     for w_ in h.walls:
         if w_.cat != "wall" or w_.mat != "concrete" or w_.floor not in ("1F", "2F") or not w_.openings:
@@ -614,11 +616,12 @@ def checks(h):
         f"開口まわりの壁 {len(stubs)} 区間のうち最小 {min(x[0] for x in stubs):,.0f}mm（{min(stubs)[1]} {min(stubs)[2]} u{min(stubs)[3]:,.0f}〜{min(stubs)[4]:,.0f}）。限界未満の短い袖 {len(short)} か所は壁量に数えない（壁量は余裕あり）。Y2 のジム開口の袖 西 1,650・東 850、2F シアター開口の袖 1,000 ほか。壁梁・端部補強は構造設計者に要確認", CHK)
     pass
     pass
-    add("関連法令", "蓄電池の保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "点検面 0.6m 以上・操作面 1.0m 以上と記憶（要確認）",
-        f"ラックの前の空き {cr['rack_front']:,.0f}mm（PCS の北面からラック前面）、ラック間 25＋側面は壁。メーカー値が 1.0m を超えるときは 2列×2段に変更。八王子消防署と事前協議", CHK)
-    add("関連法令", "蓄電室の扉（特定防火設備）", "令112条・令109条（1時間区画に合わせる）", "特定防火設備（常時閉・自閉・遮煙）",
-        f"W{h.battery_door.width:.0f}・ジム側（西）へ外開き・自閉。扉は西の LGS（x12,100）u7,200〜8,100。熱暴走時のガスはジムへ出さない（上部の排気 SL-B1 は X4 外壁へ）。要確認", CHK)
-    add("関連法令", "機械室・蓄電室の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）・蓄電室は居室でない（非居室・扉常時閉）",
+    ob = h.outdoor_battery_check()
+    add("関連法令", "屋外蓄電池の離隔・保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "メーカー値（点検面・操作面）と、建物・給水管・舗装との離れ",
+        f"OB-1 は給水管から {ob['water_dist']:,.0f}mm・建物から {ob['building_dist'] / 1000:.1f}m、舗装・カーポートに重ならない、幹線・通信線と交差しない。点検面 0.6m・操作面 1.0m はメーカー値で確認。八王子消防署と事前協議", CHK)
+    add("関連法令", "屋内に蓄電池を置かない（火災の区画が不要）", "令112条・令109条（旧 蓄電室の特定防火設備の扉は撤廃）", "屋内のリチウム電池は MC-9 の内蔵電池（小容量）だけ",
+        "蓄電室・特定防火設備・排気 SL-B1／B2・LGS 1h を撤去。屋内の電池は MC-9（2F 機械室・壁掛け・30 分以上）の内蔵電池のみ。MC-9 の容量・認定品を確認", CHK)
+    add("関連法令", "機械室の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）は居室でない（非居室・扉常時閉）",
         "不要と判断。扉は常時閉で、ジムの防煙区画（令126条の3）の面積は変わらない（要確認）", CHK)
     add("構造", "壁の貫通（スリーブ）", "構造設計者の確認（要確認）", "開口補強筋・間隔は径の3倍以上・壁の端から 300 以上",
         f"{len(h.spec['mech_rooms']['sleeves'])}か所（図は ○ と記号のみ）。径・位置は推定。φ250〜φ400 を壁量から引くかは要確認（X2・X3 の壁量は余裕あり）", CHK)

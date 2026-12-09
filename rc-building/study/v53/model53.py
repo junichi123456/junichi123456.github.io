@@ -447,14 +447,31 @@ def outer_dims(p):
     return (X + e) / 1000, (Y + e) / 1000
 
 
-def cost(p, floor=None, foot=None, dims=None):
-    """finance/land_option.py の totals('中','中', A-W/A-S) を、延床・建築面積・外装面の外形を差し替えて計算（万円）。"""
+BATT_V52 = (2000, 3000, 4000)      # v5.2 の蓄電系統（室内 200kWh）の建築側費用 低・中・高（万円）。v5.3 の出力はこれで固定
+BATT_B = (290, 410, 600)           # v5.4 既定 B（屋外 OB-1 16kWh＋MC-9）
+UTIL_V52, UTIL_B = 10.0, 14.7      # 光熱 万円/年（v5.4 は小敷地の買電増 +4.7）
+
+
+def battery_on():
+    """v5.3 の既定（蓄電室あり）か。study/v54.py は families53.BATTERY=False にして蓄電室なしで再計算する。"""
+    try:
+        import families53 as F_
+        return bool(F_.BATTERY)
+    except ImportError:
+        return True
+
+
+def cost(p, floor=None, foot=None, dims=None, system="v52"):
+    """finance/land_option.py の totals('中','中', A-W/A-S) を、延床・建築面積・外装面の外形を差し替えて計算（万円）。
+    system: "v52" 蓄電系統は v5.2 のまま（3,000・光熱 10.0。v5.3 の既定。蓄電室なしでは延床の効果だけ）、"B" は v5.4 既定（410・光熱 14.7）。"""
     import land_option as L
     floor = floor if floor is not None else floor_area(p)
     foot = foot if foot is not None else building_area(p)
     dims = dims if dims is not None else outer_dims(p)
-    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims")}
+    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims", "UTILITY")}
+    keep_b = L.BUILD_ITEMS["battery"]
     try:
+        L.BUILD_ITEMS["battery"], L.UTILITY = (BATT_B, UTIL_B) if system == "B" else (BATT_V52, UTIL_V52)
         L.FLOOR_V52, L.FOOT_V52 = floor, foot
         L.S_FLOOR, L.S_FOOT = floor / L.FLOOR_OLD, foot / L.FOOT_OLD
         L.REPAIR = 164.4 * L.S_FLOOR
@@ -468,6 +485,7 @@ def cost(p, floor=None, foot=None, dims=None):
                             work=t["建物内訳"]["建築工事費"])
         return out
     finally:
+        L.BUILD_ITEMS["battery"] = keep_b
         for k, v in keep.items():
             setattr(L, k, v)
 
@@ -554,7 +572,8 @@ def check(p):
     one("1F", "wash", "wash", "洗面・脱衣")
     one("1F", "laundry", "laundry", "ランドリー")
     one("1F", "gym", "gym", "ジム")
-    one("1F", "battery", "battery", "蓄電室")
+    if battery_on():                                      # v5.4 study（families53.BATTERY=False）は蓄電室なし
+        one("1F", "battery", "battery", "蓄電室")
     one("1F", "toilet", "toilet", "トイレ")
     one("2F", "toilet", "toilet", "トイレ")
     one("2F", "theater", "theater", "シアター")
