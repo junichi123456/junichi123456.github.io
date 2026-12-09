@@ -10,7 +10,7 @@ import math
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
-LAT = 35.667
+LAT = 35.667            # 仮定の緯度（東京近郊・地域区分 6 の代表）
 
 
 class Prisms:
@@ -145,9 +145,11 @@ def fence_prisms(h, gates_open=True):
 
 def pv_shading(h):
     obs = solar_obstacles(h)
-    pg = h.spec["exterior"]["solar_pergola"]
-    z_pg = max(h.fgl, h.ground((h.pergola[0] + h.pergola[2]) / 2, (h.pergola[1] + h.pergola[3]) / 2)) + pg["height"] + 100
-    r_pg = shading_loss(h, h.pergola, z_pg, pg["tilt"], obs)
+    r_pg = None                                  # v5.6 ソーラーパーゴラは廃案（h.pergola is None）
+    if h.pergola is not None:
+        pg = h.spec["exterior"]["solar_pergola"]
+        z_pg = max(h.fgl, h.ground((h.pergola[0] + h.pergola[2]) / 2, (h.pergola[1] + h.pergola[3]) / 2)) + pg["height"] + 100
+        r_pg = shading_loss(h, h.pergola, z_pg, pg["tilt"], obs)
     cp = h.spec["exterior"]["carport"]
     r_cp = shading_loss(h, h.carport, h.fgl + cp["h"] + 100, 3, obs)
     return dict(pergola=r_pg, carport=r_cp)
@@ -180,16 +182,16 @@ def edge_class_of(h, x, y):
     return best[1]
 
 
-def entrance_visibility(h, eye=1500, with_screen=True, step=1000, only=None):
+def entrance_visibility(h, eye=1500, with_screen=True, step=1000, only=None, gates_open=True):
     """敷地境界の外側 1.5m の線上（道路・隣地）から、玄関ドア面が見えるか。"""
     door = h.entrance
     y_face = -h.t / 2 - h.ins - 20
     targets = [(door.u0 + (door.u1 - door.u0) * fx, y_face, h.fl["1F"] + dz)
                for fx in (0.1, 0.5, 0.9) for dz in (300, 1100, 1900)]
-    return visibility(h, targets, eye, with_screen, step, only)
+    return visibility(h, targets, eye, with_screen, step, only, gates_open=gates_open)
 
 
-def garbage_visibility(h, eye=1500, with_screen=True, step=500, only=("南側道路", "東側道路")):
+def garbage_visibility(h, eye=1500, with_screen=True, step=500, only=("門の辺",)):
     """道路から、門の外のゴミ収集ボックス（前面・上面・側面）が見えるか。"""
     x0, y0, x1, y1 = h.garbage_box
     zt = h.fgl + h.spec["exterior"]["garbage_box"]["h"]
@@ -219,7 +221,7 @@ def visibility(h, targets, eye=1500, with_screen=True, step=1000, only=None, gat
 
 # ---------------------------------------------------------------- 方位と日射
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-SUNSHINE = 0.45          # 日照率（八王子 年平均の目安）— 晴天日射に乗じて平均化
+SUNSHINE = 0.45          # 日照率（東京近郊の年平均の目安・仮定）— 晴天日射に乗じて平均化
 
 
 def _sky(alt, dni):

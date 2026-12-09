@@ -273,10 +273,11 @@ def checks(h):
     dist = {c: min(hb.distance(l) for l in ls) / 1000 for c, ls in edges.items()}
 
     # ---------------- 設計条件（ブリーフ）
-    add("ブリーフ", "敷地面積", "ブリーフv3 1章", "地図・航空写真・DEMによる推定", f"{sm['site_area']:,.2f}m²（推定誤差 ±5%程度）", CHK)
+    sb = h.site.bounds
+    add("ブリーフ", "敷地面積", "標準仮定敷地 S0（所在不定）", "標準仮定敷地 S0（平坦・整形の長方形・所在不定）", f"{sm['site_area']:,.2f}m²（{(sb[2] - sb[0]) / 1000:.2f}×{(sb[3] - sb[1]) / 1000:.2f}m、仮定）", CHK)
     add("ブリーフ", "建物外寸・グリッド", "ブリーフ 59章（v5.2）", "壁芯 14.10×13.65m の長方形（東西 4.80/3.70/5.60・南北 4.80/4.05/4.80）、RC200＋外断熱125（v5.2 室面積の縮小。v5.1 は 14.40×13.95m、v5.0 は 15.70×14.15m、v4.47 は 16.25m 角・RC250）",
         f"壁芯 {h.W / 1000:.2f}×{h.D / 1000:.2f}m、外寸 {(o[2] - o[0]) / 1000:.2f}×{(o[3] - o[1]) / 1000:.2f}m", judge(abs(h.W - 14100) < 1 and abs(h.D - 13650) < 1 and h.t == 200))
-    add("ブリーフ", "1階床高", "ブリーフv3 3章", "想定浸水深（FGL+1.0m）より上", f"1FL GL+{h.fl['1F']:,}（FGL+{h.fl['1F'] - h.fgl:,}）",
+    add("ブリーフ", "1階床高", "ブリーフv3 3章", "設計上の浸水余裕 FGL+1.0m より上（ハザード想定なし・敷地ごとに要確認）", f"1FL GL+{h.fl['1F']:,}（FGL+{h.fl['1F'] - h.fgl:,}）",
         judge(h.fl["1F"] > h.fgl + site["flood_depth"]))
     ga = h.gym.area
     add("ブリーフ", "ジムの広さ・位置", "施主指示（v5.2）", f"20 畳＝32.40m²（±{s['rooms_v52']['tol_tatami']} 畳）、X3 より東（v5.1 は 40.80m²）", f"{ga:.2f}m²（{ga / s['rooms_v50']['tatami_m2']:.2f}畳。E 列 x{h.gym.rect[0]:,.0f}〜{h.gym.rect[2]:,.0f}）", judge(abs(ga - s['rooms_v52']['targets_m2']['ジム']) <= s['rooms_v52']['tol_tatami'] * s['rooms_v50']['tatami_m2'] and h.gym.rect[0] >= h.gx[2]))
@@ -303,27 +304,20 @@ def checks(h):
     import performance as PF
     hl = PF.heat_load(h)
     en = PF.energy(h, hl)
-    pg = h.pergola
-    pg_area = (pg[2] - pg[0]) * (pg[3] - pg[1]) / 1e6
-    add("ブリーフ", "太陽光発電（本館と分離した屋根付き設備）", "施主指示（v4.1・v4.2）", f"年間電力需要 約{en['total']:,.0f}kWh ×1.2 を賄う → {en['need_kwp_margin']:.1f}kWp",
-        f"ソーラーパーゴラ {en['pg_kwp']:.1f}kWp＋3台用カーポート {en['cp_kwp']:.1f}kWp（影損失込み）→ 年 約{en['pv_gen']:,.0f}kWh（全量自家消費・売電しない）",
-        judge(en["pv_gen"] >= en["total"] * 1.2 * 0.99))
+    add("ブリーフ", "太陽光発電（本館と分離した屋根付き設備）", "施主指示（v4.1・v4.2）", "3 台用ソーラーカーポート 10.2kWp のみ（ソーラーパーゴラはいったん廃案・v5.6）",
+        f"3台用カーポート {en['cp_kwp']:.1f}kWp（影損失込み）→ 年 約{en['pv_gen']:,.0f}kWh（年間電力需要 約{en['total']:,.0f}kWh の{en['pv_gen'] / en['total'] * 100:.0f}%。全量自家消費・売電しない・不足は買電）",
+        judge(en["cp_kwp"] >= 10.2 - 0.1 and h.pergola is None))
     import sightshade as SS
-    S_ = ["南側道路"]
-    v0 = SS.entrance_visibility(h, with_screen=False, only=S_)
-    v1 = SS.entrance_visibility(h, only=S_)
-    v2 = SS.entrance_visibility(h, eye=4500, only=S_)
-    sw = h.screen[0]
-    add("ブリーフ", "玄関の目隠し", "施主指示（v4.3）", "南側道路から目視で玄関ドアが見えない",
-        f"南側道路沿い{v1['n']}地点から判定: 壁なし {len(v0['visible'])}地点で見える → 自立壁 L{(sw[2] - sw[0]) / 1000:.1f}m×H{(h.screen_top - h.fgl) / 1000:.1f}m で {len(v1['visible'])}地点（目線1.5m）／{len(v2['visible'])}地点（4.5m）",
-        judge(len(v1["visible"]) == 0))
+    v1 = SS.entrance_visibility(h, only=("門の辺",), gates_open=False)
+    add("ブリーフ", "玄関の目隠し（いったん廃案）", "施主指示（v4.3）→ v5.6 廃案", "独立の目隠し壁は廃案（RC 塀 H2.2 の内側に玄関がある）",
+        f"参考: 門の辺の外 1.5m（{v1['n']}地点）から門扉閉で玄関ドアが見える地点 {len(v1['visible'])}（判定はしない）", NA)
     ind = PF.indoor(h)
     dd = h.spec["requirements"]["indoor"]
     add("ブリーフ", "室内環境目標", "施主指示（v4.1）", f"全室 通年 湿度{dd['rh'][0]}〜{dd['rh'][1]}%、夏{dd['summer_t'][0]:.0f}〜{dd['summer_t'][1]:.0f}℃、冬{dd['winter_t'][0]:.0f}〜{dd['winter_t'][1]:.0f}℃",
         f"全館空調2系統＋全熱交換＋デシカント調湿。暖房 {hl['heat']:.1f}kW・冷房 {hl['cool']:.1f}kW・除湿 {hl['dehum']:.0f}L/日・加湿 {hl['hum']:.0f}L/日", OK)
-    add("集団規定", "建ぺい率（パーゴラ・カーポート含む）", "法53条・法2条1号", "屋根と柱をもつ架台は建築物として扱う見込み",
-        f"({sm['building_area']:.2f}+パーゴラ{pg_area:.0f}+カーポート{en['cp_area']:.0f})/{sm['site_area']:,.2f} = {(sm['building_area'] + pg_area + en['cp_area']) / sm['site_area'] * 100:.2f}%",
-        judge((sm['building_area'] + pg_area + en['cp_area']) / sm['site_area'] <= h.spec['site']['coverage_limit']))
+    cov_cp = (sm['building_area'] + en['cp_area']) / sm['site_area']
+    add("集団規定", "建ぺい率（カーポート含む）", "法53条・法2条1号", "屋根と柱をもつ架台は建築物として扱う見込み",
+        f"({sm['building_area']:.2f}+カーポート{en['cp_area']:.0f})/{sm['site_area']:,.2f} = {cov_cp * 100:.2f}%", judge(cov_cp <= h.spec['site']['coverage_limit']))
     bs = PF.battery_sizing(h, en)
     bt = h.spec["battery"]
     hrs = bs["hours_no_sun"]
@@ -331,40 +325,29 @@ def checks(h):
     add("ブリーフ", "停電時の電源（v5.5 屋外蓄電池・2 日）", "施主指示（v5.5）・ブリーフ62章", "日射ゼロで D モード 48h（寿命末期・低温）。v5.4 の 16kWh・v5.2 の 7 日（200kWh 級）は撤廃",
         f"OB-1 {bt['nominal_kwh']}kWh 級（LFP・屋外・{len(bt['units'])} 台）・PCS {bt['pcs_kw']}kW。D モード {bs['rows']['D']['kwh']:.1f}kWh/日・日射ゼロで新品 {hrs[('D', 'new')]:.1f}h／寿命末期 {hrs[('D', 'eol')]:.1f}h／末期・低温 {hrs[('D', 'eol_cold')]:.1f}h／停電予約のみ {hrs[('D', 'reserve')]:.1f}h（初日固定 {bt['emergency_fixed_kwh']}kWh 控除後）。必要公称 {des['nominal_min']:.1f}kWh（{des['days']} 日×{bs['rows']['D']['kwh']:.1f}＋{bt['emergency_fixed_kwh']}＝{des['need']:.1f}kWh ÷ {bs['factor_cold']:.4f}）≦ {bt['nominal_kwh']}kWh。12 月平均のカーポート PV {bs['pv']['carport']['avg']:.1f}kWh/日 ＞ D {bs['rows']['D']['kwh']:.1f}（晴れ・平均日は継続）、曇天続き（{bs['pv']['carport']['cloudy']:.2f}kWh/日）は約 {des['cloudy_days']:.1f} 日。停電予約 {bt['reserve_kwh']}kWh（公称の {bt['reserve_kwh'] / bt['nominal_kwh'] * 100:.0f}%）は日常に使わず、気象警報連動で満充電。「縮減」は v5.2 の 200kWh・7 日比で、v5.4 の 16kWh からは増える（要確認 Q1）",
         CHK)
-    pr_pct = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve_a.area / 1e6) / sm["site_area"] * 100
-    pr_all = (sm["building_area"] + pg_area + en["cp_area"] + h.pv_reserve.area / 1e6) / sm["site_area"] * 100
-    add("集団規定", "建ぺい率（予約ゾーンを満たした場合・参考）", "法53条・法2条1号", "屋根と柱をもつ架台は建築物として扱う見込み",
-        f"RZ-a のみ {pr_pct:.2f}%／RZ 全体（{h.pv_reserve.area / 1e6:.1f}m²）{pr_all:.2f}%（60%以下）。地上置きで架台下を利用しない場合は建築物に当たらない扱いの技術的助言あり（国住指4936号と記憶、要確認）",
-        judge(pr_all <= h.spec["site"]["coverage_limit"] * 100))
     sc, sce = PF.self_consumption(h, en, bs), PF.self_consumption(h, en, bs, eol=True)
-    ext = PF.self_consumption(h, en, bs, kwp_pg=en["pg_kwp"] + en["rz_kwp"] * (en["rz_gen"] / en["rz_kwp"]) / (en["pg_gen"] / en["pg_kwp"]))
     ps = h.spec["pv_self"]["pcs_kw"]
-    add("ブリーフ", "太陽光の拡張（予約ゾーン）", "施主指示（v4.23）", f"塀内面から {h.spec['pv_reserve']['offset'] / 1000:.1f}m までの予約ゾーン",
-        f"現状 {en['pv_kwp']:.2f}kWp・{en['pv_gen']:,.0f}kWh/年（需要の{en['pv_gen'] / en['total'] * 100:.0f}%）／拡張後 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh/年（{en['pv_gen_ext'] / en['total'] * 100:.0f}%）。影の損失 {h.spec['pv_reserve']['shade_loss'] * 100:.0f}% は推定"
-        f"。全量自家消費では拡張の効果は自家消費 +約{ext['self'] - sc['self']:,.0f}kWh/年（主に冬・停電時）",
-        judge(h.pv_reserve.area > 0))
     add("ブリーフ", "太陽光の全量自家消費（逆潮流なし）", "施主指示（v4.39）・ブリーフ47章", f"売電しない。余剰は昼の給湯・躯体蓄熱・蓄電池（停電予約 {bt['reserve_kwh']:g}kWh より上）へ、残りは PCS で出力抑制",
-        f"自家消費 約{sc['self']:,.0f}kWh/年（自家消費率 {sc['sc_rate'] * 100:.0f}%・自給率 {sc['ss_rate'] * 100:.0f}%）、出力抑制 約{sc['curtail']:,.0f}kWh、買電 約{sc['grid']:,.0f}kWh。寿命末期は自家消費 約{sce['self']:,.0f}kWh・買電 約{sce['grid']:,.0f}kWh。停電予約 {sc['reserve']:.1f}kWh は日常に使わない",
+        f"カーポートのみ: 自家消費 約{sc['self']:,.0f}kWh/年（自家消費率 {sc['sc_rate'] * 100:.0f}%・自給率 {sc['ss_rate'] * 100:.0f}%）、出力抑制 約{sc['curtail']:,.0f}kWh、買電 約{sc['grid']:,.0f}kWh。寿命末期は自家消費 約{sce['self']:,.0f}kWh・買電 約{sce['grid']:,.0f}kWh。停電予約 {sc['reserve']:.1f}kWh は日常に使わない",
         judge(sc["band"] >= 0 and sce["band"] >= 0))
     add("関連法令", "蓄電池の届出・位置構造", "対象火気省令・東京都火災予防条例", "定格容量の閾値超で届出・離隔／区画（閾値・条番号とも確信なし）",
-        f"{bt['nominal_kwh']}kWh 級（{bt['units'][0]['kwh']}kWh 級×{len(bt['units'])}）・屋外 → 20kWh 超の届出・位置構造（離隔・認証品の緩和）を八王子消防署と事前協議（建物から約 {h.outdoor_battery_check()['building_dist'] / 1000:.0f}m、カーポートから {h.outdoor_battery_check()['carport_dist'] / 1000:.1f}m）", CHK)
+        f"{bt['nominal_kwh']}kWh 級（{bt['units'][0]['kwh']}kWh 級×{len(bt['units'])}）・屋外 → 20kWh 超の届出・位置構造（離隔・認証品の緩和）を所轄消防署と事前協議（建物から約 {h.outdoor_battery_check()['building_dist'] / 1000:.1f}m、カーポートから {h.outdoor_battery_check()['carport_dist'] / 1000:.1f}m）", CHK)
     add("関連法令", "電気工作物の区分・系統連系（逆潮流なし）", "電気事業法・電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等の保護装置（条番号・要件は要確認）",
-        f"売電しない。受電点の CT で PV・蓄電 PCS を負荷追従で出力抑制（最大 約{sc['peak_surplus']:.0f}kW）、逆電力で RPR が PCS を止める。PCS 合計 {h.spec['pv_reserve']['pcs_limit_kw']}kW（PV {ps['pergola'] + ps['carport']:.1f}＋蓄電 {ps['battery']:.1f}）。蓄電 PCS {ps['battery']:.1f} ≧ カーポート PCS {ps['carport']:.1f}（停電時の AC 結合充電）、拡張後 {en['pv_kwp_ext']:.1f}kWp も同じ上限。{en['pv_kwp']:.1f}kWp は小規模事業用電気工作物の見込み（届出・使用前自己確認）。東京電力パワーグリッドと連系協議", CHK)
+        f"売電しない。受電点の CT で PV・蓄電 PCS を負荷追従で出力抑制（最大 約{sc['peak_surplus']:.0f}kW）、逆電力で RPR が PCS を止める。PCS 合計 {ps['carport'] + ps['battery']:.1f}kW（PV {ps['carport']:.1f}＋蓄電 {ps['battery']:.1f}。低圧連系の上限 {h.spec['pv_self']['pcs_limit_kw']}kW 未満）。蓄電 PCS {ps['battery']:.1f} ≧ カーポート PCS {ps['carport']:.1f}（停電時の AC 結合充電）。{en['pv_kwp']:.1f}kWp は小規模事業用電気工作物の見込み（届出・使用前自己確認）。東京電力パワーグリッドと連系協議", CHK)
     import maintenance as MT
     u_sw = h.spec["utilities"]["sewer"]
     prof = MT.sewer_profile(h)
     add("関連法令", "汚水管 勾配（φ150）", "下水道法施行令 第8条ほか・市の排水設備指針", "1/100 以上（φ150 は 1.5/100 を推奨する指針あり、要確認）",
         f"建物出口 GL+{u_sw['exit_invert']}（基礎立上りのスリーブ）から汚2 まで 2/100、以降 {u_sw['slope']}。延長 約{MT.sewer_length_m(h):.0f}m・最終桝の管底 約GL{prof[-1][3]:+.0f}。"
         f"1.5/100 とした場合 約GL{MT.final_invert_15(h):+.0f}", CHK)
-    add("ブリーフ", "駐車台数", "ブリーフv3 2章", f"{req['parking']}台", f"{len(h.stalls)}台（屋根なし・Dotcon+）", judge(len(h.stalls) >= req["parking"]))
-    add("ブリーフ", "RC塀", "ブリーフv3 4章", f"H{req['fence_height']:,}（防犯）", "全周 H2.0m 以上（東側坂道沿いは道路面+1.2m以上）", OK)
-    add("ブリーフ", "敷地境界・塀の再配置", "施主指示（v4.21）・令2条1項1号", "北東を斜めに切り、東の塀を約2.4〜2.6m内側へ",
-        f"v4.22 で敷地境界を塀の外面に変更: 新敷地 {h.site.area / 1e6:,.2f}m²（旧 {h.site_gross.area / 1e6:,.2f}m²）。塀外の帯 約{h.donation_poly.area / 1e6:.0f}m² は寄付地（市へ割譲する提案）。赤線の座標は概算（±0.7m）", CHK)
-    add("ブリーフ", "透水性舗装", "ブリーフv3 3.1・施主指示（v4.9・v4.14）", "Dotcon+ を施主の再配置図の位置に",
-        f"駐車場・アプローチ 約{h.ext_storage['dotcon_area_parking']:.0f}m²＋パーゴラ下・北・西・東の帯・日なたの菜園 約{h.ext_storage['dotcon_area_garden']:.0f}m² = 約{h.ext_storage['dotcon_area']:.0f}m²（一時貯留 約{h.ext_storage['dotcon_l'] / 1000:.1f}m³）", OK)
+    add("ブリーフ", "駐車台数", "ブリーフv3 2章", f"{req['parking']}台", f"{len(h.stalls)}台（ソーラーカーポートの下・土間コンクリート）", judge(len(h.stalls) >= req["parking"]))
+    add("ブリーフ", "RC塀（2.2m の RC 壁）", "ブリーフv3 4章・施主指示（v5.6）", f"H{req['fence_height']:,}（RC・t150）",
+        f"隣地側 3 辺＋門の線 H{h.fence_h / 1000:.1f}m（延長 約{sum(g.length for g in h.fence_lines) / 1000:.1f}m）・忍び返し（止水構造はいったん廃案）", judge(h.fence_h == req["fence_height"] == 2200))
+    add("ブリーフ", "敷地条件は仮定（標準仮定敷地・所在不定）", "施主指示（v5.6）", "仮定の任意の土地（具体的な所在が不定）",
+        "平坦・整形・門の辺 1 辺・隣地 3 辺。用途地域・防火・ハザード・道路は仮定。旧敷地は docs/history/site_v55.json", CHK)
 
     # ---------------- 集団規定
-    add("ブリーフ", "建物の向き", "施主指示（v4.4）", "南側道路に対して平行・直交", f"建物・外構を道路境界線に合わせて {abs(h.facade_az):.1f}° 回転（南面は真南から{'西' if h.facade_az > 0 else '東'}向き）", OK)
+    add("ブリーフ", "建物の向き", "施主指示（v4.4）", "門の辺に平行・直交", f"建物・外構は門の辺に平行・直交（真北からの振れ {abs(h.facade_az):.1f}° は仮定値として維持。南面は真南から{'西' if h.facade_az > 0 else '東'}向き）", OK)
     gz, us = s["glazing"], s["uv_shading"]
     wins = [op for op in h.openings(exterior=True) if op.kind == "window"]
     add("ブリーフ", "窓の仕様", "施主指示（v4.5）", "全窓 Low-E ガラスのトリプルサッシ",
@@ -381,7 +364,7 @@ def checks(h):
     add("ブリーフ", "ユニットバスの近似色", "施主の命令（v4.29）", "浴室・シャワーの壁は W5、床は F3 に近い色", "ユニットバスのメーカー標準色に W5・F3 そのものはない。近似色で選定（要施主確認）", CHK)
     add("ブリーフ", "暗い壁の塗料", "施主の命令（v4.29）", "暗い壁（W1〜W5）は退色しにくく、汚れが見えやすい", "無機顔料系の艶消し耐汚染塗料とする（製品・退色は要確認）", CHK)
     add("ブリーフ", "ガラス扉の乳白の帯の縁", "施主の命令（v4.29）", "GD-1・GD-2 の帯 #F2F2EE は明るい壁 IV1 と LRV 差 1", "玄関ホールから見える正面の壁を W3 にするか、帯の上下の縁に W3 の細線（幅5）を中間膜に印刷（要確認）", CHK)
-    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。v5.4・v5.5 も 3D・CG は未再生成（v5.5 は屋外蓄電池の変更のみで 3D の形に差はない。IFC の PV 枚数 32 は旧表記）。再撮影は要判断）", CHK)
+    add("ブリーフ", "内装CG・外観CG（v5.0）", "施主の命令（v4.29）・仕様 v5.0", "間取りの作り直しにより全カットが旧間取り", "CG は撮り直していない（render_log に status: stale・stale_since v5.0。docs/cg_*.jpg は v4.47 以前の画像。v5.4・v5.5 も 3D・CG は未再生成（v5.5 は屋外蓄電池の変更のみで 3D の形に差はない。IFC の PV 枚数 32 は旧表記。v5.6 は敷地・外構が変わったが 3D・CG・IFC は再生成せず stale_since v5.6、docs/cg_C01・C02・preview_3d は旧敷地の画像）。再撮影は要判断）", CHK)
     for c in IN.stair_checks(h):
         add("安全", f"{c['name']} の寸法", "品確法 評価方法基準（高齢者等配慮 等級5相当）",
             f"勾配≦6/7、{sp['stair']['step_rule'][0]}≦2R+T≦{sp['stair']['step_rule'][1]}、蹴込み≦{sp['stair']['max_nosing_gap']}",
@@ -403,36 +386,27 @@ def checks(h):
     add("安全", "階段開口の手すり壁（頭部・指の挟み込み）", "施主指示（v4.6）",
         f"H{sp['guard_height']:,}以上、{hg[0]}〜{hg[1]}mm・{fg[0]}〜{fg[1]}mm のすき間なし",
         f"手すり壁{len(gg)}か所 H{sp['guard_height']:,}（パネル・手すり子なし）、端部は壁に接する。階段の間の壁は 2FL+{sp['guard_height']:,} まで連続", judge(not bad))
-    import sightshade as SS_
     ex_ = s["exterior"]
-    gv = SS_.garbage_visibility(h)
-    gs_ = ex_["garbage_screen"]
-    add("ブリーフ", "敷地境界・塀の再配置", "施主指示（v4.14）", "北（水路の溝）と東（東側道路）から塀を内側へ寄せ、北東の角を除外",
-        f"旧境界で約{h.site_gross.area / 1e6:,.0f}m²（再配置前 2,772m²）。v4.22 で塀の外面を新しい敷地境界とし、塀外の帯は寄付地（割譲）の提案", CHK)
-    add("ブリーフ", "門の後退・ゴミ収集ボックス", "施主指示（v4.8・v4.10）", "南側の門を約4m 後退。門の外にゴミ収集ボックス（西の角）、道路から見えない",
-        f"門の線を道路境界から{ex_['gate_setback'] / 1000:.1f}m 後退。ボックス W{ex_['garbage_box']['w']:,}×D{ex_['garbage_box']['d']:,}×H{ex_['garbage_box']['h']:,} を門の外・西の角に置き、"
-        f"南に自立壁（X{gs_['x_end'] / 1000:.1f}m まで）＋袖壁{gs_['wing'] / 1000:.1f}m（H{gs_['h']:,}）。"
-        f"南側・東側道路 {gv['n']}地点（目の高さ1.5m・門扉閉）のうち、南東の角の{len(gv['visible'])}地点から一部（判定点16のうち最大{max([p[2] for p in gv['visible']], default=0)}点）が見える（施主了承: わずかに見える分は可）",
-        judge(len(gv["visible"]) <= 0.1 * gv["n"] and max([p[2] for p in gv["visible"]], default=0) <= 8))
+    gb_ = ex_["garbage_box"]
+    gx0, gy0, gx1, gy1 = h.garbage_box
+    add("ブリーフ", "門の後退・ゴミ収集庫（塀の外）", "施主指示（v5.6）", "塀の外（門の外）にゴミ収集庫。目隠し壁はいったん廃案",
+        f"門の線を門の辺から {ex_['gate_setback'] / 1000:.1f}m 後退、ゴミ収集庫 W{gb_['w']:,}×D{gb_['d']:,}×H{gb_['h']:,} を門の外（門前、扉は南向き）に。目隠し壁・袖壁はいったん廃案",
+        judge(gy1 < h.y_gate and h.site.buffer(1).contains(sbox(gx0, gy0, gx1, gy1))))
     add("ブリーフ", "勝手口", "施主指示（v4.10）", "防犯性能を下げるため廃止", f"出入口は南の人用門扉・車両門扉の2か所のみ（門扉 {len(h.gates)}か所）", judge(len(h.gates) == 2))
-    vs_ = s["vehicle_security"]
     add("ブリーフ", "車両盗難対策", "施主指示（v4.10）", "車両の盗難を防ぐ",
-        f"電動スライド門扉（施錠・こじ開け検知）＋内側の電動昇降ボラード{len(h.bollards)}本、前向き駐車、電波遮断キーボックス（リレーアタック対策）、赤外線カメラ・ビームセンサー → bot 通知", OK)
+        f"電動シャッターゲート W{ex_['gate_vehicle']:,}（施錠・こじ開け検知）、前向き駐車、電波遮断キーボックス（リレーアタック対策）、赤外線カメラ・ビームセンサー → bot 通知（電動昇降ボラードはいったん廃案）", OK)
     import lifestyle as LS
     bv = LS.bedroom_ventilation(h)
     add("ブリーフ", "寝室の空気（1部屋1人）", "施主指示（v4.13）", f"就寝中の CO2 {s['lifestyle']['co2_target']}ppm 以下",
         "・".join(f"{r['name']} {r['c_plan']:,.0f}ppm" for r in bv["rows"]) + f"（CO2 センサーで換気量を自動調整、冷暖房増 年約{bv['extra_kwh']:,.0f}kWh）",
         judge(all(r["c_plan"] <= s["lifestyle"]["co2_target"] + 1 for r in bv["rows"])))
-    fs = LS.farm_sun(h)
-    add("ブリーフ", "菜園（プランター）", "施主指示（v4.13）", "家庭菜園で育つ野菜をプランターで。床（基礎）の劣化を抑える",
-        f"日なたのプランター菜園 植付{fs['area']:.1f}m²（影損失 年{fs['farm']['direct_loss'] * 100:.1f}%）を Dotcon+ の上に脚付きで設置。パーゴラ下は半日陰の作物", OK)
     import security as SC
     add("ブリーフ", "強盗（闇バイト型）対策", "施主指示（v4.12）", "侵入・押し入り強盗への対策強化",
         f"手口{len(SC.THREATS)}項目を評価し対策を追加（S-04）: 門のインターホンと貫通型宅配ボックス、忍び返し、全窓 CP 防犯合わせ、玄関 CP 防犯扉・2ロック、"
         f"非常ボタン・機械警備・LTE 予備回線、避難室（v4.44: WIC の撤去により現在なし。主寝室の戸を鋼製防犯扉＋非常解錠にする代替案は要確認 Q6）", OK)
     cp_ = h.carport
-    add("ブリーフ", "駐車場の位置", "施主指示（v4.8）", "約8m 北へ",
-        f"カーポートを 8.0m 北へ（建物南面から {(-0.245 * 1000 - cp_[3]) / 1000:.1f}m、門から {(cp_[1] - h.y_gate) / 1000:.1f}m の前面通路）。アプローチはカーポートの西を通す", OK)
+    add("ブリーフ", "駐車場の位置", "施主指示（v5.6）", "カーポートは門の線の直後、建物の東寄り",
+        f"カーポートは建物南面から {(-0.245 * 1000 - cp_[3]) / 1000:.1f}m、門の線から {(cp_[1] - h.y_gate) / 1000:.1f}m。アプローチは西の帯→カーポートの北（人用門扉→玄関ポーチ）", OK)
     import services as SV
     import wifi as WF
     add("ブリーフ", "家具の転倒防止", "施主指示（v4.7）", "RC 壁に固定しない。突っ張り・家具の構造で耐震・転倒耐性",
@@ -477,53 +451,25 @@ def checks(h):
     uv = SS.uv_exposure(h)
     add("ブリーフ", "紫外線対策", "施主指示（v4.5）", "日照による紫外線をカットする設備",
         f"全窓 UVカット合わせガラス（紫外線透過率{gz['tuv'] * 100:.0f}%以下）＋南・東・西の窓{len(h.blinds)}か所に外付け電動スクリーン（{us['months'][0]}〜{us['months'][-1]}月 自動）→ 室内に入る紫外線 約{uv['cases'][-1][2] / uv['tot_inc'] * 100:.1f}%（M-03）", OK)
-    add("集団規定", "用途地域の制限", "法48条・別表第2", f"{site['zoning']}：住宅は建築可", "一戸建ての住宅", CHK)
-    def _len(cls_, edges, classes):
-        return sum(LineString([a, b]).length for (a, b, _), c in zip(edges, classes) if c == cls_) / 1000
-    ls_s = _len("南側道路", h.site_edges, h.edge_class)
-    ls_e = _len("東側道路", h.site_edges, h.edge_class)
-    add("集団規定", "接道", "法43条", "道路に2m以上接する",
-        f"南側道路 約{ls_s:.1f}m（南だけで2m以上）。東側道路は新境界では帯（寄付地）を挟み、帯が42条の道路になる場合のみ約{ls_e:.0f}m・ならなければ0m", OK if ls_s >= 2 else NG)
-    add("集団規定", "寄付（割譲）手続き", "施主決定（v4.22）・道路法・不動産登記法", "帯を市へ割譲し、歩行者専用道路とする（舗装の要件だけ指定/協議）",
-        f"寄付地 約{h.donation_poly.area / 1e6:.0f}m²。寄付採納か譲渡か・開発許可の対象か・分筆登記・境界確定・道路認定／区域変更・歩行者専用道路の指定・維持管理区分・固定資産税の扱いは八王子市と協議（すべて要確認）。採納されない場合は私道として敷地に戻す選択肢を残す", CHK)
-    add("集団規定", "接道（東・帯の扱い）", "法42条・43条", "帯（幅2.4〜2.6m）が道路に編入されるか",
-        "帯は4m未満で単独では42条の道路にならない見込み。東側道路の区域変更（編入）の可否を建築指導課・道路部局に確認。接道・道路斜線（東）・がけ2H の測り方に影響", CHK)
+    add("集団規定", "用途地域の制限", "法48条・別表第2", f"{site['zoning']}：住宅は建築可", "一戸建ての住宅（準工業地域相当の仮定）", CHK)
+    gate_len = sum(LineString([a, b]).length for (a, b, _), c in zip(h.site_edges, h.edge_class) if c == "門の辺") / 1000
+    add("集団規定", "接道", "法43条", "道路に2m以上接する（道路条件は未設定）",
+        f"該当なし（道路条件は未設定）。門の辺 {gate_len:.2f}m が建築基準法上の道路に 2m 以上接することを敷地条件が定まり次第確認", CHK)
     add("集団規定", "建ぺい率", "法53条", f"{site['coverage_limit'] * 100:.0f}%以下（角地緩和は不使用）",
         f"{sm['building_area']:.2f}/{sm['site_area']:,.2f} = {sm['coverage'] * 100:.2f}%", judge(sm["coverage"] <= site["coverage_limit"]))
-    road_far = site["south_road_width"] / 1000 * site["road_far_factor"]
-    lim = min(site["far_limit"], road_far)
-    add("集団規定", "容積率", "法52条", f"min(指定{site['far_limit'] * 100:.0f}%, 道路{site['south_road_width'] / 1000:.1f}m×0.6={road_far * 100:.0f}%)",
-        f"{sm['total']:.2f}/{sm['site_area']:,.2f} = {sm['far'] * 100:.2f}%", judge(sm["far"] <= lim))
-    # 道路斜線（南側道路）
-    setback = dist["南側道路"] * 1000
-    allow = site["road_slope"] * (site["south_road_width"] + 2 * setback)
-    add("集団規定", "道路斜線（南）", "法56条1項1号・2項", f"勾配{site['road_slope']}、後退距離 {setback / 1000:.1f}m による緩和",
-        f"建物南面で許容 {allow / 1000:.1f}m ≧ 高さ {h.parapet_top / 1000:.2f}m", judge(allow >= h.parapet_top))
-    # 道路斜線（東）: 帯が道路に編入されない場合（旧境界から）と編入される場合（新境界から）の小さい方で判定
-    gedges = [LineString([a, b]) for (a, b, _), c in zip(h.gross_edges, h.gross_class) if c == "東側道路"]
-    setback_e0 = min(hb.distance(l) for l in gedges)
-    setback_e = dist["東側道路"] * 1000
-    wd = site["east_road_width_with_donation"]
-    allow_e0 = site["road_slope"] * (site["east_road_width"] + 2 * setback_e0)
-    allow_e1 = site["road_slope"] * (wd + 2 * setback_e)
-    allow_e = min(allow_e0, allow_e1)
-    add("集団規定", "道路斜線（東）", "法56条1項1号・2項", f"後退距離 旧境界から{setback_e0 / 1000:.1f}m／新境界（帯が道路に編入の場合、幅員{wd / 1000:.2f}m）から{setback_e / 1000:.2f}m の小さい方（道路高さが敷地より高い区間は緩和あり）",
-        f"許容 {allow_e / 1000:.1f}m（案1 {allow_e0 / 1000:.1f}m・案2 {allow_e1 / 1000:.1f}m）≧ {h.parapet_top / 1000:.2f}m", judge(allow_e >= h.parapet_top))
-    allow_n = site["road_slope"] * 2 * dist["水路"] * 1000
-    add("集団規定", "道路斜線（北・参考）", "法56条1項1号・2項", "帯が道路になる場合の参考（幅員0とみる）。北側道路は水路と帯を挟み接しない",
-        f"許容 {allow_n / 1000:.1f}m ≧ {h.parapet_top / 1000:.2f}m", judge(allow_n >= h.parapet_top))
+    add("集団規定", "容積率", "法52条", f"指定 {site['far_limit'] * 100:.0f}% 以下（前面道路による制限は道路条件が未設定のため要確認）",
+        f"{sm['total']:.2f}/{sm['site_area']:,.2f} = {sm['far'] * 100:.2f}%", judge(sm["far"] <= site["far_limit"]))
+    setback = dist["門の辺"]
+    add("集団規定", "道路斜線", "法56条1項1号・2項", "道路条件は未設定（敷地条件が定まり次第要確認）",
+        f"該当なし（道路条件は未設定）。参考: 門の辺から外装面 {setback:.1f}m（幅員 4m・勾配 1.25 でも 1.25×(4＋2×{setback:.0f})={1.25 * (4 + 2 * setback):.0f}m ≧ 高さ {h.parapet_top / 1000:.2f}m）", CHK)
     add("集団規定", "隣地斜線", "法56条1項2号", "31m＋2.5×L", f"最高高さ {h.parapet_top / 1000:.2f}m < 31m", OK)
-    add("集団規定", "北側斜線", "法56条1項3号", "低層・中高層住居専用地域等", "準工業地域（推定）", NA)
+    add("集団規定", "北側斜線", "法56条1項3号", "低層・中高層住居専用地域等", "準工業地域相当（仮定）", NA)
     add("集団規定", "日影規制", "法56条の2・都条例", "準工業：高さ10m超が対象（指定時）", f"高さ {h.parapet_top / 1000:.2f}m ≦ 10m", OK)
     add("集団規定", "防火地域等", "法61条", site["fire_zone"], "壁式RC造（耐火構造）で計画", CHK)
 
     # ---------------- 東京都建築安全条例
-    add("都条例", "がけ（北側）", "東京都建築安全条例6条", f"高さ2m超のがけ: 下端から2H={2 * site['cliff']['north_h'] / 1000:.1f}m 以上離す",
-        f"新境界（塀の外面）から測り、水路（がけ下端）まで {dist['水路']:.1f}m（がけ下端の位置は変えない・要確認）", judge(dist["水路"] * 1000 >= 2 * site["cliff"]["north_h"]))
-    add("都条例", "がけ（東側）", "東京都建築安全条例6条", f"道路との高低差 最大{site['cliff']['east_h'] / 1000:.1f}m: 2H={2 * site['cliff']['east_h'] / 1000:.1f}m",
-        f"新境界まで {dist['東側道路']:.2f}m（余裕 {dist['東側道路'] - 2 * site['cliff']['east_h'] / 1000:.2f}m・小さいので要確認）", judge(dist["東側道路"] * 1000 >= 2 * site["cliff"]["east_h"]))
-    add("都条例", "角敷地の隅切り", "東京都建築安全条例2条", "幅員がいずれも6m未満の道路の角敷地",
-        f"南側道路 約{site['south_road_width'] / 1000:.1f}m（6m以上）", NA)
+    add("都条例", "がけ・擁壁（敷地ごとに要確認）", "東京都建築安全条例6条", "高さ2m超のがけは下端から2H 離す", "平坦・がけなしの仮定。東京都建築安全条例 6 条等は敷地ごとに確認", CHK)
+    add("都条例", "角敷地の隅切り", "東京都建築安全条例2条", "幅員がいずれも6m未満の道路の角敷地", "該当なし（角地でない仮定・道路条件未設定）・要確認", CHK)
     add("都条例", "敷地と道路（大規模建築物）", "東京都建築安全条例4条", "延べ1,000m²超は接道長さの割増し", f"延べ {sm['total']:.0f}m²", NA)
 
     # ---------------- 単体規定
@@ -538,8 +484,11 @@ def checks(h):
         need = area * ratio
         add("単体規定", f"採光 {r.floor} {name}", "法28条1項・令19条・20条",
             f"床面積 {area:.1f}m² × {ratio * 100:.2f}% = {need:.2f}m²（法定 1/7 = {area / 7:.2f}）",
-            f"ガラス {g:.2f}m² × K{k:.1f} = {g * k:.2f}m²" + ("（v4.47: 北面の窓へ移設。K は北の斜面・塀までの距離で確認、必要 K ≧0.88・要確認 Q7）" if r.name == "主寝室" else ""), judge(g * k >= need))
-    add("単体規定", "採光補正係数", "令20条", "準工業: K = 8d/h − 1（上限3.0）", "LDK は d/h で K=3.0（西 庇先端 d32.5m/h1.35m、南 庇先端 d7.9m/h1.35m・パラペット d9.9m/h5.7m → 8d/h−1 ≧ 12.9、住居系 6d/h−1.4 でも 9.0）。LDK は K≧1.23 が必要・余裕 2.44 倍（枠見付 70 控除で 2.12 倍）。用途地域は要確認", CHK)
+            f"ガラス {g:.2f}m² × K{k:.1f} = {g * k:.2f}m²" + ("（v4.47: 北面の窓へ移設。K は北の隣地境界までの距離（2.0m）で確認、必要 K ≧0.88・要確認 Q7）" if r.name == "主寝室" else ""), judge(g * k >= need))
+    bW, bS, bN = 2.0, 12.0, 2.0
+    dW, dS = bW - h.spec["exterior"]["canopy"]["west"]["depth"] / 1000, bS - h.spec["exterior"]["canopy"]["south"]["depth"] / 1000
+    add("単体規定", "採光補正係数", "令20条", "準工業: K = 8d/h − 1（上限3.0）",
+        f"LDK は d/h で K=3.0（西 庇先端 d{dW:.1f}m/h1.35m → 8d/h−1 = {8 * dW / 1.35 - 1:.1f}、南 庇先端 d{dS:.1f}m/h1.35m → {8 * dS / 1.35 - 1:.0f}、いずれも上限 3.0）。1F 北の窓は d{bN:.1f}m・h≒6.0m → K≒{8 * bN / 6.0 - 1:.2f}（主寝室・居室1 は必要 ≧0.88）。住居系（6d/h−1.4）では 1F 北は K≒{6 * bN / 6.0 - 1.4:.1f} で不足のおそれ（用途地域は要確認 Q3）", CHK)
     add("単体規定", "換気", "法28条2項・令20条の2", "窓（1/20）または機械換気設備", "全館空調・全熱交換換気（FIX窓に依存しない）", OK)
     add("単体規定", "シックハウス（24時間換気）", "法28条の2・令20条の8", "0.5回/h 以上", "全熱交換換気で常時換気", OK)
     add("単体規定", "居室の天井高", "令21条", "2.1m以上", f"CH {min(h.ch.values()):,}mm", judge(min(h.ch.values()) >= 2100))
@@ -621,12 +570,10 @@ def checks(h):
     ob = h.outdoor_battery_check()
     bt_ = h.spec["battery"]
     add("関連法令", "屋外蓄電池の離隔・保有距離", "対象火気省令・東京都火災予防条例（確信なし）", "メーカー値（点検面・操作面）と、建物・給水管・カーポート・塀・駐車枠との離れ",
-        f"OB-1 は給水管から {ob['water_dist']:,.0f}mm・カーポートから {ob['carport_dist'] / 1000:.2f}m・駐車枠に重ならない（重なり {ob['stall_overlap']:.1f}m²）・建物から {ob['building_dist'] / 1000:.1f}m・塀の内面から {ob['fence_dist'] / 1000:.2f}m。給電線は通信管と 1 か所交差（上下 0.3m 以上・深さ 0.9m）、幹線・給水管とは交差しない。点検面 0.6m・操作面 1.0m はメーカー値（西のステップ側）で確認。八王子消防署と事前協議",
+        f"OB-1 は給水管から {ob['water_dist']:,.0f}mm・カーポートから {ob['carport_dist'] / 1000:.2f}m・駐車枠に重ならない（重なり {ob['stall_overlap']:.1f}m²）・建物から {ob['building_dist'] / 1000:.1f}m・塀の内面から {ob['fence_dist'] / 1000:.2f}m。給電線は他の管と交差しない（交差 {len(ob['cross'])} か所）。点検面 0.6m・操作面 1.0m はメーカー値（西のステップ側）で確認。所轄消防署と事前協議",
         CHK)
-    add("関連法令", "屋外蓄電池の浸水対策（想定浸水深 FGL+1.0m）", "ブリーフ3章・spec site.flood_depth", "下端を想定浸水深より上（引込開閉器盤と同じ FGL+1,200）",
-        f"架台で下端 FGL+{bt_['base_z']:,}・天端 FGL+{bt_['base_z'] + bt_['height']:,}（想定浸水深 FGL+{h.spec['site']['flood_depth']:,.0f}＋200）。キャビネットは屋外型（IP55 級）、点検ステップは鋼製で架台と一体", judge(ob["base_ok"]))
-    add("関連法令", "屋外蓄電池とがけ 2H 範囲（東側道路）", "東京都建築安全条例6条（建築物が対象。設備は対象外の見込み）", "がけの高さの 2 倍の範囲の建築物は擁壁・がけの安定を確認（設備の扱いは要確認）",
-        f"OB-1 の基礎 {ob['cliff_overlap']:.1f}m² が範囲内（カーポートの東半分 {sbox(*h.carport).intersection(h.cliff_zone).area / 1e6:.2f}m² も範囲内）。重量 約 0.8t。擁壁・がけの安定と基礎の検討を構造設計者に（要確認 Q6）", CHK)
+    add("関連法令", "屋外蓄電池の浸水対策（設計上の浸水余裕 FGL+1.0m）", "ブリーフ3章・spec site.flood_depth", "下端を設計上の浸水余裕より上（引込開閉器盤と同じ FGL+1,200）",
+        f"架台で下端 FGL+{bt_['base_z']:,}・天端 FGL+{bt_['base_z'] + bt_['height']:,}（設計上の浸水余裕 FGL+{h.spec['site']['flood_depth']:,.0f}＋200）。キャビネットは屋外型（IP55 級）、点検ステップは鋼製で架台と一体", judge(ob["base_ok"]))
     add("関連法令", "屋内に蓄電池を置かない（火災の区画が不要）", "令112条・令109条（旧 蓄電室の特定防火設備の扉は撤廃）", "屋内のリチウム電池は MC-9 の内蔵電池（小容量）だけ",
         "蓄電室・特定防火設備・排気 SL-B1／B2・LGS 1h を撤去。屋内の電池は MC-9（2F 機械室・壁掛け・30 分以上）の内蔵電池のみ。MC-9 の容量・認定品を確認", CHK)
     add("関連法令", "機械室の排煙設備は不要とする判断", "令126条の2・令116条の2", "排煙が要るのは無窓の居室。機械室（2F）は居室でない（非居室・扉常時閉）",
@@ -713,12 +660,13 @@ def checks(h):
     add("構造", "地盤・基礎", "令38条", "地盤調査に基づく基礎", "べた基礎（杭の要否は調査後）", CHK)
 
     # ---------------- 外構・関連法令
-    add("外構", "RC塀", "令62条の8（補強CB造）", "RC塀は対象外 → 構造計算で同等以上の安全確認", "H2.0m t=150 基礎1,200×400", CHK)
-    add("外構", "擁壁を兼ねる塀", "法88条・令138条", "高さ2m超の擁壁は工作物確認申請", "東側坂道沿いで道路との段差を受ける区間が該当する可能性", CHK)
-    add("外構", "水路の占用・境界", "法定外公共物管理条例（八王子市）", "境界確定・占用協議", "北側の塀・排水口の位置を協議", CHK)
+    add("外構", "RC塀", "令62条の8（補強CB造）", "RC塀は対象外 → 構造計算で同等以上の安全確認", f"H{h.fence_h / 1000:.1f}m t=150 基礎（構造で確認）", CHK)
+    add("外構", "外構の構成（v5.6・4 系統）", "施主指示（v5.6）", "2.2m の RC 壁・3 台用ソーラーカーポート・塀と門（人／車）・塀の外のゴミ収集庫",
+        f"塀 H{h.fence_h / 1000:.1f} 延長 約{sum(g.length for g in h.fence_lines) / 1000:.1f}m・人用 W{ex_['gate_person']:,}・車用 W{ex_['gate_vehicle']:,}・カーポート {en['cp_kwp']:.1f}kWp・収集庫（門前）。パーゴラ・菜園・貯留槽・透水舗装・目隠し壁・ボラード・植栽はいったん廃案（docs/history/site_v55.json）",
+        judge(h.pergola is None and h.farm is None and h.tank is None and h.pv_reserve.is_empty and h.dotcon_garden.is_empty and not h.plants and not h.bollards and not h.screen and not h.garbage_screens and len(h.gates) == 2 and len(h.stalls) == 3))
     add("関連法令", "建築物省エネ法", "建築物省エネ法 10条（住宅の適合義務）", "地域区分6: 外皮 UA 0.87以下 ほか", "UA 0.25〜0.29（ブリーフ）", OK)
-    add("関連法令", "宅地造成・盛土等規制法", "同法", "規制区域内の切土・盛土", "切土・盛土なし（現況地盤を維持）", OK)
-    add("関連法令", "雨水浸透", "八王子市 雨水浸透施設の指導・助成", "設置基準・補助の確認", "貯留槽25m³・Dotcon+ 透水舗装・浸透桝", CHK)
+    add("関連法令", "宅地造成・盛土等規制法", "同法", "規制区域内の切土・盛土", "平坦の仮定（切土・盛土なし）", OK)
+    add("関連法令", "雨水の排水（流出抑制）", "自治体の雨水流出抑制の指導（敷地ごとに要確認）", "自治体の流出抑制の要否は敷地ごとに要確認", "浸透・貯留はいったん廃案。縦樋→雨水最終桝 2（φ150）", CHK)
 
     # ---------------- 長期優良住宅（v4.40。docs/long_life_housing.md の 13 行の案）
     import performance as PF_
@@ -741,7 +689,7 @@ def checks(h):
     add(LL, "維持管理（専用配管）: 埋込み", "告示209号 第3 4・評価方法基準 4-1 等級3", "給排水管をコンクリートに埋め込まない（貫通部を除く）",
         "2F の排水はスリーブ貫通だけ、横引きは 1F 天井内・床下ピット内。給水・給湯はさや管ヘッダー（HD-1・HD-2）", OK)
     add(LL, "維持管理（専用配管）: 地中管の上のコンクリート", "告示209号 第3 4・評価方法基準 4-1 等級3", "地中の専用配管の上にコンクリートを打設しない（外構土間・基礎の下を含む）",
-        f"給水 Dotcon+ の下 {cv['water_under'] / 1000:.1f}m（アプローチの横断 {cv['sleeve_m'] / 1000:.2f}m はさや管 VU75・両端に点検桝）、汚水 {cv['sewer_under'] / 1000:.1f}m。"
+        f"給水 土間の下 {cv['water_under'] / 1000:.1f}m（門の線の塀の貫通 {cv['sleeve_len'] / 1000:.2f}m はさや管 VU75・両端に点検桝）、汚水 {cv['sewer_under'] / 1000:.1f}m。"
         f"汚水の建物出口 GL+{cv['exit_invert']}（基礎立上り）。管路帯は砂利・門前は外せるインターロッキング", judge(cv["water_under"] < 1 and cv["sewer_under"] < 1 and cv["exit_ok"]))
     add(LL, "維持管理（専用配管）: 点検口・掃除口", "告示209号 第3 4・評価方法基準 4-1 等級3", "主要接合部等・掃除口が隠れる場合は点検・清掃用の開口",
         f"床下ピット 9 区画を人通口 {ac['manways']} で連結、床点検口 {ac['hatches']}（外の防水扉は廃止）、天井点検口 {ac['ch']}、PS {ac['ps']}（点検扉）、掃除口 {ac['co']}、ヘッダー {ac['headers']}（A-03M・S-06・M-05）", judge(ac["ok"]))
@@ -750,14 +698,14 @@ def checks(h):
         judge(tb["UA_tb"] <= gr["ua"][0] and ea["value"] <= gr["eta_ac"]))
     add(LL, "省エネ（一次エネ）", "告示209号 第3 6・評価方法基準 5-2 等級6", f"BEI {gr['bei6']}以下（再エネ・家電等を除く。住宅版プログラム）",
         f"BEI 概算 {be['bei']:.2f}（基準仕様は仮定、M-06）。住宅版プログラムの入力表を M-06 に整備、計算書で確定", CHK)
-    add(LL, "居住環境", "告示208号・八王子市の運用", "地区計画・景観計画・建築協定に適合、都市計画施設等の区域外",
-        "地区計画は大和田町五丁目のみ（7丁目は区域外の見込み）。他は未確認", CHK)
-    add(LL, "災害配慮", "告示208号・八王子市の運用", "土砂災害特別警戒区域・急傾斜地崩壊危険区域・地すべり防止区域の外",
-        "段差 3.2〜3.3m（5m 未満）。区域マップ未確認", CHK)
+    add(LL, "居住環境", "告示208号・所管行政庁の運用", "地区計画・景観計画・建築協定に適合、都市計画施設等の区域外",
+        "地区計画・景観計画等は敷地ごとに要確認（所在不定）", CHK)
+    add(LL, "災害配慮", "告示208号・所管行政庁の運用", "土砂災害特別警戒区域・急傾斜地崩壊危険区域・地すべり防止区域の外",
+        "土砂災害等の区域外を仮定（敷地ごとに要確認）", CHK)
     add(LL, "維持保全計画", "法6条・告示209号 第4", "期間30年以上、点検間隔10年以内、地震・台風時の臨時点検、見直し規定",
         f"{mp['years']}年・点検 最大 {mp['max_interval']}年ごと・{len(mp['rows'])} 部位、臨時点検（震度5弱以上・台風・大雨・浸水）・見直し・記録（M-07、docs/maintenance_plan.md）",
         judge(mp["years"] >= 30 and mp["max_interval"] <= 10))
     add(LL, "資金計画", "法6条", "建築・維持保全を確実に行える資金計画",
         f"工事費 約2.5億〜3.0億円（推定）＋長期優良の増分・審査、自己資金（仮定）。維持保全 30 年 約{mp['total']:,}万円＝積立 月 約{mp['monthly_all']:.1f}万円（M-07）", CHK)
-    add(LL, "申請時期", "法5条・八王子市", "着工の前日までに認定申請（技術的審査の確認書を添付）", "着工時期 未定", CHK)
+    add(LL, "申請時期", "法5条・所管行政庁", "着工の前日までに認定申請（技術的審査の確認書を添付）", "着工時期 未定", CHK)
     return rows, sm, wq

@@ -68,7 +68,7 @@ def test_outdoor_battery(h):
     ck = h.outdoor_battery_check()
     assert ck["water_dist"] >= 200 and ck["building_dist"] >= 3000 and ck["fence_dist"] >= 300
     assert ck["carport_overlap"] == 0 and ck["carport_dist"] >= 1000 and ck["stall_overlap"] == 0
-    assert ck["base_ok"] and ck["cross"] == [1] and ck["cross_ok"] and abs(ck["feed_len"] - 11100) < 1 and ck["cliff_overlap"] > 0
+    assert ck["base_ok"] and ck["cross"] == [] and ck["cross_ok"] and abs(ck["feed_len"] - 945) < 1 and ck["cliff_overlap"] == 0      # v5.6: S0 は 12m 帯の門の線の内側（がけなし）
 
 
 def test_mc9_in_mech_room(h):
@@ -188,11 +188,11 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) >= 160 and len(rows) == 167
+    assert len(rows) == 155      # v5.6: 167→155
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
     items = [x["item"] for x in rows]
-    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "蓄電室の撤廃（v5.4）", "停電時の電源（v5.5 屋外蓄電池・2 日）", "屋外蓄電池の浸水対策（想定浸水深 FGL+1.0m）", "屋外蓄電池とがけ 2H 範囲（東側道路）"):
+    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "令5章2節（令117条）の適用と 2F の歩行距離（参考・令120条）", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "蓄電室の撤廃（v5.4）", "停電時の電源（v5.5 屋外蓄電池・2 日）", "屋外蓄電池の浸水対策（設計上の浸水余裕 FGL+1.0m）"):
         assert k in items, k
     assert abs(sm["total"] - 384.93) < 0.05
 
@@ -258,7 +258,7 @@ def test_carport_modules(h):
     en = PF.energy(h, PF.heat_load(h))
     assert abs(m["n"] * m["w"] / 1000 - en["cp_kwp"]) / en["cp_kwp"] <= 0.01
     assert 5 * m["size"][0] <= c["w"] and 5 * m["size"][1] <= c["d"]
-    assert (c["w"], c["d"]) == (8800, 6100) and list(h.carport[:2]) == [13000, -19400]
+    assert (c["w"], c["d"]) == (8800, 6100) and list(h.carport[:2]) == [5545, -10445]      # v5.6: 門の内側（S0）
 
 
 def test_shading_unchanged_by_ob1(h):
@@ -266,5 +266,5 @@ def test_shading_unchanged_by_ob1(h):
     import sightshade as SS
     import lifestyle as LS
     assert sum(1 for it in SS.solar_obstacles(h).items if it[3] == "屋外蓄電池 OB-1") == 2
-    assert abs(SS.pv_shading(h)["carport"]["loss"] - 0.01045) <= 1e-4
-    assert abs(LS.farm_sun(h)["farm"]["loss"] - 0.0249) <= 1e-4
+    assert abs(SS.pv_shading(h)["carport"]["loss"] - 0.00576) <= 1e-4      # v5.6: S0 の影損失（菜園は廃案）
+    assert LS.farm_sun(h) is None or LS.farm_sun(h).get("farm") is None

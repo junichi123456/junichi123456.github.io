@@ -21,10 +21,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.4",
-   "prev_stale_since": "v5.2",
+   "stale_since": "v5.6",
+   "prev_stale_since": "v5.4",
    "status": "stale",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない"
   },
   {
    "id": "C01b",
@@ -44,10 +44,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.4",
-   "prev_stale_since": "v5.2",
+   "stale_since": "v5.6",
+   "prev_stale_since": "v5.4",
    "status": "stale",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない"
   },
   {
    "id": "C02",
@@ -86,9 +86,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.4",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
-   "prev_stale_since": "v5.2"
+   "stale_since": "v5.6",
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない",
+   "prev_stale_since": "v5.4"
   },
   {
    "id": "C03",
@@ -127,9 +127,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.4",
-   "prev_stale_since": "v5.2",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
+   "stale_since": "v5.6",
+   "prev_stale_since": "v5.4",
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない"
   },
   {
    "id": "C04",
@@ -149,10 +149,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.4",
-   "prev_stale_since": "v5.2",
+   "stale_since": "v5.6",
+   "prev_stale_since": "v5.4",
    "status": "stale",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない"
   },
   {
    "id": "C05",
@@ -191,9 +191,9 @@
    },
    "shoot_flags": [],
    "palette_mismatch": [],
-   "stale_since": "v5.4",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
-   "prev_stale_since": "v5.2"
+   "stale_since": "v5.6",
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない",
+   "prev_stale_since": "v5.4"
   },
   {
    "id": "C06",
@@ -213,10 +213,10 @@
    ],
    "sky_fallback": false,
    "texture_fallbacks": [],
-   "stale_since": "v5.4",
-   "prev_stale_since": "v5.2",
+   "stale_since": "v5.6",
+   "prev_stale_since": "v5.4",
    "status": "stale",
-   "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）"
+   "note": "v5.6 標準仮定敷地 S0・外構 4 系統への置換（建物は不変）。3D・CG は環境の制約で再生成していない"
   }
  ],
  "textures": {
@@ -1719,5 +1719,6 @@
   "seed": 0,
   "material_colors_checked": 124
  },
- "texture_missing": []
+ "texture_missing": [],
+ "stale_since": "v5.6"
 }

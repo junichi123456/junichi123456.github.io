@@ -306,6 +306,9 @@ def legend(sh, x, y, rows):
     return cy
 
 
+NOTE_S0 = "敷地は標準仮定敷地 S0（所在不定・平坦・仮定）。外構は 4 系統（v5.6）。パーゴラ・菜園・貯留槽・透水舗装・目隠し壁・ボラード・植栽はいったん廃案"
+
+
 # ================================================================ site
 ROAD_RGB = (0x33, 0x33, 0x33)
 ROAD_TC = 0x333333
@@ -332,6 +335,8 @@ DONATE_LABEL = "歩行者専用道路（市へ割譲・舗装要件協議）"
 
 
 def donation_draw(h, sh, t, label_h=1.6, labels=True):
+    if h.donation_poly.is_empty:                      # v5.6 寄付地なし
+        return
     """寄付地（塀外の帯）: 45°・135° の斜め格子（間隔2.0mm、#333333）、寄付地境界（旧敷地境界）の破線、ラベル（v4.22）。
     車道（平行 3.0mm）・歩道（平行 1.5mm）と見分けられる。ラベルは東辺（帯に沿って回転）と北東角に1か所ずつ。"""
     polys = [Polygon(t.pts(p.exterior.coords)) for p in iter_polygons(h.donation_poly)]
@@ -427,49 +432,37 @@ def house_outline(h, sh, t, lw=50):
 
 
 def site_plan(h, number, legal_summary):
-    sh = frame(h, number, "配置図・求積図", 500)
+    sh = frame(h, number, "配置図・求積図", 200)
     t = fit(h, sh, (125, 160))
-    site_base(h, sh, t, contours=True, roads=True, donation=True, label_h=1.7)
+    site_base(h, sh, t, contours=False, roads=False, margin=4000, donation=False, label_h=1.7)
     fence_draw(h, sh, t)
     proj = project(h.boxes, "plan", filt=lambda b: b.z1 > h.fgl and b.level != "FDN")
     emit(sh, proj, t, cut_lw=25, vis_lw=9)
     house_outline(h, sh, t)
-    # 駐車場・ソーラーパーゴラ
     sh.hatch_polys([Polygon(t.pts(h.dotcon.exterior.coords))], pattern="NET", spacing=1.0, layer="A-PAVE")
-    sh.hatch_polys([Polygon(t.pts(p.exterior.coords), [t.pts(r.coords) for r in p.interiors]) for p in iter_polygons(h.dotcon_garden)],
-                   pattern="NET", spacing=1.0, layer="A-PAVE")
     cp = h.carport
-    pg = h.pergola
-    sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-VIS", lineweight=25)
-    sh.line(t(pg[0], pg[1]), t(pg[2], pg[3]), "A-VIS")
-    sh.line(t(pg[0], pg[3]), t(pg[2], pg[1]), "A-VIS")
+    sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-HIDDEN")
     # 頂点番号
     for i, p in enumerate(h.site_pts):
         sh.circle(t(*p), 0.9 * sh.S, "A-SYMB")
-        q = Point(p)
         c = h.site.centroid
         dx, dy = p[0] - c.x, p[1] - c.y
         n = math.hypot(dx, dy) or 1
-        sh.text(str(i + 1), t(p[0] + dx / n * 2200, p[1] + dy / n * 2200), 1.8, "A-SYMB", "MIDDLE_CENTER")
-    # 接道・境界の注記
-    labels = [((-30000, 52000), "水路（法定外公共物）／北側道路（幅員4m未満）TP+112.5〜113.0"),
-              ((40000, -5000), f"東側道路 幅員約{h.spec['site']['east_road_width'] / 1000:.1f}m（北へ上り TP+109.0→112.9）"),
-              ((-20000, -42000), f"南側道路 幅員約{h.spec['site']['south_road_width'] / 1000:.1f}m TP+109.0（設計GL±0）")]
-    for (x, y), s in labels:
-        sh.text(s, t(x, y), 2.0, "A-TEXT", "MIDDLE_CENTER")
+        sh.text(str(i + 1), t(p[0] + dx / n * 1100, p[1] + dy / n * 1100), 1.8, "A-SYMB", "MIDDLE_CENTER")
+    # 辺の注記
+    sb = h.site.bounds
+    labels = [(((sb[0] + sb[2]) / 2, sb[1] - 1600), "門の辺（外側の条件は未設定）"),
+              (((sb[0] + sb[2]) / 2, sb[3] + 1600), "隣地（仮想隣家 H6.5m・日射検討用）"),
+              ((sb[0] - 1400, (sb[1] + sb[3]) / 2), "隣地"), ((sb[2] + 1400, (sb[1] + sb[3]) / 2), "隣地")]
+    for (x, y), s_ in labels:
+        sh.text(s_, t(x, y), 1.8, "A-TEXT", "MIDDLE_CENTER")
     sh.text("建物（壁式RC造 2階建て）", t(h.W / 2, h.D / 2 + 1500), 2.2, "A-ROOM", "MIDDLE_CENTER")
-    sh.text("駐車場（Dotcon+）", t((cp[0] + cp[2]) / 2, cp[1] - 2500), 1.9, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("ソーラーパーゴラ（菜園）", t((pg[0] + pg[2]) / 2, pg[1] - 2000), 1.8, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("庭・雨水貯留浸透", t(-17000, 27500), 1.9, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("破線: 既存建物（解体）", t(-8000, 26000), 1.7, "A-TEXT", "MIDDLE_CENTER")
-    for (x, y) in [(8600, 8600), (-18000, 18000), (8000, -24000), (8000, 40000), (30000, 15000), (-10000, -40000), (25000, -25000)]:
-        z = h.ground(x, y)
-        sh.text(f"+{tp(h, z):.1f}", t(x, y - 1800), 1.6, "A-TERRAIN", "MIDDLE_CENTER")
-        sh.line(t(x - 400, y), t(x + 400, y), "A-TERRAIN")
-        sh.line(t(x, y - 400), t(x, y + 400), "A-TERRAIN")
+    sh.text("3台用ソーラーカーポート（駐車場は土間コンクリート）", t((cp[0] + cp[2]) / 2, cp[1] - 600), 1.8, "A-TEXT", "MIDDLE_CENTER")
+    sh.text("設計GL±0・FGL+450（平坦の仮定）", t(h.W + 1800, h.D / 2 + 2300), 1.6, "A-TERRAIN", "MIDDLE_LEFT")
     sh.north_arrow(sh.P(30, 270), 6, rot=h.facade_az)
-    sh.view_title("配置図", "1:500", (18, 22))
-    sh.text("敷地境界・道路縁・水路・隣接建物・等高線: 国土地理院 基盤地図情報／標高: DEM5A（TP m）", (18, 15), 2.0, "A-TEXT", paper=True)
+    sh.view_title("配置図", "1:200", (18, 22))
+    sh.text("敷地は標準仮定敷地 S0（所在不定・平坦・仮定）。外構は 4 系統（v5.6）。", (18, 15), 2.0, "A-TEXT", paper=True)
+    sh.text("パーゴラ・菜園・貯留槽・透水舗装・目隠し壁・ボラード・植栽はいったん廃案（復活可能: docs/history/site_v55.json）", (18, 10), 1.8, "A-TEXT", paper=True)
     # 座標求積表
     pts = [(p[0] / 1000.0, p[1] / 1000.0) for p in h.site_pts]
     n = len(pts)
@@ -485,41 +478,28 @@ def site_plan(h, number, legal_summary):
     sh.text("座標求積表（建物 X1・Y1 壁芯交点を原点、m）", (250, 280), 2.6, "A-TEXT", paper=True)
     sh.table(250, 277, [12, 30, 30, 48], rows, row_h=4.6, h=1.85)
     sm = legal_summary
+    cpa = (h.carport[2] - h.carport[0]) * (h.carport[3] - h.carport[1]) / 1e6
     rows2 = [["項目", "面積・比率"],
-             ["敷地面積（新境界＝塀の外面）", f"{sm['site_area']:,.2f} m²（{sm['site_area'] / 3.305785:,.1f}坪）"],
-             ["旧境界（寄付地境界）の面積", f"{h.site_gross.area / 1e6:,.2f} m²"],
-             ["寄付地（塀外の帯・市へ割譲の提案）", f"約{h.donation_poly.area / 1e6:,.2f} m²（要確認）"],
-             ["（検算）新 + 寄付地", f"{sm['site_area']:,.2f} + {h.site_gross.area / 1e6 - sm['site_area']:,.2f} = {h.site_gross.area / 1e6:,.2f}"],
+             ["敷地面積（標準仮定敷地 S0）", f"{sm['site_area']:,.2f} m²（{sm['site_area'] / 3.305785:,.1f}坪）"],
+             ["敷地寸法（東西×南北）", f"{(h.site.bounds[2] - h.site.bounds[0]) / 1000:.2f}×{(h.site.bounds[3] - h.site.bounds[1]) / 1000:.2f} m"],
              ["建築面積（壁芯＋庇の先端から1m後退）", f"{sm['building_area']:.2f} m²"],
+             ["カーポート（建築物として算入）", f"{cpa:.2f} m²"],
              ["延べ面積", f"{sm['total']:.2f} m²"],
-             ["建ぺい率", f"{sm['coverage'] * 100:.2f}%（≦60%）"],
-             ["容積率", f"{sm['far'] * 100:.2f}%（≦200%）"]]
+             ["建ぺい率", f"{sm['coverage'] * 100:.2f}%（カーポート含む {(sm['building_area'] + cpa) / sm['site_area'] * 100:.2f}%、≦60%）"],
+             ["容積率", f"{sm['far'] * 100:.2f}%（≦200%・前面道路による制限は未設定で要確認）"]]
     sh.table(250, 150, [52, 68], rows2, row_h=5.2, h=2.1)
-    sh.text("※ 西側境界は標高109.6の点を通り駐車場白線に平行な直線（ご指定）。13〜15は隣接建物からの推定（要測量）。", (250, 98), 1.9, "A-TEXT", paper=True)
-    sh.text("※ 塀の外面を新しい敷地境界とし、塀外の帯（寄付地）は市へ割譲し歩行者専用道路とする提案（寄付・道路認定は要確認）。", (250, 93), 1.9, "A-TEXT", paper=True)
-    sh.text("   赤線の座標は概算・要確認（±0.7m）。破線: 寄付地境界（旧敷地境界）。斜め格子: 寄付地。", (250, 88), 1.9, "A-TEXT", paper=True)
-    sh.text("※ 道路・歩道（#333333）は基盤地図の道路縁・水路から作図（歩道の有無・幅は要確認）。", (250, 83), 1.9, "A-TEXT", paper=True)
+    sh.text("※ 敷地は仮定（所在不定）。実在の敷地では測量で置き換える。", (250, 98), 1.9, "A-TEXT", paper=True)
+    sh.text("※ 門の辺は建物の南面に平行。道路幅員・道路斜線・隅切りは敷地条件が定まり次第確認。", (250, 93), 1.9, "A-TEXT", paper=True)
+    sh.text("※ 仮想隣家 4 棟（H6.5m）は日射・視線の検討用の仮定。", (250, 88), 1.9, "A-TEXT", paper=True)
     return sh
 
 
 def exterior_plan(h, number):
-    sh = frame(h, number, "外構・給排水計画図", 400)
-    t = fit(h, sh, (150, 168))
-    site_base(h, sh, t, contours=False, roads=True, donation=True)
-    # 舗装
+    sh = frame(h, number, "外構・給排水計画図", 200)
+    t = fit(h, sh, (125, 160))
+    site_base(h, sh, t, contours=False, roads=False, margin=4000, donation=False)
     sh.hatch_polys([Polygon(t.pts(h.dotcon.exterior.coords))], pattern="NET", spacing=0.9, layer="A-PAVE")
     sh.pline(t.pts(h.dotcon.exterior.coords), "A-PAVE", closed=True)
-    fr = h.farm                                      # 日なたのプランター菜園（Dotcon+ の上）
-    sh.hatch_polys([sbox(*t(fr[0], fr[1]), *t(fr[2], fr[3]))], pattern="NET", spacing=0.9, layer="A-PAVE")
-    sh.rect(*t(fr[0], fr[1]), *t(fr[2], fr[3]), "A-PAVE")
-    for pl in h.planters:
-        sh.rect(*t(pl[0], pl[1]), *t(pl[2], pl[3]), "A-VIS", lineweight=25)
-    sh.text("日なたのプランター菜園", t(fr[2] + 600, (fr[1] + fr[3]) / 2), 1.6, "A-TEXT", "MIDDLE_LEFT")
-    for p in iter_polygons(h.dotcon_garden):          # 菜園まわりの Dotcon+（通路・北と西の帯）
-        sh.hatch_polys([Polygon(t.pts(p.exterior.coords), [t.pts(r.coords) for r in p.interiors])], pattern="NET", spacing=0.9, layer="A-PAVE")
-        sh.pline(t.pts(p.exterior.coords), "A-PAVE", closed=True)
-        for r in p.interiors:
-            sh.pline(t.pts(r.coords), "A-PAVE", closed=True)
     ap = h.approach.intersection(h.fence_poly.buffer(-h.fence_t))
     for p in iter_polygons(ap):
         sh.pline(t.pts(p.exterior.coords), "A-PAVE", closed=True)
@@ -529,112 +509,59 @@ def exterior_plan(h, number):
     emit(sh, proj, t, cut_lw=25, vis_lw=9)
     house_outline(h, sh, t)
     cp = h.carport
-    pg = h.pergola
-    sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-HIDDEN")
-    for i in range(1, 7):
-        yy = pg[1] + i * (pg[3] - pg[1]) / 7
-        sh.line(t(pg[0], yy), t(pg[2], yy), "A-VIS", lineweight=9)
-    sh.text("日よけ付き菜園（ソーラーパーゴラ・独立架台 18×10m）", t((pg[0] + pg[2]) / 2, pg[1] - 900), 1.7, "A-TEXT", "MIDDLE_CENTER")
-    for s in h.stalls:
-        sh.rect(*t(s[0], s[1]), *t(s[2], s[3]), "A-VIS")
+    for s_ in h.stalls:
+        sh.rect(*t(s_[0], s_[1]), *t(s_[2], s_[3]), "A-VIS")
     sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-HIDDEN")
-    sh.text(f"3台用ソーラーカーポート {(cp[2] - cp[0]) / 1000:.1f}×{(cp[3] - cp[1]) / 1000:.1f}m", t(cp[2] + 1500, (cp[1] + cp[3]) / 2), 1.7, "A-TEXT", "MIDDLE_LEFT")
-    sw_ = h.screen[0]
-    sh.text(f"目隠し壁（自立・独立基礎）L{(sw_[2] - sw_[0]) / 1000:.1f}m H{(h.screen_top - h.fgl) / 1000:.1f}m", t(sw_[0] - 600, sw_[1] - 300), 1.5, "A-TEXT", "MIDDLE_RIGHT")
+    sh.text(f"3台用ソーラーカーポート {(cp[2] - cp[0]) / 1000:.1f}×{(cp[3] - cp[1]) / 1000:.1f}m", t((cp[0] + cp[2]) / 2, cp[3] + 500), 1.7, "A-TEXT", "MIDDLE_CENTER")
     sh.text("建物（壁式RC造 2階建て）", t(h.W / 2, h.D / 2), 2.0, "A-ROOM", "MIDDLE_CENTER")
-    sh.text("Dotcon+ 透水舗装", t(cp[2] + 1500, cp[1] - 1500), 1.7, "A-TEXT", "MIDDLE_LEFT")
-    sh.text("アプローチ（Dotcon+）", t(14500, -10200), 1.6, "A-TEXT", "MIDDLE_LEFT")
-    sh.text("アプローチ → 玄関（ジム搬入も同じ）", t(14500, -8400), 1.6, "A-TEXT", "MIDDLE_LEFT")
+    sh.text("駐車場（土間コンクリート）", t((cp[0] + cp[2]) / 2, cp[1] + 400), 1.6, "A-TEXT", "MIDDLE_CENTER")
+    sh.text("アプローチ（外せるインターロッキング W1,200）", t(1800, -6700), 1.6, "A-TEXT", "MIDDLE_LEFT")
     gbx = h.garbage_box
-    sh.text(f"門を道路境界から{h.spec['exterior']['gate_setback'] / 1000:.1f}m 後退（門前スペース）", t(23500, h.y_gate - 1800), 1.5, "A-TEXT", "MIDDLE_LEFT")
-    sh.text("ゴミ収集ボックス（門の外・L形の目隠し壁の裏、A-02D）", t(gbx[0] - 300, gbx[3] + 900), 1.4, "A-TEXT", "MIDDLE_RIGHT")
-    # 貯留槽・浸透
-    tk = h.tank
-    sh.rect(*t(tk[0], tk[1]), *t(tk[2], tk[3]), "A-DRAIN")
-    sh.line(t(tk[0], tk[1]), t(tk[2], tk[3]), "A-DRAIN")
-    sh.text(f"地下雨水貯留槽 {h.spec['exterior']['retention_tank_m3']}m³（密閉・防虫網0.4mm・フラップ弁）", t((tk[0] + tk[2]) / 2, tk[3] + 900), 1.7, "A-TEXT", "MIDDLE_CENTER")
-    st_ = h.ext_storage
-    sh.text(f"菜園・北・東 Dotcon+ 約{st_['dotcon_area_garden']:.0f}m²", t(-20000, 31000), 1.7, "A-TEXT", "MIDDLE_CENTER")
-    for p in h.infil_pits:
-        sh.circle(t(*p), 0.9 * sh.S, "A-DRAIN")
-    for p in h.flap:
-        sh.rect(*t(p[0] - 500, p[1] - 500), *t(p[0] + 500, p[1] + 500), "A-DRAIN")
-        sh.text("排水口（フラップ弁）", t(p[0] + 800, p[1]), 1.5, "A-TEXT", "MIDDLE_LEFT")
-    # 外からの流入方向（高い側 → 敷地）
-    for (a, b) in [((0, 44000), (0, 36000)), ((-20000, 46000), (-20000, 40000)), ((30000, 22000), (22000, 18000)),
-                   ((28000, 0), (21000, -2000))]:
-        sh.pline(t.pts([a, b]), "A-FLOOD", lineweight=35)
-        ang = math.atan2(b[1] - a[1], b[0] - a[0])
-        L = 1200
-        for s in (2.6, -2.6):
-            sh.line(t(*b), t(b[0] - L * math.cos(ang + s / 4), b[1] - L * math.sin(ang + s / 4)), "A-FLOOD", lineweight=35)
-    sh.text("表流水の流入（北・東の高い側）", t(14000, 45000), 1.8, "A-LEGAL-TEXT", "MIDDLE_CENTER")
-    # 塀天端高さ
-    for ln in h.fence_lines:
+    sh.text(f"門を境界から{h.spec['exterior']['gate_setback'] / 1000:.1f}m 後退（門前）", t(3500, h.y_gate - 800), 1.5, "A-TEXT", "MIDDLE_LEFT")
+    sh.text("ゴミ収集庫（塀の外・門前）", t(gbx[2] + 400, (gbx[1] + gbx[3]) / 2), 1.4, "A-TEXT", "MIDDLE_LEFT")
+    for ln in h.fence_lines:                              # 塀天端高さ
         L = ln.length
-        k = 0
         d = 6000
         while d < L:
             p = ln.interpolate(d).coords[0]
-            top = h.fence_top(*p)
-            sh.text(f"{(top - h.fgl) / 1000:.1f}", t(*p), 1.4, "A-SYMB", "MIDDLE_CENTER")
+            sh.text(f"{(h.fence_top(*p) - h.fgl) / 1000:.1f}", t(*p), 1.4, "A-SYMB", "MIDDLE_CENTER")
             d += 14000
-    # レベル
-    for (x, y, s) in [(8600, -1500 - 1800, f"1FL GL+{h.fl['1F']:,}"), (-12000, 4000, f"FGL GL+{h.fgl}（現況維持）"),
-                      (6000, -31800, "設計GL±0（南側道路 TP+109.0）")]:
-        sh.text(s, t(x, y), 1.6, "A-SYMB", "MIDDLE_CENTER")
-    for cn in h.canopies:                               # 連続庇（v4.18）
+    for (x, y, s_) in [(8600, -1500 - 1800, f"1FL GL+{h.fl['1F']:,}"), (-1800, 6500, f"FGL GL+{h.fgl}")]:
+        sh.text(s_, t(x, y), 1.6, "A-SYMB", "MIDDLE_CENTER")
+    for cn in h.canopies:
         sh.rect(*t(cn[0], cn[1]), *t(cn[2], cn[3]), "A-HIDDEN")
     for (px, py) in h.spec["exterior"]["canopy"]["downpipes"]:
         sh.circle(t(px, py), abs(t(500, 0)[0] - t(0, 0)[0]), "A-DRAIN")
-    sh.text("連続庇 縦樋（西→雨水貯留槽、東→浸透桝）", t(-9000, 5500), 1.5, "A-TEXT", "MIDDLE_CENTER")
-    _planting_draw(h, sh, t)
+    sh.text("縦樋（→雨水最終桝）", t(-1700, 5300), 1.5, "A-TEXT", "MIDDLE_CENTER")
     _utilities_draw(h, sh, t, labels=True)
     sh.north_arrow(sh.P(282, 60), 6, rot=h.facade_az)
-    sh.view_title("外構・給排水計画図", "1:400", (18, 22))
-    ly_ = legend(sh, 300, 280, [("A-FENCE", "RC塀 t=150（数値=FGLからの天端高 m）", "fence"),
-                          ("A-PAVE", "Dotcon+ 透水舗装", "pave"),
-                          ("A-DRAIN", "浸透桝・貯留槽", "line"),
-                          ("A-FLOOD", "表流水の流入方向", "line"),
-                          ("A-SITE", "敷地境界（新・塀の外面）", "line"),
-                          ("A-ROAD-CW", "車道（#333333）", "cw"), ("A-ROAD-SW", "歩道（#333333・要確認）", "sw"),
-            ("A-DONATE", "寄付地（市へ割譲の提案・要確認）", "don"), ("A-DONATE-BND", "寄付地境界（旧敷地境界）", "line"),
-                          ("E-PLNT", "植栽（仮置き・要確認）", "plnt"),
+    sh.view_title("外構・給排水計画図", "1:200", (18, 22))
+    sh.text(NOTE_S0, (18, 15), 1.8, "A-TEXT", paper=True)
+    ly_ = legend(sh, 300, 280, [("A-FENCE", "RC塀 H2.2 t=150（数値=FGLからの天端高 m）", "fence"),
+                          ("A-PAVE", "土間コンクリート（駐車場）", "pave"),
+                          ("A-DRAIN", "雨水管・桝", "line"),
+                          ("A-SITE", "敷地境界", "line"),
                           ("E-WATER", "上水（給水管・量水器 □）", "line"), ("E-SEWER", "汚水（○×は汚水桝 汚1〜）", "line"),
                           ("E-STRIP", "管路帯（砂利・門前は外せる舗装）", "line")])
-    st = h.ext_storage
-    notes = [("h", "内水対策"),
-             ("t", f"1. RC塀の基礎〜FGL+{h.spec['requirements']['fence_watertight']}を止水構造。門扉には着脱式止水板 H600"),
-             ("t", f"2. Dotcon+ 約{st['dotcon_area']:.0f}m²（駐車場・アプローチ {st['dotcon_area_parking']:.0f}m²＋菜園・北・東の帯 {st['dotcon_area_garden']:.0f}m²）× 13L/m² ≒ {st['dotcon_l'] / 1000:.1f}m³ の一時貯留"),
-             ("t", f"3. 地下貯留槽 {st['tank_m3']}m³（菜園の散水に利用）。菜園まわりの透水設備は浸透トレンチに代えて全て Dotcon+（透水係数は地盤調査で確認）"),
-             ("t", "4. 塀の低い位置にフラップ弁付き排水口（道路側溝からの逆流防止）"),
-             ("t", "5. 建物: 1FL=GL+1,500、床下は設備ピット、逆流防止弁・排水ポンプ（非常電源）"),
-             ("t", f"参考: 時間雨量50mmで敷地全体の流出量は約{h.site.area / 1e6 * 0.05:.0f}m³/h。貯留・浸透は初期雨水の抑制が主目的で、超過分は止水と排水ポンプで対応"),
-             ("h", "防犯"),
-             ("t", "RC塀 H2.0m（東側の坂道沿いは道路面+1.2m以上）。上部に侵入防止金物、センサーライト・防犯カメラ、門扉は塀と同じ高さ"),
+    notes = [("h", "外構 4 系統（v5.6）"),
+             ("t", f"① RC 壁（塀）H{h.fence_h / 1000:.1f}m・t150（隣地側 3 辺＋門の線）、上部に忍び返し。延長 約{sum(g.length for g in h.fence_lines) / 1000:.1f}m"),
+             ("t", "② 3 台用ソーラーカーポート 8.8×6.1m（10.2kWp）。床は土間コンクリート"),
+             ("t", f"③ 門: 人用 W{h.spec['exterior']['gate_person']:,}・車用 W{h.spec['exterior']['gate_vehicle']:,}（電動シャッターゲート）。門の線は境界から後退"),
+             ("t", "④ ゴミ収集庫は塀の外（門の外）"),
+             ("t", "付属: アプローチ（人用門扉→玄関ポーチ）・外構照明・防犯カメラ・インターホン・宅配ボックス。残りの地面は防草シート＋砂利（仕上げ未定）"),
+             ("t", "いったん廃案（復活可能・docs/history/site_v55.json）: パーゴラ・菜園・貯留槽・浸透・透水舗装・止水・目隠し壁・ボラード・植栽"),
              ("h", "給排水（仮置き・要確認）"),
-             ("t", "管径・勾配は下表。汚水と雨水は別の管・別の最終桝（分流式と仮定）。公共管の位置・深さ、分流式かどうかは上下水道局で確認。壁・塀・目隠し壁の基礎はスリーブ貫通。給水・汚水は Dotcon+・土間の下を通さない（管路帯＝砂利、門前は外せる舗装、アプローチの横断はさや管 v4.40）"),
-             ("t", "レベル: 設計GL±0（南側道路 TP+109.0）、FGL=GL+450（TP+109.45）、1FL=GL+1,500。土かぶり 宅地内300mm以上。" + h.spec["utilities"]["levels"]["final_invert"])]
+             ("t", "管径・勾配は下表。汚水と雨水は別の管・別の最終桝（分流式と仮定）。公共管の位置・深さ・分流式かどうかは上下水道局で確認。塀の基礎はスリーブ貫通"),
+             ("t", "レベル: 設計GL±0（門の辺の外）、FGL=GL+450、1FL=GL+1,500。土かぶり 宅地内300mm以上。" + h.spec["utilities"]["levels"]["final_invert"])]
     cy = side_panel(sh, 300, ly_ - 4, notes, width=105)
     u = h.spec["utilities"]
     ln = lambda key: sum(g.length for g in h.pipes[key]) / 1000
     pr = [["管", "管種・口径", "勾配", "延長"],
           ["上水（量水器→ピット→2F 機械室）", u["water"]["dia"], "—", f"約{ln('water'):.0f}m"],
           ["汚水（汚1〜汚%d）" % len(h.sewer_manholes), u["sewer"]["pipe"], u["sewer"]["slope"], f"約{ln('sewer'):.0f}m"],
-          ["雨水 西（縦樋→貯留槽→浸透桝）", "塩ビ " + u["storm"]["pipe"], u["storm"]["slope"], f"約{ln('storm_w'):.0f}m"],
-          ["雨水 東（縦樋→浸透桝→雨水最終桝）", "塩ビ " + u["storm"]["pipe"], u["storm"]["slope"], f"約{ln('storm_e'):.0f}m"]]
-    cy = sh.table(300, cy - 1, [48, 33, 11, 13], pr, row_h=4.4, h=1.8)
-    sh.text("植栽（仮置き・要確認）", (300, cy - 4), 2.6, "A-TEXT", paper=True)
-    plr = [["記号", "樹種", "寸法", "数量"]]
-    for k, nm in (("高木", "T"), ("中木", "M")):
-        ps = [p for p in h.plants if p["kind"] == k]
-        plr.append([f"{ps[0]['id']}" + (f"〜{ps[-1]['id']}" if len(ps) > 1 else ""), f"{k}: {ps[0]['species']}",
-                    f"H{ps[0]['h'] / 1000:.1f}m・葉張り{ps[0]['crown'] / 1000:.1f}m", f"{len(ps)}本"])
-    sp = h.shrub
-    plr.append([sp["id"], f"低木: {sp['species']}", f"H{sp['h'] / 1000:.1f}m・延長{sp['line'].length / 1000:.0f}m", "1列"])
-    plr.append(["G", f"地被: {h.spec['planting']['groundcover']['species']}", f"T1・T2の根元 φ{h.spec['planting']['groundcover']['dia'] / 1000:.1f}m", "2か所"])
-    cy = sh.table(300, cy - 6, [14, 47, 34, 10], plr, row_h=4.4, h=1.8)
-    side_panel(sh, 300, cy - 4, [("t", "防草シート＋砂利: 建物まわり1.0m・北の2H範囲（植えない）。塀外の帯は寄付地（歩行者専用道路の提案・要確認）で、植栽・設備は置かない。避ける樹種: ツバキ・サザンカ・サクラ・ウメ・柑橘")], width=105)
+          ["雨水 西（縦樋→最終桝）", "塩ビ " + u["storm"]["pipe"], u["storm"]["slope"], f"約{ln('storm_w'):.0f}m"],
+          ["雨水 東（縦樋→最終桝）", "塩ビ " + u["storm"]["pipe"], u["storm"]["slope"], f"約{ln('storm_e'):.0f}m"]]
+    sh.table(300, cy - 1, [48, 33, 11, 13], pr, row_h=4.4, h=1.8)
     return sh
 
 
@@ -710,8 +637,6 @@ def floor_plan(h, floor, number):
         sh.text("連続庇 南の出2,000・西の出1,000（破線、下端 FL+2,900）", t(cs[2] + 300, cs[1] + 300), 1.4, "A-TEXT", "MIDDLE_LEFT")
         for (lx, ly, _) in h.canopy_lights:
             sh.circle(t(lx, ly), abs(t(60, 0)[0] - t(0, 0)[0]), "A-SYMB")
-        sw = h.screen[0]
-        sh.text(f"玄関南 約{(h.porch[1] - sw[3]) / 1000:.1f}mに目隠し壁（自立・独立基礎 L{(sw[2] - sw[0]):,.0f}×H{h.spec['exterior']['screen_wall']['height']:,}、A-02参照）", t(11000, -3600), 1.3, "A-TEXT", "MIDDLE_LEFT")
         # 二重框・下足入れ
         g = h.genkan
         sh.line(t(g["doma"][0], g["doma"][3]), t(g["doma"][2], g["doma"][3]), "A-VIS", lineweight=35)
@@ -787,7 +712,7 @@ def roof_plan(h, number):
         sh.circle(t(x, y), 1.4 * sh.S, "A-SYMB")
         sh.text("RD", t(x + 300, y + 300), 1.5, "A-SYMB")
     sh.text("屋上: 外断熱防水（シート防水）、水勾配 1/50", t(h.W / 2, h.D / 2), 2.2, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("太陽光パネルは設置しない（庭のソーラーパーゴラに集約）", t(h.W / 2, h.D / 2 - 1200), 1.8, "A-TEXT", "MIDDLE_CENTER")
+    sh.text("太陽光パネルは設置しない（門の内側の3台用ソーラーカーポートに集約）", t(h.W / 2, h.D / 2 - 1200), 1.8, "A-TEXT", "MIDDLE_CENTER")
     sh.text("排煙機・OA/EA の吐出は屋上フード SR1〜SR4（2F 機械室の真上。外壁の貫通なし）", t(h.W / 2, h.D / 2 - 2200), 1.6, "A-TEXT", "MIDDLE_CENTER")
     for sid, wall, (sx, sy), dia, z_, use, *fl_ in h.spec["mech_rooms"]["sleeves"]:                      # v4.47 屋上フード
         if fl_ and fl_[0] == "RF":
@@ -936,20 +861,22 @@ def building_sections(h, number):
 
 
 def site_sections(h, number):
-    sh = frame(h, number, "敷地断面図（地形・浸水）", 300)
-    defs = [("N", "S", 8125.0, (-40000, 50000), (22, 175), "南北断面（建物中央 X2–X3間）"),
-            ("E", "W", 8425.0, (-45000, 35000), (22, 62), "東西断面（建物中央 Y2–Y3間）")]
+    sh = frame(h, number, "敷地断面図（平坦・浸水余裕）", 100)
+    sb = h.site.bounds
+    defs = [("N", "S", 8125.0, (-5000, 18500), (22, 175), "南北断面（建物中央 X2–X3間）"),
+            ("E", "W", 8425.0, (-5000, 19500), (22, 70), "東西断面（建物中央 Y2–Y3間）")]
     for key, view, c, (a0, a1), paper, title in defs:
         if key == "N":
+            a0, a1 = sb[1] - 1500, sb[3] + 1500
             pts = [(c, y) for y in range(int(a0), int(a1) + 1, 500)]
-            uofs = lambda x, y: y - a0
+            uofs = lambda x, y, a0=a0: y - a0
         else:
+            a0, a1 = sb[0] - 1500, sb[2] + 1500
             pts = [(x, c) for x in range(int(a0), int(a1) + 1, 500)]
-            uofs = lambda x, y: x - a0
+            uofs = lambda x, y, a0=a0: x - a0
         t = T(sh, (0, 0), paper)
         prof = [(uofs(x, y), h.ground(x, y)) for x, y in pts]
         sh.pline(t.pts(prof), "A-TERRAIN", lineweight=35)
-        # 建物断面（簡易: 外形）
         o = h.outer_dims()
         if key == "N":
             u0, u1 = o[1] - a0, o[3] - a0
@@ -960,42 +887,29 @@ def site_sections(h, number):
         sh.rect(*t(u0, h.fgl), *t(u1, h.parapet_top), "A-CUT", lineweight=35)
         for f in ("1F", "2F", "RF"):
             sh.line(t(u0, h.fl[f]), t(u1, h.fl[f]), "A-VIS")
-        # 敷地境界・塀
         line = LineString(pts)
-        inter = line.intersection(h.site.boundary)
-        for p in getattr(inter, "geoms", [inter]):
-            if p.is_empty:
-                continue
-            u = uofs(p.x, p.y)
-            top = h.fence_top(p.x, p.y)
-            sh.rect(*t(u - 150, min(h.fgl, h.ground(p.x, p.y)) - 300), *t(u + 150, top), "A-FENCE")
-            sh.text(f"RC塀 天端GL+{top / 1000:.2f}", t(u, top + 400), 1.5, "A-TEXT", "BOTTOM_CENTER")
-        # 水路
-        for w in h.water:
-            wl = line.intersection(Polygon(w))
-            if not wl.is_empty:
-                for seg in getattr(wl, "geoms", [wl]):
-                    us_ = [uofs(*q) for q in seg.coords]
-                    sh.rect(*t(min(us_), -1500), *t(max(us_), h.fgl - 600), "A-WATER")
-                    sh.text("水路", t((min(us_) + max(us_)) / 2, -2400), 1.6, "A-WATER", "MIDDLE_CENTER")
-        # 浸水・GL
+        for ln_ in h.fence_lines:                       # 塀（敷地境界・門の線）
+            inter = line.intersection(ln_)
+            for p in getattr(inter, "geoms", [inter]):
+                if p.is_empty or p.geom_type != "Point":
+                    continue
+                u = uofs(p.x, p.y)
+                top = h.fence_top(p.x, p.y)
+                sh.rect(*t(u - 150, min(h.fgl, h.ground(p.x, p.y)) - 300), *t(u + 150, top), "A-FENCE")
+                sh.text(f"RC塀 天端GL+{top / 1000:.2f}", t(u, top + 400), 1.5, "A-TEXT", "BOTTOM_CENTER")
         L = prof[-1][0]
         sh.line(t(0, 0), t(L, 0), "A-HIDDEN")
         sh.line(t(0, h.fgl + h.spec["site"]["flood_depth"]), t(L, h.fgl + h.spec["site"]["flood_depth"]), "A-FLOOD")
-        sh.text("想定浸水深 FGL+1.0m（TP+{:.2f}）".format(tp(h, h.fgl + 1000)), t(L, h.fgl + 1100), 1.6, "A-FLOOD", "BOTTOM_RIGHT")
-        sh.text("設計GL±0（TP+109.0）", t(L, 100), 1.6, "A-TEXT", "BOTTOM_RIGHT")
-        for (u, z) in prof[::16]:
-            sh.text(f"{tp(h, z):.1f}", t(u, z - 900), 1.3, "A-TERRAIN", "MIDDLE_CENTER")
-        sh.text(title + "（縦横同縮尺）", t(0, h.parapet_top + 3500), 2.8, "A-TEXT", "BOTTOM_LEFT")
-        lab = (("南側道路", 2000), ("北側道路", L - 4000)) if key == "N" else (("西側隣地", 2000), ("東側道路", L - 6000))
-        for s, u in lab:
-            sh.text(s, t(u, 6500), 1.8, "A-TEXT", "MIDDLE_CENTER")
-    side_panel(sh, 300, 282, [("h", "地形（DEM5A）"),
-                              ("t", "敷地 TP+109.3〜109.6（ほぼ平坦）"),
-                              ("t", "北側道路 TP+112.5〜113.0（敷地より約3.2m高い）"),
-                              ("t", "東側道路 TP+109.0→112.9（北へ上り）"),
-                              ("t", "→ 敷地は北・東からの表流水が集まる低い側。RC塀下部の止水と排水で対応"),
-                              ("t", "がけ（高さ2m超）からの離れ: 北 約11.1m ≧ 2H=6.4m、東 約9.4m ≧ 2H=6.6m（東京都建築安全条例6条）")], width=105)
+        sh.text("設計上の浸水余裕 FGL+1.0m（ハザード想定なし）", t(L, h.fgl + 1100), 1.6, "A-FLOOD", "BOTTOM_RIGHT")
+        sh.text("設計GL±0", t(L, 100), 1.6, "A-TEXT", "BOTTOM_RIGHT")
+        sh.text(title + "（縦横同縮尺 1:100）", t(0, h.parapet_top + 1800), 2.8, "A-TEXT", "BOTTOM_LEFT")
+        lab = (("門の辺（外側）", 600), ("隣地（北）", L - 2400)) if key == "N" else (("隣地（西）", 600), ("隣地（東）", L - 2400))
+        for s_, u in lab:
+            sh.text(s_, t(u, 7600), 1.8, "A-TEXT", "MIDDLE_CENTER")
+    side_panel(sh, 300, 282, [("h", "地盤（仮定）"),
+                              ("t", "敷地は平坦（設計GL±0・FGL+450）。切土・盛土・がけ・水路・高低差なし"),
+                              ("t", "浸水: ハザード想定なし（敷地ごとに要確認）。1FL=GL+1,500 と OB-1 の架台は設計上の浸水余裕 FGL+1.0m として維持"),
+                              ("t", "高低差・表流水の流入は、実在の敷地を当てはめるときに再検討する（v5.5 は docs/history/site_v55.json）")], width=105)
     return sh
 
 
@@ -1038,7 +952,7 @@ def wall_plan(h, number, wall_rows):
 
 
 def details(h, number):
-    sh = frame(h, number, "RC塀・止水・透水舗装 詳細図", 30)
+    sh = frame(h, number, "RC塀・門・庇 詳細図", 30)
     P, S = sh.P, sh.S
 
     def hatch_rect(x0, y0, x1, y1):
@@ -1048,56 +962,25 @@ def details(h, number):
     # (1) RC塀 断面
     x, y = P(55, 100)
     hatch_rect(x - 600, y - 900, x + 600, y - 500)
-    hatch_rect(x - 75, y - 500, x + 75, y + 2000)
+    hatch_rect(x - 75, y - 500, x + 75, y + 2200)
     sh.line((x - 1500, y), (x + 1500, y), "A-GROUND", lineweight=50)
     sh.text("FGL", (x - 1500, y + 60), 1.8, "A-SYMB")
-    sh.line((x - 75, y + 600), (x - 900, y + 600), "A-FLOOD")
-    sh.text("止水範囲 FGL+600", (x - 900, y + 650), 1.6, "A-FLOOD")
-    for zz in range(0, 2400, 200):
+    for zz in range(0, 2600, 200):
         sh.circle((x - 35, y - 450 + zz), 6, "S-REBAR")
         sh.circle((x + 35, y - 450 + zz), 6, "S-REBAR")
-    sh.dim((x + 500, y), (x + 500, y + 2000), (x + 500, y), 90)
+    sh.dim((x + 500, y), (x + 500, y + 2200), (x + 500, y), 90)
     sh.dim((x + 1000, y - 900), (x + 1000, y), (x + 1000, y - 900), 90)
     sh.dim((x - 600, y - 1200), (x + 600, y - 1200), (x - 600, y - 1200), 0)
-    sh.text("(1) RC塀 断面 S=1:30", P(25, 185), 3.0, "A-TEXT")
-    sh.text("壁 t=150 縦横 D10@200 ダブル／基礎 1,200×400・根入れ 900", P(25, 179), 1.9, "A-TEXT")
-    sh.text("天端に笠木・侵入防止金物、打継ぎ部に止水板", P(25, 175), 1.9, "A-TEXT")
-    # (2) 排水口＋フラップ弁
+    sh.text("(1) RC塀（2.2m の RC 壁）断面 S=1:30", P(25, 185), 3.0, "A-TEXT")
+    sh.text("壁 H2,200（FGL 基準）t=150 縦横 D10@200 ダブル／基礎 1,200×400・根入れ 900", P(25, 179), 1.9, "A-TEXT")
+    sh.text("天端に笠木・忍び返し。止水構造（H600）はいったん廃案（v5.6）", P(25, 175), 1.9, "A-TEXT")
+    # (2) 門扉部（車用 W8,400 電動シャッターゲート）立面の寸法
     x, y = P(135, 100)
-    hatch_rect(x - 75, y - 500, x + 75, y + 1500)
-    sh.rect(x - 75, y + 50, x + 75, y + 200, "A-DRAIN")
-    sh.line((x + 75, y + 200), (x + 200, y + 20), "A-DRAIN", lineweight=35)
+    hatch_rect(x - 75, y, x + 75, y + 2200)
     sh.line((x - 1500, y), (x + 1500, y), "A-GROUND", lineweight=50)
-    sh.text("敷地側", (x - 1300, y + 300), 1.9, "A-TEXT")
-    sh.text("道路・水路側", (x + 300, y + 300), 1.9, "A-TEXT")
-    sh.text("(2) 排水口 □150＋フラップ弁 S=1:30", P(108, 185), 3.0, "A-TEXT")
-    sh.text("外側からの逆流を防ぐ。点検・清掃が可能な位置に設置", P(108, 179), 1.9, "A-TEXT")
-    # (3) Dotcon+ 断面
-    x, y = P(190, 110)
-    layers = [("Dotcon+ 600角 t=150（目地10mm から浸透）", 150), ("砕石路盤 t=150（単粒度砕石）", 150),
-              ("透水シート", 10), ("路床（現況土・透水試験で確認）", 300)]
-    cy = y
-    for i, (name, th) in enumerate(layers):
-        sh.rect(x, cy - th, x + 2440, cy, "A-CUT" if i == 0 else "A-VIS")
-        if i == 0:
-            for k in range(4):
-                sh.rect(x + k * 610, cy - th, x + k * 610 + 600, cy, "A-CUT", lineweight=35)
-        sh.text(name, (x + 2600, cy - th / 2), 1.8, "A-TEXT", "MIDDLE_LEFT")
-        cy -= th
-    sh.text("(3) 透水舗装（駐車場）断面 S=1:30", P(190, 185), 3.0, "A-TEXT")
-    sh.text("一時貯留 約13L/m²。車両荷重に応じた製品仕様を確認", P(190, 179), 1.9, "A-TEXT")
-    # (4) 止水板（門扉部 立面）
-    x, y = P(120, 222)
-    hatch_rect(x - 2650, y, x - 2500, y + 1300)
-    hatch_rect(x + 2500, y, x + 2650, y + 1300)
-    sh.text("（塀端部 H2,000 の下部を表示）", (x + 2700, y + 1100), 1.6, "A-TEXT")
-    sh.rect(x - 2500, y, x + 2500, y + 600, "A-DOOR", lineweight=35)
-    sh.line((x - 3200, y), (x + 3200, y), "A-GROUND", lineweight=50)
-    sh.dim((x - 2500, y - 300), (x + 2500, y - 300), (x - 2500, y - 300), 0)
-    sh.dim((x + 2900, y), (x + 2900, y + 600), (x + 2900, y), 90)
-    sh.text("着脱式止水板", (x, y + 300), 2.0, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("(4) 車両門扉部 着脱式止水板 H600（立面）S=1:30", P(25, 278), 3.0, "A-TEXT")
-    sh.text("車両門扉 W5,000・人用 W1,200（勝手口なし）。止水板は門扉の近くに保管", P(25, 272), 1.9, "A-TEXT")
+    sh.rect(x + 150, y, x + 1400, y + 2200, "A-DOOR", lineweight=35)
+    sh.text("(2) 門扉 H2,200（人用 W1,200・車用 W8,400）S=1:30", P(108, 185), 3.0, "A-TEXT")
+    sh.text("車用は電動シャッターゲート（巻取り式・目隠し・施錠・こじ開け検知）。停電時は内側から手動", P(108, 179), 1.9, "A-TEXT")
     # (5) 連続庇のブラケット（南の断面。外断熱の外側へ鋼製片持ち。熱橋を断熱パッドで切る）
     x, y = P(385, 130)
     hatch_rect(x - 125, y - 900, x + 125, y + 600)                         # RC 壁 t250
@@ -1112,11 +995,9 @@ def details(h, number):
     sh.text("RC へはステンレスボルト＋断熱パッド（熱橋を切る）", P(300, 175), 1.6, "A-TEXT")
     sh.text("先端に内樋（立上り 50）。軒天は LDK 側ベース色", P(300, 171), 1.6, "A-TEXT")
     side_panel(sh, 250, 270, [("h", "特記"),
-                              ("t", "RC塀は令62条の8（補強コンクリートブロック造の塀）の対象外。風圧力・地震力に対する構造計算で安全を確認する"),
-                              ("t", "東側の坂道沿いで塀が道路との高低差（2m超）を受ける区間は、擁壁として工作物確認申請の対象（令138条）"),
-                              ("t", "塀は境界の内側に設置。北側は水路の管理境界との協議に従う"),
-                              ("t", "玄関前の目隠し壁（L4.4m・H2.7m・t180）は(1)と同じ断面の自立壁とし、本館・ポーチとは基礎から縁を切る（離隔1.5m以上）。単体で補修・更新・撤去ができる"),
-                              ("t", "雨水浸透施設は、地盤調査（透水係数・地下水位）と八王子市の指導・助成制度を確認して決定")], width=150)
+                              ("t", "RC塀は令62条の8（補強コンクリートブロック造の塀）の対象外。風圧力・地震力に対する構造計算で安全を確認する。H2.2m は 2m 超のため工作物の確認申請の要否を確認"),
+                              ("t", "塀は境界の内側に設置。門の辺には塀を設けず、門の線（境界から後退）に塀と門扉を設ける"),
+                              ("t", "透水舗装・止水・フラップ弁・目隠し壁の詳細はいったん廃案（docs/history/site_v55.json）")], width=150)
     return sh
 
 
@@ -1130,15 +1011,15 @@ def cover(h, dl, sm):
             ["建設地", pr["location"]],
             ["主要用途", h.spec["requirements"]["use"]],
             ["用途地域", h.spec["site"]["zoning"]],
-            ["敷地面積", f"{sm['site_area']:,.2f} m²（推定・要測量）"],
+            ["敷地面積", f"{sm['site_area']:,.2f} m²（標準仮定敷地 S0・仮定）"],
             ["建築面積", f"{sm['building_area']:.2f} m²（建ぺい率 {sm['coverage'] * 100:.2f}%）"],
             ["延べ面積", f"{sm['total']:.2f} m²（容積率 {sm['far'] * 100:.2f}%）"],
             ["構造・階数", "壁式鉄筋コンクリート造 地上2階"],
             ["高さ", f"最高高さ {h.parapet_top / 1000:.2f}m（設計GL基準）"],
             ["階高・床高", f"1FL GL+{h.fl['1F']:,}／階高 {h.H['1F']:,}×2"],
-            ["地盤", f"設計GL＝南側道路 TP+{h.gl_tp}／FGL GL+{h.fgl}（現況維持）"],
-            ["外構", "RC塀 H2.0m（止水構造）・Dotcon+ 透水舗装・雨水貯留浸透"],
-            ["根拠資料", "docs/kawazanyo_design_brief_v3.md、国土地理院 基盤地図情報・DEM5A"]]
+            ["地盤", f"平坦（仮定）。設計GL±0／FGL GL+{h.fgl}"],
+            ["外構", "RC塀 H2.2m・3台用ソーラーカーポート・門（人 W1.2／車 W8.4）・塀の外のゴミ収集庫（4系統）"],
+            ["根拠資料", "docs/kawazanyo_design_brief_v3.md（63 章）。" + NOTE_S0]]
     sh.text("計画概要", (24, 238), 4.0, "A-TEXT", paper=True)
     sh.table(24, 233, [36, 160], rows, row_h=7.0, h=2.5)
     sh.text("図面リスト", (236, 238), 4.0, "A-TEXT", paper=True)
@@ -1251,24 +1132,20 @@ def energy_sheet(h, number):
     rows = [["用途", "年間電力 kWh"]] + [[k, f"{v:,.0f}"] for k, v in en["items"]] + [["合計", f"{en['total']:,.0f}"]]
     sh.text("(4) 年間電力需要", (200, 271), 2.8, "A-TEXT", paper=True)
     y2 = sh.table(200, 268, [120, 40], rows, row_h=5.0, h=2.0)
-    pg = h.pergola
     rows = [["項目", "値"],
             ["必要容量（需要÷{:.0f}kWh/kWp）".format(c["pv_yield"]), f"{en['need_kwp']:.1f} kWp"],
             ["必要容量（余裕20%・劣化/天候）", f"{en['need_kwp_margin']:.1f} kWp"],
-            ["必要な架台面積（被覆率{:.0f}%）".format(en["coverage"] * 100), f"{en['need_area']:.0f} m²"],
-            ["ソーラーパーゴラ（菜園）", f"{(pg[2] - pg[0]) / 1000:.0f}×{(pg[3] - pg[1]) / 1000:.0f}m・パネル{en['panel_area']:.0f}m² → {en['pg_kwp']:.1f}kWp・影損失{en['shade']['pergola']['loss'] * 100:.1f}% → {en['pg_gen']:,.0f}kWh"],
+            ["必要な架台面積（カーポート被覆率 100%）", f"{en['need_area']:.0f} m²（カーポート {en['cp_area']:.0f}m² では不足分は買電）"],
+            ["ソーラーパーゴラ", "いったん廃案（v5.6。docs/history/site_v55.json）"],
             ["3台用ソーラーカーポート", f"{en['cp_area']:.0f}m² → {en['cp_kwp']:.1f}kWp・影損失{en['shade']['carport']['loss'] * 100:.1f}% → {en['cp_gen']:,.0f}kWh"],
-            ["パーゴラの損失（被覆率70%＋影）", f"全面被覆に対し 約{en['coverage_deficit'] + en['shade_deficit']:,.0f}kWh → カーポートで{en['cp_gen'] / (en['coverage_deficit'] + en['shade_deficit']) * 100:.0f}%を補う"],
             ["合計 年間発電量", f"{en['pv_kwp']:.1f}kWp・{en['pv_gen']:,.0f} kWh（需要の {en['pv_gen'] / en['total'] * 100:.0f}%）"],
             ["全量自家消費（逆潮流なし）", f"自家消費 {sc['self']:,.0f}kWh（{sc['sc_rate'] * 100:.0f}%）・出力抑制 {sc['curtail']:,.0f}kWh・買電 {sc['grid']:,.0f}kWh（自給率 {sc['ss_rate'] * 100:.0f}%）"],
-            ["拡張後（予約ゾーン RZ）", f"RZ {h.pv_reserve.area / 1e6:.0f}m² → {en['rz_kwp']:.1f}kWp・{en['rz_gen']:,.0f}kWh（影3%は推定）。合計 {en['pv_kwp_ext']:.1f}kWp・約{en['pv_gen_ext']:,.0f}kWh（需要の {en['pv_gen_ext'] / en['total'] * 100:.0f}%）"],
             ["蓄電池（停電時）", f"屋外 OB-1 {bsz['nominal']:.0f}kWh 級: D モード {bsz['rows']['D']['kwh']:.1f}kWh/日 日射ゼロ 新品 {bsz['hours_no_sun'][('D', 'new')]:.1f}h／末期 {bsz['hours_no_sun'][('D', 'eol')]:.1f}h／末期・低温 {bsz['hours_no_sun'][('D', 'eol_cold')]:.1f}h（2 日）、12 月平均の PV {bsz['pv']['carport']['avg']:.1f}kWh/日（カーポート {bsz['pv']['carport']['kwp']:.1f}kWp のみ。全体 {bsz['pv']['now']['kwp']:.1f}kWp は {bsz['pv']['now']['avg']:.1f}）＞ D {bsz['rows']['D']['kwh']:.1f}。停電予約 {bsz['reserve_kwh']}kWh"]]
-    sh.text("(5) 必要発電量 — 日よけ付き菜園（ソーラーパーゴラ）＋3台用ソーラーカーポート", (200, y2 - 6), 2.8, "A-TEXT", paper=True)
+    sh.text("(5) 必要発電量 — 3台用ソーラーカーポートのみ（パーゴラはいったん廃案）", (200, y2 - 6), 2.8, "A-TEXT", paper=True)
     y2 = sh.table(200, y2 - 9, [62, 140], rows, row_h=5.0, h=2.0)
-    side_panel(sh, 200, y2 - 6, [("t", "本館とは構造的に分離した独立架台（鉄骨・軒高2.8m・南向き10°）。パネルを列状にすき間をあけて並べ（被覆率70%）、光と雨を下の菜園・庭に落とす。営農型太陽光（ソーラーシェアリング）やソーラーパーゴラとして実例がある"),
-                                 ("t", "下は半日陰を好む作物（葉物・ハーブ・ミョウガ・シソ・ベリー類）向き。パネルの雨水は雨どいで地下貯留槽へ集め、散水に使う（内水対策と兼用）"),
-                                 ("t", "影損失は各月21日・30分ごとの太陽位置で本館・塀・隣家（高さ6.5m仮定）の影を追跡して算定。パーゴラは本館の西9mで、冬の朝に一部が影に入る（12月 直達の約5%）"),
-                                 ("t", "パーゴラ・カーポートとも屋根と柱をもつため建築物として扱われる見込み（建築面積に算入・確認申請が必要）。売電しない（全量自家消費・逆潮流なし、v4.39）。余剰は昼の給湯・躯体蓄熱・蓄電池へ、残りは PCS で出力抑制"),
+    side_panel(sh, 200, y2 - 6, [("t", "カーポートは本館とは構造的に分離した独立架台（鉄骨・軒高2.5m）。PV 25 枚 10.2kWp。ソーラーパーゴラ・予約ゾーンはいったん廃案（v5.6）"),
+                                 ("t", "影損失は各月21日・30分ごとの太陽位置で本館・塀・仮想隣家（高さ6.5m仮定）の影を追跡して算定"),
+                                 ("t", "カーポートは屋根と柱をもつため建築物として扱われる見込み（建築面積に算入・確認申請が必要）。売電しない（全量自家消費・逆潮流なし、v4.39）。余剰は昼の給湯・躯体蓄熱・蓄電池へ、残りは PCS で出力抑制"),
                                  ("t", "実施設計で、発電量シミュレーション（建物・塀の影）と住宅の一次エネルギー計算で確定する")], width=205)
     mrows = [["月", "発電", "需要", "自家消費", "出力抑制", "買電"]]
     for mm in sc["months"]:
@@ -1317,17 +1194,16 @@ def orientation_sheet(h, number):
             ["冷房 顕熱 設計負荷 kW", f"{h0['cool_s']:.2f}", f"{h1['cool_s']:.2f}", f"{(h1['cool_s'] - h0['cool_s']) * 1000:+.0f} W"],
             ["年間 暖房熱量 kWh（日射取得控除後）", f"{h0['heat_kwh']:,.0f}", f"{h1['heat_kwh']:,.0f}", f"{h1['heat_kwh'] - h0['heat_kwh']:+,.0f}"],
             ["年間 冷房・除湿熱量 kWh", f"{h0['cool_kwh']:,.0f}", f"{h1['cool_kwh']:,.0f}", f"{h1['cool_kwh'] - h0['cool_kwh']:+,.0f}"],
-            ["パーゴラ（傾斜10°）の年間日射 kWh/m²", f"{SS.annual_poa(10, 0):,.0f}", f"{SS.annual_poa(10, g):,.0f}", f"{(e1['f_pg'] - 1) * 100:+.2f}%"],
             ["カーポート（傾斜3°）の年間日射 kWh/m²", f"{SS.annual_poa(3, 0):,.0f}", f"{SS.annual_poa(3, g):,.0f}", f"{(e1['f_cp'] - 1) * 100:+.2f}%"],
-            ["影損失（パーゴラ／カーポート）", "—", f"{e1['shade']['pergola']['loss'] * 100:.2f}%／{e1['shade']['carport']['loss'] * 100:.2f}%", ""],
+            ["影損失（パーゴラ／カーポート）", "—", f"—／{e1['shade']['carport']['loss'] * 100:.2f}%", ""],
             ["年間発電量 kWh", "—", f"{e1['pv_gen']:,.0f}（需要 {e1['total']:,.0f} の {e1['pv_gen'] / e1['total'] * 100:.0f}%）", ""]]
     sh.text("(2) 冷暖房負荷・発電量への影響", (12, y - 6), 2.8, "A-TEXT", paper=True)
     y = sh.table(12, y - 9, [70, 40, 64, 30], rows, row_h=5.2, h=2.0)
     side_panel(sh, 12, y - 6, [("h", "評価"),
-        ("t", f"建物・ソーラーパーゴラ・カーポート・目隠し壁を、南側道路の道路境界線（真東西から{abs(g):.1f}°傾く）に平行・直交させた。南面は真南から{abs(g):.1f}°{'西' if g > 0 else '東'}を向く"),
+        ("t", f"建物・カーポート・塀を、門の辺（真東西から{abs(g):.1f}°傾く仮定値）に平行・直交させた。南面は真南から{abs(g):.1f}°{'西' if g > 0 else '東'}を向く"),
         ("t", "窓の日射取得は、東面が冬に少し増え、西面が冬・夏とも少し減る。合計ではほぼ変わらない（窓が小さい FIX 窓中心の外皮のため、方位の影響は小さい）"),
         ("t", "太陽光は真南から12°程度の振れでは年間日射の減少が 0.2%未満で、発電量への影響は無視できる"),
-        ("t", "敷地との関係では、建物と道路・塀が平行になり、南側の駐車場・アプローチの配置に無駄がなくなる。北側水路から11.0m、東側道路から10.0m、隣地から9.8m（いずれも がけ条例の2H 以上）")], width=300)
+        ("t", "敷地との関係では、建物と塀・門の辺が平行になり、南側の駐車場・アプローチの配置に無駄がなくなる。隣地（西・北・東）は外装面から 2.0m、門の辺は 12.0m（標準仮定敷地 S0）")], width=300)
     return sh
 
 
@@ -1423,7 +1299,7 @@ def glazing_uv_sheet(h, number):
              ("t", "① ガラス: 全窓の室外側を UVカット中間膜の合わせガラスとし、紫外線を約99%止める（家具・床の退色、肌への影響を抑える）。1・2階とも防犯合わせガラス（CP）を兼ねる"),
              ("t", "② 外付け電動スクリーン（ZIP型）: 南・東・西の窓は、日射と紫外線をガラスの外で止める。羽根（スラット）がなく、ほこりが溜まらず清掃不要に近い。夏（5〜9月）は日射センサーで自動降下、冬は上げて日射を取り込む。強風時は自動で巻き上げる"),
              ("t", "③ Low-E の使い分け: 南・北は日射取得型で冬の暖房を助け、夏の南面はスクリーンで遮る。東・西は低い朝夕日を防ぐ遮熱型"),
-             ("t", "④ 屋外: 玄関庇（出2.0m）、ソーラーパーゴラ（被覆率70%）、カーポート屋根が、屋外の作業・乗降時の日よけになる"),
+             ("t", "④ 屋外: 玄関庇（出2.0m）、カーポート屋根が、屋外の作業・乗降時の日よけになる"),
              ("t", "数値は概算（日射の5%を紫外線とし、ガラスの透過率は代表値）。実施設計でガラス・スクリーンのメーカー値により確定する")]
     side_panel(sh, 200, 146, notes, width=195)
     return sh
@@ -1574,10 +1450,9 @@ def exterior_finish_table(h, sh, y):
             ["アソート 頂部帯・笠木・窓枠・ZIPボックス", "RFL−300〜パラペット天端／窓枠 見付60", "外装塗装／アルミ笠木 フッ素樹脂焼付／樹脂サッシ外観色", c["assort"], ""],
             ["外壁 アクセント（約5%）", "玄関まわり 南面 x7,300〜10,900・庇・玄関扉・2FL見切り", "外装塗装／鋼製防犯扉 焼付／アルミ見切り", c["accent"], ""],
             ["塀（RC＋外装塗装）", "H2.0m以上、区間2mごとに5段階の個体差", "微弾性・つや消し。指定範囲 " + c["fence_range"][0] + "〜" + c["fence_range"][1], c["fence"], ""],
-            ["Dotcon+", "駐車場・アプローチ・菜園まわり", "600角・目地10", c["dotcon"], ""],
-            ["コンクリート（指定のない面）", "門柱・目隠し壁・外部階段・ポーチ・基礎・見切り", "RC打放し（撥水クリア）／金ごて・刷毛引き", c["concrete"], ""],
-            ["透水性コンクリート（要施主確認）", "指定のない地面・門前の広場", "粗面・ダミー目地3m", c["porous_concrete"], ""],
-            ["門扉・忍び返し", "電動スライド／人用 H2,000", "アルミ形材 目隠しパネル（アソート色）／スチール黒", c["assort"], ""],
+            ["土間コンクリート", "駐車場（カーポートの下）", "金ゴテ・ほうき目", c["dotcon"], ""],
+            ["コンクリート（指定のない面）", "門柱・外部階段・ポーチ・基礎・見切り", "RC打放し（撥水クリア）／金ごて・刷毛引き", c["concrete"], ""],
+                        ["門扉・忍び返し", "電動スライド／人用 H2,000", "アルミ形材 目隠しパネル（アソート色）／スチール黒", c["assort"], ""],
             ["防草砂利", "外壁まわり 幅1,000", "砕石 5〜13号", c["gravel"], ""]]
     cols = [46, 58, 76, 14, 10]
     bottom = sh.table(12, y, cols, rows, row_h=4.0, h=1.5)
@@ -1752,7 +1627,7 @@ def insect_sheet(h, number):
     """外構の防虫計画（照明の色・向き・時間、たまり水、建物まわり）。"""
     import services as SV
     el = h.spec["exterior_lighting"]
-    sh = frame(h, number, "外構照明・防虫計画図", 500)
+    sh = frame(h, number, "外構照明・防虫計画図", 200)
     t = fit(h, sh, (110, 158))
     site_base(h, sh, t, contours=False)
     fence_draw(h, sh, t)
@@ -1760,9 +1635,8 @@ def insect_sheet(h, number):
     ap = h.approach.intersection(h.fence_poly.buffer(-h.fence_t))
     for p in iter_polygons(ap):
         sh.pline(t.pts(p.exterior.coords), "A-PAVE", closed=True)
-    cp, pg = h.carport, h.pergola
+    cp = h.carport
     sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-HIDDEN")
-    sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-HIDDEN")
     # 防草砂利帯（建物まわり 1.0m）
     o = h.outer_dims()
     from shapely.geometry import box as sbox
@@ -1773,14 +1647,11 @@ def insect_sheet(h, number):
         c = t(x, y)
         sh.circle(c, 0.9 * sh.S, "A-FLOOD", lineweight=35)
         sh.line((c[0] - 0.9 * sh.S, c[1]), (c[0] + 0.9 * sh.S, c[1]), "A-FLOOD")
-    sh.text(f"外構照明 {len(h.ext_lights)}台（{el['cct']}K・下向き・人感センサー）", t(15500, -9000), 1.6, "A-TEXT", "MIDDLE_LEFT")
-    sh.text("北側（水路側）は照明なし", t(-10000, 33000), 1.6, "A-TEXT", "MIDDLE_CENTER")
+    sh.text(f"外構照明 {len(h.ext_lights)}台（{el['cct']}K・下向き・人感センサー）", t(1500, -13300), 1.6, "A-TEXT", "MIDDLE_LEFT")
+    sh.text("隣地側（西・北・東）は照明を塀の内側・下向きに限る", t(h.W / 2, h.D + 2400), 1.6, "A-TEXT", "MIDDLE_CENTER")
     sh.text("建物まわり 防草砂利帯 幅1.0m", t(h.W / 2, o[3] + 2500), 1.5, "A-TEXT", "MIDDLE_CENTER")
-    tk = h.tank
-    sh.rect(*t(tk[0], tk[1]), *t(tk[2], tk[3]), "A-DRAIN")
-    sh.text("貯留槽（密閉・防虫網）", t((tk[0] + tk[2]) / 2, tk[3] + 1500), 1.5, "A-TEXT", "MIDDLE_CENTER")
     sh.north_arrow(sh.P(205, 60), 6, rot=h.facade_az)
-    sh.view_title("外構照明・防虫計画図", "1:500", (18, 22))
+    sh.view_title("外構照明・防虫計画図", "1:200", (18, 22))
     rows = [["項目", "虫を寄せない・発生させない工夫"]] + [list(r) for r in SV.INSECT]
     sh.text("防虫の工夫", (222, 271), 2.8, "A-TEXT", paper=True)
     y = sh.table(222, 268, [24, 160], rows, row_h=5.2, h=1.8)
@@ -1788,97 +1659,70 @@ def insect_sheet(h, number):
     for n, _ in h.ext_lights:
         k = n.split("（")[0]
         cnt[k] = cnt.get(k, 0) + 1
-    rows = [["器具", "台数", "仕様"]] + [[k, str(v), f"{el['cct']}K・全カットオフ・人感" + ("・H600" if k == "ボラード" else "")] for k, v in cnt.items()]
+    rows = [["器具", "台数", "仕様"]] + [[k, str(v), f"{el['cct']}K・全カットオフ・人感" + ""] for k, v in cnt.items()]
     sh.text("外構照明の器具", (222, y - 6), 2.8, "A-TEXT", paper=True)
     sh.table(222, y - 9, [60, 16, 108], rows, row_h=5.0, h=1.9)
     return sh
 
 
 def gate_detail(h, number):
-    """門まわり詳細図: 門の後退・ゴミ収集ボックスと目隠し壁・道路からの視線。"""
-    import sightshade as SS
+    """門まわり詳細図（v5.6）: 門の後退・人用／車用の門扉・ゴミ収集庫（塀の外）・インターホン・宅配ボックス・カメラ。"""
     ex = h.spec["exterior"]
-    gb, gs = ex["garbage_box"], ex["garbage_screen"]
-    sh = frame(h, number, "門まわり詳細図（ゴミ収集ボックス）", 100)
-    t = T(sh, (7000, -33500), (22, 100))
-    view = sbox(7000, -33500, 27500, -18000)
+    gb = ex["garbage_box"]
+    sh = frame(h, number, "門まわり詳細図（ゴミ収集庫）", 100)
+    view = sbox(-3000, -13500, 16800, -3000)
+    t = T(sh, (-3000, -13500), (22, 100))
     for (a, b, k), c in zip(h.site_edges, h.edge_class):
         seg = LineString([a, b]).intersection(view)
         if not seg.is_empty:
             for g in getattr(seg, "geoms", [seg]):
                 sh.pline(t.pts(g.coords), "A-SITE", lineweight=25)
-    road = [e for e, c in zip(h.site_edges, h.edge_class) if c == "南側道路"][0]
-    sh.text("南側道路（幅員 7.4m）", t(17000, -33000), 2.4, "A-TEXT", "MIDDLE_CENTER")
-    # 舗装・カーポート・アプローチ
-    for geom, lay in ((h.dotcon.intersection(view), "A-PAVE"), (h.approach.intersection(h.fence_poly.buffer(-h.fence_t)).intersection(view), "A-PAVE")):
-        for p in iter_polygons(geom):
-            sh.pline(t.pts(p.exterior.coords), lay, closed=True)
+    sh.text("門の辺（外側の条件は未設定）", t(7000, -13200), 2.4, "A-TEXT", "MIDDLE_CENTER")
+    for geom in (h.dotcon.intersection(view), h.approach.intersection(h.fence_poly.buffer(-h.fence_t)).intersection(view)):
+        for p_ in iter_polygons(geom):
+            sh.pline(t.pts(p_.exterior.coords), "A-PAVE", closed=True)
     cp = h.carport
-    sh.rect(*t(cp[0], cp[1]), *t(cp[2], -18000), "A-HIDDEN")
+    sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-HIDDEN")
     for st in h.stalls:
-        sh.rect(*t(st[0], st[1]), *t(st[2], -18100), "A-VIS")
-    sh.text("3台用ソーラーカーポート（北へ続く）", t((cp[0] + cp[2]) / 2, cp[1] + 1200), 2.2, "A-TEXT", "MIDDLE_CENTER")
-    # 塀・門扉
+        sh.rect(*t(st[0], st[1]), *t(st[2], st[3]), "A-VIS")
+    sh.text("3台用ソーラーカーポート", t((cp[0] + cp[2]) / 2, cp[3] - 600), 2.2, "A-TEXT", "MIDDLE_CENTER")
     fence_draw(h, sh, t, clip=view)
     for name, a, b in h.gates[:2]:
-        sh.text(name, t((a[0] + b[0]) / 2, a[1] + 700), 2.2, "A-TEXT", "MIDDLE_CENTER")
-    # 目隠し壁・ボックス
-    walls = [sbox(*t(r[0], r[1]), *t(r[2], r[3])) for r in h.garbage_screens]
-    sh.hatch_polys(walls)
-    for wpoly in walls:
-        sh.pline(list(wpoly.exterior.coords), "A-CUT", closed=True, lineweight=50)
+        sh.text(f"{name} W{abs(b[0] - a[0]):,.0f}", t((a[0] + b[0]) / 2, a[1] + 700), 2.2, "A-TEXT", "MIDDLE_CENTER")
     x0, y0, x1, y1 = h.garbage_box
     sh.rect(*t(x0, y0), *t(x1, y1), "A-DOOR", lineweight=35)
     sh.line(t(x0, y0), t(x1, y1), "A-DOOR")
     sh.line(t(x0, y1), t(x1, y0), "A-DOOR")
-    sh.text("ゴミ収集ボックス", t((x0 + x1) / 2, y1 + 450), 2.0, "A-TEXT", "MIDDLE_CENTER")
-    # 道路からの視線（ボックスの角へ）。壁に当たる所で止める
-    scr = [sbox(*r) for r in h.garbage_screens] + [ln.buffer(h.fence_t) for ln in h.fence_lines]   # 視線は目隠し壁か塀で止まる
-    for vx, vy in [(7145, road[0][1] - 1500), (10000, road[0][1] - 1500), (14000, road[0][1] - 1500), (19000, road[0][1] - 1500), (23932, -32403)]:
-        for tx in (x0, x1):
-            ln = LineString([(vx, vy), (tx, y0)])
-            hits = [ln.intersection(s_) for s_ in scr]
-            ds = [min(ln.project(Point(c)) for g_ in getattr(g, "geoms", [g]) for c in (g_.exterior.coords if g_.geom_type == "Polygon" else g_.coords))
-                  for g in hits if not g.is_empty]
-            end = ln.interpolate(min(ds)) if ds else Point(tx, y0)
-            sh.line(t(vx, vy), t(end.x, end.y), "A-FLOOD")
-        sh.circle(t(vx, vy), 0.8 * sh.S, "A-FLOOD")
-    gv = SS.garbage_visibility(h)
-    sh.text(f"視線（目の高さ1.5m）: 道路から {gv['n']}地点で判定 → ボックスの一部が見える地点 {len(gv['visible'])}（南東の角から斜めに・判定点16のうち最大{max([p[2] for p in gv['visible']], default=0)}点）", t(7200, -34400), 2.0, "A-LEGAL-TEXT", "TOP_LEFT")
-    for vx, vy, n in gv["visible"]:
-        sh.circle(t(vx, vy), 0.5 * sh.S, "A-LEGAL-TEXT")
-    # 寸法
-    vdim(sh, t, [road[0][1], h.y_gate], 26500)
-    sh.text(f"門の後退 {ex['gate_setback'] / 1000:.1f}m", t(26900, (road[0][1] + h.y_gate) / 2), 1.8, "A-TEXT", "MIDDLE_LEFT")
-    w0, wg = h.garbage_screens[0], h.garbage_screens[-1]
-    hdim(sh, t, [w0[0], x0, x1, w0[2]], w0[1] - 900)
-    vdim(sh, t, [w0[1], w0[3], wg[3], h.y_gate], w0[2] + 900)
-    sh.text(f"出入口 {(h.y_gate - wg[3]) / 1000:.2f}m", t(w0[2] + 1500, (wg[3] + h.y_gate) / 2), 1.6, "A-TEXT", "MIDDLE_LEFT")
+    sh.text("ゴミ収集庫（塀の外・扉は南向き）", t((x0 + x1) / 2 + 1000, y0 - 600), 2.0, "A-TEXT", "MIDDLE_LEFT")
+    db = h.delivery_box
+    sh.rect(*t(db[0], db[1]), *t(db[2], db[3]), "A-DOOR", lineweight=35)
+    sh.text("宅配ボックス（貫通型）", t((db[0] + db[2]) / 2, db[3] + 450), 1.6, "A-TEXT", "MIDDLE_CENTER")
+    ic = h.spec["security"]["intercom_x"]
+    sh.circle(t(ic, h.y_gate - 300), 0.6 * sh.S, "A-DOOR")
+    sh.text("インターホン", t(ic, h.y_gate - 900), 1.5, "A-TEXT", "MIDDLE_CENTER")
+    y_edge = [e for e, c in zip(h.site_edges, h.edge_class) if c == "門の辺"][0][0][1]
+    vdim(sh, t, [y_edge, h.y_gate], 16000)
+    sh.text(f"門の後退 {ex['gate_setback'] / 1000:.1f}m", t(16200, (y_edge + h.y_gate) / 2), 1.8, "A-TEXT", "MIDDLE_LEFT")
+    hdim(sh, t, [x0, x1], y0 - 900)
+    vdim(sh, t, [y0, y1, h.y_gate], x1 + 700)
     hdim(sh, t, [h.gates[1][1][0], h.gates[1][2][0], h.gates[0][1][0], h.gates[0][2][0]], h.y_gate + 1800)
-    # 車両盗難対策: 電動昇降ボラード・カメラ
-    vs = h.spec["vehicle_security"]
-    for bx, by in h.bollards:
-        sh.circle(t(bx, by), vs["bollards"]["d"] / 2, "A-CUT", lineweight=35)
-        sh.hatch_polys([Point(*t(bx, by)).buffer(vs["bollards"]["d"] / 2)], solid=True, color=8)
-    sh.text(f"電動昇降ボラード ×{len(h.bollards)}（門の内側）", t(h.bollards[-1][0] + 600, h.bollards[-1][1]), 1.8, "A-TEXT", "MIDDLE_LEFT")
-    for cx, cy, lab in [(h.gates[1][1][0] - 300, h.y_gate + 400, "CAM"), (h.gates[0][2][0] + 300, h.y_gate + 400, "CAM")]:
+    for cx, cy, lab in [(600, -10500, "CAM"), (14000, -10500, "CAM")]:
         sh.rect(*t(cx - 200, cy - 150), *t(cx + 200, cy + 150), "A-FLOOD")
         sh.text(lab, t(cx, cy + 500), 1.4, "A-FLOOD", "MIDDLE_CENTER")
     sh.view_title("門まわり平面詳細図", "1:100", (18, 22))
-    notes = [("h", "計画の考え方"),
-             ("t", f"南側の門（人用・車両）を道路境界から {ex['gate_setback'] / 1000:.1f}m 後退させ、門の前を車1台分の待避・ゴミ出しのスペースとする（門を開ける間、車が道路に止まらない）"),
-             ("t", f"ゴミ収集ボックス W{gb['w']:,}×D{gb['d']:,}×H{gb['h']:,} を門の外・西の角に、西の塀に沿わせ南の目隠し壁に寄せて置く（壁から{gb['south_gap']}）。扉は東向き。収集作業者は門を通らずに出し入れできる"),
-             ("t", f"ボックスの南に自立目隠し壁（西の塀から X{gs['x_end'] / 1000:.1f}m まで）H{gs['h'] / 1000:.1f}m、東端に北へ {gs['wing'] / 1000:.1f}m の短い袖壁。袖壁と門の塀の間（約{(h.y_gate - h.garbage_screens[-1][3]) / 1000:.2f}m）から出し入れする"),
-             ("t", "正面（南側道路）からは壁しか見えない。南東の角（東側道路の南端付近）から斜めに見ると、袖壁の脇からボックスの一部がわずかに見える（施主了承）"),
-             ("t", "壁は RC（独立基礎）で門・塀と同じ仕上げ。ボックスは金属製の置き型（基礎に固定しない＝建築物に当たらない想定）。中は臭気がこもらないよう上部に通気"),
-             ("t", "防虫: ボックスは密閉型・蓋付き、近くに照明を置かない（収集は日中）"),
-             ("t", "人用門扉は東へ移し（X12.4〜13.6m）、アプローチは門を入ってすぐ西へ寄せ、西の塀沿いを北へ進む"),
+    vs = h.spec["vehicle_security"]
+    notes = [("h", "計画の考え方（v5.6）"),
+             ("t", f"門の線を門の辺から {ex['gate_setback'] / 1000:.1f}m 後退させ、門前にゴミ収集庫・量水器・最終桝を置く（収集は敷地の外から。門を開けない）"),
+             ("t", f"ゴミ収集庫 W{gb['w']:,}×D{gb['d']:,}×H{gb['h']:,} を塀の外（門前）に置く。扉は南向き。目隠し壁・袖壁はいったん廃案"),
+             ("t", f"人用門扉 W{ex['gate_person']:,}（電気錠）は西寄り（X{ex['gate_person_x'][0] / 1000:.1f}〜{ex['gate_person_x'][1] / 1000:.1f}m）。アプローチは西の帯を北へ上がり、玄関ポーチの階段へ"),
+             ("t", f"車用門扉 W{ex['gate_vehicle']:,}（X{ex['gate_vehicle_x'][0] / 1000:.1f}〜{ex['gate_vehicle_x'][1] / 1000:.1f}m）で 3 台を直接出し入れ。門柱・巻取りボックスは門の線の内側"),
+             ("t", "門の線の塀（H2,200・RC）に電気錠・インターホン・貫通型宅配ボックスを組み込む"),
              ("h", "車両盗難対策"),
              ("t", f"門: {vs['gate']}"),
-             ("t", f"電動昇降ボラード {vs['bollards']['n']}本（φ{vs['bollards']['d']}・地上高{vs['bollards']['h']}）を車両門扉の内側に設け、夜間・不在時は上げる。門扉を壊されても車を出せない"),
+             ("t", "電動昇降ボラードはいったん廃案（v5.6）。ほかの対策は下のとおり"),
              ("t", f"駐車: {vs['wheel_stop']}"),
              ("t", f"鍵: {vs['key_box']}（リレーアタック対策）"),
-             ("t", f"監視: {vs['camera']}。{vs['sensor']}。勝手口は廃止し、出入口は南の2か所に限る")]
+             ("t", f"監視: {vs['camera']}。{vs['sensor']}。勝手口は廃止し、出入口は門の 2 か所に限る")]
     side_panel(sh, 250, 270, notes, width=150)
     return sh
 
@@ -1918,62 +1762,34 @@ def _integrated_building(h, sh, t):
 
 
 def _reserve_draw(h, sh, t, foundations=False):
-    """将来ソーラー予約ゾーン RZ（A-PVRES: 外形 DASHED＋細かい点ハッチ）。foundations=True は基礎候補点（□）も描く（A-02Z）。"""
+    """将来ソーラー予約ゾーン RZ（v5.6 いったん廃案。空なら何も描かない）。"""
+    if h.pv_reserve.is_empty:
+        return
     polys = [Polygon(t.pts(p.exterior.coords)) for p in iter_polygons(h.pv_reserve)]
     sh.hatch_polys(polys, layer="A-PVRES", pattern="DOTS", spacing=3.0)
     for q in polys:
         sh.pline(list(q.exterior.coords), "A-PVRES", closed=True)
-    c = h.pv_reserve_a.centroid
-    sh.text(f"将来ソーラー予約ゾーン {h.pv_reserve.area / 1e6:.1f}m²", t(c.x - 2500, c.y + 600), 1.8, "A-PVRES", "MIDDLE_CENTER")
-    sh.text("（塀内面から1.3m・今回は範囲のみ）", t(c.x - 2500, c.y - 600), 1.4, "A-PVRES", "MIDDLE_CENTER")
-    if foundations:
-        for (x, y) in h.pv_reserve_foundations:
-            sh.rect(*t(x - 250, y - 250), *t(x + 250, y + 250), "A-PVRES", lineweight=35)
 
 
 def _integrated_exterior(h, sh, t):
-    """総合配置図の外構: 舗装・カーポート・パーゴラ・菜園・雨水施設・外構照明。小物の位置は _integrated_items が返す。"""
+    """総合配置図の外構（v5.6・4 系統）: 土間・カーポート・アプローチ・ゴミ収集庫・宅配ボックス・外構照明。小物の位置は _integrated_items が返す。"""
     S = sh.S
     hatch = lambda polys: sh.hatch_polys(polys, pattern="NET", spacing=1.0, layer="A-PAVE")
     hatch([Polygon(t.pts(h.dotcon.exterior.coords))])
     sh.pline(t.pts(h.dotcon.exterior.coords), "A-PAVE", closed=True)
-    for p in iter_polygons(h.dotcon_garden):
-        hatch([Polygon(t.pts(p.exterior.coords), [t.pts(r.coords) for r in p.interiors])])
     ap = h.approach.intersection(h.fence_poly.buffer(-h.fence_t))
     for p in iter_polygons(ap):
         sh.pline(t.pts(p.exterior.coords), "A-PAVE", closed=True)
         sh.hatch_polys([Polygon(t.pts(p.exterior.coords))], pattern="ANSI37", spacing=2.5, layer="A-PAVE")
-    fr = h.farm
-    for pl in h.planters:
-        sh.rect(*t(pl[0], pl[1]), *t(pl[2], pl[3]), "A-VIS")
-    pg, cp = h.pergola, h.carport
-    sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-VIS")
+    cp = h.carport
     sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-VIS")
     for st in h.stalls:
         sh.rect(*t(st[0], st[1]), *t(st[2], st[3]), "A-VIS")
-    # 雨水施設
-    tk = h.tank
-    sh.rect(*t(tk[0], tk[1]), *t(tk[2], tk[3]), "A-DRAIN")
-    sh.line(t(tk[0], tk[1]), t(tk[2], tk[3]), "A-DRAIN")
-    for p in h.infil_pits:
-        sh.circle(t(*p), 0.9 * S, "A-DRAIN")
-    for p in h.flap:
-        sh.rect(*t(p[0] - 500, p[1] - 500), *t(p[0] + 500, p[1] + 500), "A-DRAIN")
     for p in h.spec["exterior"]["canopy"]["downpipes"]:
         sh.circle(t(*p), 0.7 * S, "A-DRAIN")
-    # 小物
-    sh.text("ソーラーパーゴラ（日よけ付き菜園）", t((pg[0] + pg[2]) / 2, pg[3] - 1500), 2.0, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("ソーラーカーポート（3台）", t((cp[0] + cp[2]) / 2, cp[3] + 900), 1.8, "A-TEXT", "MIDDLE_CENTER")
-    sh.text(f"雨水貯留槽 {h.spec['exterior']['retention_tank_m3']}m³（密閉・防虫網0.4mm・フラップ弁）", t((tk[0] + tk[2]) / 2, tk[3] + 1000), 1.5, "A-TEXT", "MIDDLE_CENTER")
-    _reserve_draw(h, sh, t)
-    for bx, by in h.bollards:
-        sh.circle(t(bx, by), 0.7 * S, "A-VIS")
+    sh.text("ソーラーカーポート（3台）", t((cp[0] + cp[2]) / 2, cp[3] - 500), 1.8, "A-TEXT", "MIDDLE_CENTER")
     for r in (h.delivery_box, h.garbage_box):
         sh.rect(*t(r[0], r[1]), *t(r[2], r[3]), "A-VIS")
-    for r in h.garbage_screens:
-        sh.hatch_polys([sbox(*t(r[0], r[1]), *t(r[2], r[3]))])
-        sh.rect(*t(r[0], r[1]), *t(r[2], r[3]), "A-FENCE")
-    _planting_draw(h, sh, t)
     _utilities_draw(h, sh, t)
     for _, p in h.ext_lights:                        # 外構照明 ● φ1.2mm
         sh.hatch_polys([Point(*t(*p)).buffer(0.6 * S)], solid=True, color=6, layer="E-EXLT")
@@ -2007,7 +1823,7 @@ def _utilities_draw(h, sh, t, labels=False):
     sl = h.water_sleeve                                             # v4.40 さや管 VU75（アプローチの横断）: 二重線＋両端の点検桝
     for off in (120, -120):
         sh.pline(t.pts(sl.parallel_offset(off, "left" if off > 0 else "right").coords), "E-WATER", lineweight=25)
-    for p in h.spec["utilities"]["water"]["sleeve"]["pits"]:
+    for p in h.spec["utilities"]["water"]["sleeve"].get("pits", []):
         sh.rect(*t(p[0] - 300, p[1] - 300), *t(p[0] + 300, p[1] + 300), "E-WATER", lineweight=35)
     for i, p in enumerate(h.sewer_manholes, 1):
         r = 0.9 * S
@@ -2022,58 +1838,32 @@ def _utilities_draw(h, sh, t, labels=False):
         if labels:
             c = t(*p)
             sh.text(f"雨{i}", (c[0] + 1.3 * S, c[1] + 0.2 * S), 1.4, "A-TEXT", "MIDDLE_LEFT")
-    for p in h.storm_pits:
+    for p in h.storm_finals:                                        # 雨水最終桝（二重丸）
         sh.circle(t(*p), 0.9 * S, "A-DRAIN")
         sh.circle(t(*p), 0.45 * S, "A-DRAIN")
 
 
 def _planting_draw(h, sh, t):
-    """植栽（E-PLNT）: 高木・中木は葉張りの円（高木は中心に点）、低木は波線、地被は点ハッチ。位置は仮置き（要確認）。"""
-    S = sh.S
-    for (x, y), r in h.groundcover:
-        sh.hatch_polys([Polygon(t.pts(Point(x, y).buffer(r, 32).exterior.coords))], pattern="DOTS", spacing=1.6, layer="E-PLNT")
-    for p in h.plants:
-        x, y = p["xy"]
-        sh.circle(t(x, y), p["crown"] / 2, "E-PLNT")
-        if p["kind"] == "高木":
-            sh.hatch_polys([Point(*t(x, y)).buffer(0.4 * S)], solid=True, color=3, layer="E-PLNT")
-        sh.text(p["id"], t(x + p["crown"] / 2 + 250, y), 1.5, "A-TEXT", "MIDDLE_LEFT")
-    ln = h.shrub["line"]
-    n = int(ln.length // 400)
-    pts = []
-    for i in range(n + 1):
-        q = ln.interpolate(min(ln.length, i * 400))
-        pts.append(t(q.x, q.y + (160 if i % 2 else -160)))
-    sh.pline(pts, "E-PLNT")
-    m = ln.interpolate(0.5, normalized=True)
-    sh.text(h.shrub["id"], t(m.x, m.y + 700), 1.5, "A-TEXT", "MIDDLE_CENTER")
+    """植栽は v5.6 でいったん廃案（h.plants は空）。"""
+    return
 
 
 def _integrated_items(h):
     """番号引出しの対象（名称・数量/寸法・詳細図・位置）。位置はモデル値から取る。"""
     ex = h.spec["exterior"]
-    vs = h.spec["vehicle_security"]
     ctr = lambda r: [((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)]
     gb = h.garbage_box
     items = [
-        (f"電動昇降ボラード ×{len(h.bollards)}", f"φ{vs['bollards']['d']}・地上高{vs['bollards']['h']}", "A-02D", list(h.bollards)),
         ("宅配ボックス", f"W{h.delivery_box[2] - h.delivery_box[0]:,.0f}×D{h.delivery_box[3] - h.delivery_box[1]:,.0f}", "A-02D", ctr(h.delivery_box)),
-        ("ゴミ収集ボックス＋目隠し壁", f"W{gb[2] - gb[0]:,.0f}×D{gb[3] - gb[1]:,.0f}、壁H{ex['garbage_screen']['h']:,}", "A-02D", ctr(gb)),
+        ("ゴミ収集庫（塀の外）", f"W{gb[2] - gb[0]:,.0f}×D{gb[3] - gb[1]:,.0f}×H{ex['garbage_box']['h']:,}", "A-02D", ctr(gb)),
         ("人用門扉", f"W{abs(h.gates[1][2][0] - h.gates[1][1][0]):,.0f}（後退{ex['gate_setback'] / 1000:.1f}m）", "A-02D", ctr(h.gates[1][1] + h.gates[1][2])),
-        ("車両門扉", f"W{abs(h.gates[0][2][0] - h.gates[0][1][0]):,.0f} 電動スライド", "A-02D", ctr(h.gates[0][1] + h.gates[0][2])),
-        ("高木 T1・T2（アオダモ）", "H4.0m・葉張り3.0m ×2（仮置き）", "—", [p["xy"] for p in h.plants if p["kind"] == "高木"]),
-        ("量水器（上水）", "□ 門の塀の外面（門前広場）・南側道路から引込（仮置き）", "—", [h.water_meter]),
-        ("管路帯（給水・汚水）", "砂利 W600〜1,200・外せる。Dotcon+ の下を通さない", "A-02Z", [(12200, -18000)]),
+        ("車用門扉", f"W{abs(h.gates[0][2][0] - h.gates[0][1][0]):,.0f} 電動シャッターゲート", "A-02D", ctr(h.gates[0][1] + h.gates[0][2])),
+        ("量水器（上水）", "□ 門前の東（仮置き）", "—", [h.water_meter]),
         ("汚水最終桝", "○× 塩ビφ150 → 公共下水（仮置き）", "—", [h.sewer_final]),
-        ("雨水最終桝", "○ φ150 → 公共雨水（仮置き）", "—", [h.storm_final]),
-        (f"フラップ弁付き排水口 ×{len(h.flap)}", "塀の低位置・逆流防止", "A-02", list(h.flap)),
-        (f"浸透桝 ×{len(h.infil_pits)}", "Dotcon+ 帯・東系統", "A-02", list(h.infil_pits)),
-        (f"縦樋 ×{len(ex['canopy']['downpipes'])}", "西系統→貯留槽・東系統→浸透桝", "A-02", [tuple(p) for p in ex["canopy"]["downpipes"]]),
-        ("防犯カメラ ×2（門）", "赤外線 940nm", "A-02D",
-         [(h.gates[1][1][0] - 300, h.y_gate + 400), (h.gates[0][2][0] + 300, h.y_gate + 400)]),
-        ("屋外蓄電池 OB-1", f"{h.spec['battery']['nominal_kwh']}kWh 級・LFP・施錠キャビネット {len(h.spec['battery']['units'])} 台（カーポート東脇・架台 FGL+{h.spec['battery']['base_z']:,}）", "A-02Z", ctr(h.outdoor_battery()["rect"])),
-        ("将来ソーラー予約ゾーン", f"{h.pv_reserve.area / 1e6:.1f}m²（塀内面から1.3m）", "A-02Z", [(h.pv_reserve_a.centroid.x, h.pv_reserve_a.centroid.y - 2500)]),
-        ("雨水貯留槽（密閉・防虫）", f"{h.spec['exterior']['retention_tank_m3']}m³・パーゴラの下へ移設", "A-02Z", ctr(h.tank)),
+        ("雨水最終桝 ×2", "○ φ150 → 公共雨水（仮置き）", "—", [h.storm_finals[0]]),
+        (f"縦樋 ×{len(ex['canopy']['downpipes'])}", "西系統・東系統 → 雨水最終桝", "A-02", [tuple(p) for p in ex["canopy"]["downpipes"]]),
+        ("防犯カメラ ×2（門）", "赤外線 940nm", "A-02D", [(600, -10500), (14000, -10500)]),
+        ("屋外蓄電池 OB-1", f"{h.spec['battery']['nominal_kwh']}kWh 級・LFP・施錠キャビネット {len(h.spec['battery']['units'])} 台（門の帯の西・架台 FGL+{h.spec['battery']['base_z']:,}）", "A-02X", ctr(tuple(h.spec['battery']['rect']))),
     ]
     kinds = {}
     for name, p in h.ext_lights:
@@ -2115,37 +1905,14 @@ def _integrated_dims(h, sh, t):
 
 
 def _integrated_cliff(h, sh, t):
-    """がけ条例の2H範囲線（水路端から 2×北のがけ高、東側道路境界から 2×東のがけ高）。"""
-    cl = h.spec["site"]["cliff"]
-    out = []
-    for cls, hh, tag in (("水路", cl["north_h"], "水路"), ("東側道路", cl["east_h"], "東側道路")):
-        d = 2 * hh
-        for (a, b, _), c in zip(h.site_edges, h.edge_class):
-            if c != cls:
-                continue
-            seg = LineString([a, b])
-            for side in ("left", "right"):
-                o = seg.parallel_offset(d, side)
-                if h.site.contains(o.interpolate(0.5, normalized=True)):
-                    g = o.intersection(h.site)
-                    for part in getattr(g, "geoms", [g]):
-                        if part.geom_type == "LineString" and part.length > 1000:
-                            sh.pline(t.pts(part.coords), "A-LEGAL")
-                            out.append((tag, d, part))
-                    break
-    seen = set()
-    for tag, d, part in out:                         # 区間ごとに1つ、中央に短い注記
-        if tag in seen:
-            continue
-        seen.add(tag)
-        m = part.interpolate(0.12 if tag == "東側道路" else 0.5, normalized=True)
-        sh.text(f"がけ2H {d / 1000:.1f}m（{tag}から）", t(m.x, m.y), 1.7, "A-LEGAL-TEXT", "MIDDLE_CENTER")
+    """がけ条例の2H範囲線（v5.6 標準仮定敷地 S0 は平坦・がけなしのため何も描かない）。"""
+    return
 
 
 def _integrated_levels(h, sh, t):
     """道路・水路の TP 点（4点）と、建物まわりのレベル注記。"""
     c = h.site.centroid
-    for i in (7, 4, 3, 0):
+    for i in range(len(h.site_pts)):
         x, y = h.site_pts[i]
         dx, dy = c.x - x, c.y - y
         n = math.hypot(dx, dy) or 1
@@ -2154,7 +1921,7 @@ def _integrated_levels(h, sh, t):
         sh.line(t(x2, y2 - 400), t(x2, y2 + 400), "A-SYMB")
         sh.text(f"TP+{tp(h, h.ground(x, y)):.1f}", t(x2, y2 - 1500), 1.5, "A-SYMB", "MIDDLE_CENTER")
     sh.text(f"1FL=GL+{h.fl['1F']:,}／FGL=GL+{h.fgl}", t(h.W + 1800, h.D / 2 + 3200), 1.5, "A-SYMB", "MIDDLE_LEFT")
-    sh.text("設計GL±0（TP+%.1f・南側道路）" % h.gl_tp, t(h.W + 1800, h.D / 2 + 2300), 1.5, "A-SYMB", "MIDDLE_LEFT")
+    sh.text("設計GL±0（TP+%.1f・仮定。平坦）" % h.gl_tp, t(h.W + 1800, h.D / 2 + 2300), 1.5, "A-SYMB", "MIDDLE_LEFT")
 
 
 def _integrated_callouts(h, sh, t, items):
@@ -2225,11 +1992,11 @@ def _integrated_callouts(h, sh, t, items):
 
 def site_integrated(h, number, legal_summary):
     """総合配置・外構統合図（A3 横1枚・S=1:300）: 建物1階切断と外構要素を1枚に統合する。
-    用紙・縮尺: 1:250 では敷地南東（門・ボラード）が表題欄にかかるため 1:300 とした。"""
+    用紙・縮尺: 標準仮定敷地 S0（18.59×28.14m）に合わせ 1:200（v5.6）。"""
     sm = legal_summary
-    sh = frame(h, number, "総合配置・外構統合図", 300)
+    sh = frame(h, number, "総合配置・外構統合図", 200)
     t = fit(h, sh, (131, 165))
-    site_base(h, sh, t, contours=False, margin=3000, roads=True, margin_top=4500, road_avoid=(14, 266, 112, 288), donation=True)
+    site_base(h, sh, t, contours=False, margin=3000, roads=False, margin_top=4500, road_avoid=(14, 266, 112, 288), donation=False)
     _integrated_exterior(h, sh, t)
     fence_draw(h, sh, t)
     _integrated_building(h, sh, t)
@@ -2242,28 +2009,23 @@ def site_integrated(h, number, legal_summary):
         dx, dy = p[0] - c.x, p[1] - c.y
         n = math.hypot(dx, dy) or 1
         sh.text(str(i + 1), t(p[0] + dx / n * 1800, p[1] + dy / n * 1800), 1.5, "A-SYMB", "MIDDLE_CENTER")
-    for cls, txt in (("水路", "水路・北側道路"), ("東側道路", "東側道路"), ("南側道路", "南側道路")):
+    for cls, txt in (("門の辺", "門の辺（南・外側の条件は未設定）"),):
         es = [(LineString([a, b]), a, b) for (a, b, _), c in zip(h.site_edges, h.edge_class) if c == cls]
         ln, a, b = max(es, key=lambda e: e[0].length)
         m = ln.interpolate(0.5, normalized=True)
-        c = h.site.centroid
-        dx, dy = m.x - c.x, m.y - c.y
-        n = math.hypot(dx, dy) or 1
-        sh.text(txt, t(m.x + dx / n * 4000, m.y + dy / n * 4000), 2.0, "A-TEXT", "MIDDLE_CENTER")
+        sh.text(txt, t(m.x, m.y - 1500), 2.0, "A-TEXT", "MIDDLE_CENTER")
     items = _integrated_items(h)
     nb = _integrated_callouts(h, sh, t, items)
     sh.north_arrow(sh.P(364, 268), 6, rot=h.facade_az)
-    sh.view_title("総合配置・外構統合図", "1:300", (18, 280))
+    sh.view_title("総合配置・外構統合図", "1:200", (18, 280))
     # ---- 右欄: 凡例・番号表・注記
     X = 262
     sh.text("凡例", (X, 280), 3.0, "A-TEXT", paper=True)
-    rows = [("A-FENCE", "RC塀 t=150", "fence"), ("A-PAVE", "Dotcon+ 透水舗装", "pave"),
-            ("A-PAVE", "アプローチ（ANSI37）", "ins"), ("A-DRAIN", "雨水施設（貯留槽・浸透桝等）", "line"),
-            ("A-SITE", "敷地境界（新・塀の外面）", "line"), ("A-LEGAL", "がけ条例 2H 範囲", "line"),
+    rows = [("A-FENCE", "RC塀 t=150（H2,200）", "fence"), ("A-PAVE", "土間コンクリート（駐車場）", "pave"),
+            ("A-PAVE", "アプローチ（ANSI37・外せるインターロッキング）", "ins"), ("A-DRAIN", "雨水管・最終桝", "line"),
+            ("A-SITE", "敷地境界（塀の外面）", "line"),
             ("E-EXLT", "外構照明（●）", "line"), ("A-SYMB", "番号丸（下表）", "line"),
-            ("A-ROAD-CW", "車道（#333333）", "cw"), ("A-ROAD-SW", "歩道（#333333・要確認）", "sw"),
-            ("A-DONATE", "寄付地（市へ割譲の提案・要確認）", "don"), ("A-DONATE-BND", "寄付地境界（旧敷地境界）", "line"),
-            ("E-PLNT", "植栽（仮置き・要確認）", "plnt"), ("A-PVRES", "将来ソーラー予約ゾーン（破線＋点）", "line"), ("E-BATT", "屋外蓄電池 OB-1（塗り）", "line"),
+            ("E-BATT", "屋外蓄電池 OB-1（塗り）", "line"),
             ("E-WATER", "上水（給水管・量水器 □）", "line"), ("E-SEWER", "汚水（○×は汚水桝）", "line")]
     cy = legend(sh, X, 276, rows)
     ly = 276 - 4.6 * 6
@@ -2272,12 +2034,11 @@ def site_integrated(h, number, legal_summary):
     tab = [["番号", "名称", "寸法・数量", "詳細図"]] + [[str(i), it[0], it[1], it[2]] for i, it in enumerate(items, 1)]
     sh.text("番号表", (X, cy - 2), 3.0, "A-TEXT", paper=True)
     cy = sh.table(X, cy - 4, [9, 56, 48, 14], tab, row_h=4.4, h=1.8)
-    notes = [("t", f"敷地面積 {sm['site_area']:,.2f}m²（推定）／建築面積 {sm['building_area']:.2f}m²／建ぺい率 {sm['coverage'] * 100:.2f}%（求積は A-01）"),
-             ("t", "植栽・給排水の位置は仮置き（要確認）。引込位置・口径・公共管の深さは上下水道局との協議後に確定"),
+    notes = [("t", f"敷地面積 {sm['site_area']:,.2f}m²（標準仮定敷地 S0）／建築面積 {sm['building_area']:.2f}m²／建ぺい率 {sm['coverage'] * 100:.2f}%（求積は A-01）"),
+             ("t", "給排水の位置は仮置き（要確認）。引込位置・口径・公共管の深さは上下水道局との協議後に確定"),
              ("t", "門まわりの詳細は A-02D。雨水・止水は A-02、外構照明は E-03"),
-             ("t", "がけ2H範囲の線上・内側に塀が入る区間のうち、東側の坂道沿いで道路との段差が2m超となる区間は擁壁兼用塀（令138条・工作物確認申請の対象となる可能性）"),
              ("t", "建物は1階切断（FL+1,100）。破線は屋根（パラペット）・連続庇の外形"),
-             ("t", "敷地境界・道路縁・水路・隣接建物: 国土地理院 基盤地図情報／標高: DEM5A（TP m）")]
+             ("t", "敷地は仮定（S0・平坦・所在不定）。隣地建物は外装面から 2.0m・高さ 6.5m の仮想（影の検討用）")]
     side_panel(sh, X, cy - 4, notes, width=132)
     return sh
 
@@ -2331,7 +2092,7 @@ def security_sheet(h, number):
 def lifestyle_sheet(h, number):
     """Blueprint 型の暮らしへの対応: 寝室の換気（1部屋1人）、睡眠、水、日なたのプランター菜園。"""
     import lifestyle as LS
-    ls, fm = h.spec["lifestyle"], h.spec["farm"]
+    ls = h.spec["lifestyle"]
     sh = frame(h, number, "暮らし方への対応（睡眠・空気・水・菜園）", 1, label="—")
     sh.text("暮らし方への対応 — 睡眠・空気・水・食（菜園）・運動・測定（寝室は1部屋に1人）", (12, 280), 3.6, "A-TEXT", paper=True)
     bv = LS.bedroom_ventilation(h)
@@ -2351,38 +2112,10 @@ def lifestyle_sheet(h, number):
           ("温冷浴", "サウナは設けない（施主判断）")]
     sh.text("(2) 睡眠・水・測定", (12, y - 26), 2.8, "A-TEXT", paper=True)
     y = sh.table(12, y - 29, [24, 158], [["項目", "計画"]] + [list(r) for r in sp], row_h=5.0, h=1.9, pad=6.0)
-    # 菜園
-    fs = LS.farm_sun(h)
-    rows = [["場所", "面積", "直達日射の影損失（年）", "12月", "6月"],
-            ["日なたのプランター菜園（建物の南）", f"植付 {fs['area']:.1f}m²", f"{fs['farm']['direct_loss'] * 100:.1f}%",
-             f"{fs['farm']['by_month'][12] * 100:.0f}%", f"{fs['farm']['by_month'][6] * 100:.0f}%"],
-            ["パーゴラの下（パネル被覆70%）", "—", f"約{fs['under_pergola'] * 100:.0f}%（半日陰）", "—", "—"]]
-    sh.text("(3) 菜園 — 基本はプランター、日当たりで作物を分ける", (200, 271), 2.8, "A-TEXT", paper=True)
-    y2 = sh.table(200, 268, [62, 26, 46, 22, 22], rows, row_h=5.0, h=1.9)
-    y2 = sh.table(200, y2 - 4, [40, 138], [["場所", "向く作物（家庭菜園で育てられるもの）"]] + [list(r) for r in LS.CROPS], row_h=5.0, h=1.9, pad=6.0)
-    # プランターの断面（模式図）
-    sh.text("(4) プランターと床（模式図 1:20）— 床を傷めない置き方", (200, y2 - 6), 2.8, "A-TEXT", paper=True)
-    k = 1 / 20.0
-    for n, (x0p, title, slab) in enumerate(((210, "標準: Dotcon+ の上に脚付きプランター", False), (310, "将来: RC 土間（基礎）の上の農場", True))):
-        by = y2 - 50
-
-        def Q(x, z, x0p=x0p, by=by):
-            return sh.P(x0p + x * k, by + z * k)
-        base = sbox(*Q(0, -150), *Q(1500, 0))
-        sh.hatch_polys([base], pattern="ANSI31" if slab else "NET", spacing=0.8, layer="A-PAVE")
-        sh.rect(*Q(0, -150), *Q(1500, 0), "A-CUT", lineweight=35)
-        for xl in (250, 1150):
-            sh.rect(*Q(xl, 0), *Q(xl + 60, fm["leg"]), "A-VIS")
-        sh.rect(*Q(200, fm["leg"]), *Q(1300, fm["leg"] + fm["planter_h"]), "A-VIS", lineweight=35)
-        sh.rect(*Q(240, fm["leg"] + 60), *Q(1260, fm["leg"] + fm["planter_h"] - 80), "A-HIDDEN")
-        sh.text(title, (x0p, by - 13), 2.0, "A-TEXT", paper=True)
-        sh.text(f"脚で {fm['leg']}mm 浮かせる（土・水が床に触れない）", (x0p, by - 17), 1.7, "A-TEXT", paper=True)
-        sh.text("Dotcon+（透水・水が溜まらない）" if not slab else "RC 土間 t150・勾配1/100・吸水防止材", (x0p, by - 21), 1.7, "A-TEXT", paper=True)
-    side_panel(sh, 200, y2 - 80, [("h", "床（基礎）の劣化を抑える考え方"),
-        ("t", "土・肥料・水を床に直接触れさせない（脚で浮かせ、受け皿は置かない）。コンクリートを傷めるのは、長く湿った状態と肥料の酸・塩分、根の侵入"),
-        ("t", f"将来 RC 土間の上を農場にする場合: {fm['slab_option']}"),
-        ("t", "受け皿・水たまりをつくらない（蚊の発生を防ぐ、E-03）。プランターは底から排水し、水は Dotcon+ に浸透させる"),
-        ("t", "土は購入した培養土を使う（旧店舗跡地の土は検査するまで使わない）")], width=205)
+    sh.text("(3) 菜園・プランター・ソーラーパーゴラは v5.6 でいったん廃案（旧定義は docs/history/site_v55.json）", (200, 271), 2.8, "A-TEXT", paper=True)
+    side_panel(sh, 200, 264, [("t", "屋外の植栽・菜園は計画しない（外構は 2.2m の RC 塀・3 台用ソーラーカーポート・門・塀の外のゴミ収集庫の 4 系統のみ）"),
+        ("t", "将来、室内・テラスでプランターを置く場合は、土・肥料・水を床に直接触れさせない（脚で浮かせ、受け皿は置かない）。コンクリートを傷めるのは、長く湿った状態と肥料の酸・塩分、根の侵入"),
+        ("t", "受け皿・水たまりをつくらない（蚊の発生を防ぐ、E-03）")], width=205)
     return sh
 
 
@@ -2426,63 +2159,6 @@ def seismic_sheet(h, number):
     return sh
 
 
-# ================================================================ 歩行者専用道路 舗装要件（v4.22）
-def donation_sheet(h, number):
-    """A-02Y 歩行者専用道路 舗装要件（提案）A3 1枚: 舗装要件表＋帯の位置図（縮図 1:1000）＋手続きの流れ。
-    市へ割譲する帯の法的扱い・最終の舗装仕様は八王子市との協議で決まる（提案・要確認）。"""
-    d = h.spec["site"]["donation"]
-    sh = frame(h, number, "歩行者専用道路 舗装要件（提案）", 1000, label="1:1000（位置図）")
-    sh.text("歩行者専用道路 舗装要件（市への指定・協議事項の提案）", (15, 280), 3.4, "A-TEXT", paper=True)
-    sh.text(f"{d['label']}　寄付地 約{h.donation_poly.area / 1e6:,.0f}m²（要確認）。帯の座標は赤線の概算（±0.7m）。", (15, 273), 2.0, "A-TEXT", paper=True)
-    rows = [["項目", "提案値", "備考"]] + [list(r) for r in d["pave"]]
-    cy = sh.table(15, 268, [27, 82, 70], rows, row_h=7.0, h=1.8)
-    notes = [("t", "本表は提案であり、寄付（採納）か譲渡か、道路認定・区域変更、歩行者専用道路の指定の可否、舗装の最終仕様は八王子市の道路部局・建築指導課との協議で決まる（すべて要確認）。"),
-             ("t", "採納されない場合は私道（施主所有のまま一般開放、または通路として敷地に戻す）とし、敷地面積を旧境界に戻す選択肢を残す。"),
-             ("t", "塀・基礎・根固めは施主、舗装・側溝・照明・車止め・除草・清掃の区分は協定書で定める（要確認）。")]
-    side_panel(sh, 15, cy - 5, notes, width=176)
-    # ---- 位置図（縮図）
-    x0, y0, x1, y1 = h.site_gross.bounds
-    t = T(sh, ((x0 + x1) / 2, (y0 + y1) / 2), (320, 218))
-    sh.text("位置図（帯の位置）", (268, 281), 2.8, "A-TEXT", paper=True)
-    sh.pline(t.pts(h.gross_edges_pts), "A-DONATE-BND", closed=True)
-    win = sbox(x0 - 4000, y0 - 4000, x1 + 4000, y1 + 4000)
-    for r in h.road_edges:
-        g = LineString(r["pts"]).intersection(win)
-        for part in getattr(g, "geoms", [g]):
-            if part.geom_type == "LineString" and not part.is_empty:
-                sh.pline(t.pts(part.coords), "A-ROAD")
-    donation_draw(h, sh, t, labels=False)
-    sh.pline(t.pts(h.site_pts), "A-SITE", closed=True)
-    fence_draw(h, sh, t)
-    house_outline(h, sh, t, lw=25)
-    for txt, (mx, my) in (("北の歩道・水路", (-2000, 33500)), ("東側道路", (36000, 12000)), ("南側道路", (4000, -49000))):
-        sh.text(txt, t(mx, my), 1.8, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("斜め格子: 寄付地（帯）／破線: 寄付地境界（旧敷地境界）／二点鎖線: 新敷地境界", (268, 177), 1.7, "A-TEXT", paper=True)
-    sh.text("北東角 幅約6.6m（楔形）・東辺 幅2.36〜2.61m・南東角で幅0。北端は北の歩道と、東端は東側道路と接続", (268, 173), 1.7, "A-TEXT", paper=True)
-    sh.north_arrow(sh.P(386, 268), 5, rot=h.facade_az)
-    # ---- 手続きの流れ（すべて要確認）
-    sh.text("手続きの流れ（想定・すべて要確認）", (268, 160), 2.8, "A-TEXT", paper=True)
-    steps = ["事前協議: 八王子市の道路部局・建築指導課（開発許可の対象か、寄付採納の受入基準）",
-             "境界確定測量: 隣地・水路管理者・道路管理者の立会い",
-             "分筆登記（地積測量図）: 帯を別筆にする",
-             "寄付採納（または譲渡）: 道路認定・区域変更・歩行者専用道路の指定の可否",
-             "所有権移転登記・固定資産税の扱い（公衆用道路の非課税申告）",
-             "協定書: 舗装要件・維持管理区分・照明の管理者・鍵の管理"]
-    y = 156
-    for i, s_ in enumerate(steps, 1):
-        sh.rect(*sh.P(268, y - 9), *sh.P(405, y), "G-TABLE")
-        sh.circle(sh.P(274, y - 4.5), 2.6 * sh.S, "A-SYMB")
-        sh.text(str(i), (274, y - 4.5), 2.2, "A-SYMB", "MIDDLE_CENTER", paper=True)
-        for k, line in enumerate(_wrap(s_, 120, 2.0)):
-            sh.text(line, (280, y - 3.2 - k * 3.4), 2.0, "A-TEXT", paper=True)
-        if i < len(steps):
-            sh.line(sh.P(274, y - 9), sh.P(274, y - 12), "A-SYMB")
-            sh.line(sh.P(274, y - 12), sh.P(273, y - 10.6), "A-SYMB")
-            sh.line(sh.P(274, y - 12), sh.P(275, y - 10.6), "A-SYMB")
-        y -= 12
-    return sh
-
-
 # ================================================================ v4.23 ライフライン別紙（A-02Z・A-02Z2）
 def _leader(sh, t, target, pos, text, layer="A-TEXT", h_=1.6, align="MIDDLE_LEFT"):
     """引出し線＋文字。target・pos はモデル座標 mm。"""
@@ -2516,34 +2192,24 @@ def lifeline_sheet(h, number):
     すべて新しい境界の内側に置き、東・北の寄付地には何も入れない。位置・深さはすべて仮置き（要確認）。"""
     ll = h.spec["lifeline"]
     pw = ll["power"]
-    sh = frame(h, number, "ライフライン配置・経路図", 300)
+    sh = frame(h, number, "ライフライン配置・経路図", 200)
     t = fit(h, sh, (131, 165))
-    site_base(h, sh, t, contours=False, margin=3000, roads=True, margin_top=4500, road_avoid=(14, 266, 112, 288), donation=True)
+    site_base(h, sh, t, contours=False, margin=3000, roads=False, margin_top=4500, road_avoid=(14, 266, 112, 288), donation=False)
     fence_draw(h, sh, t)
     house_outline(h, sh, t)
-    pg, cp = h.pergola, h.carport
-    sh.rect(*t(pg[0], pg[1]), *t(pg[2], pg[3]), "A-VIS")
+    cp = h.carport
     sh.rect(*t(cp[0], cp[1]), *t(cp[2], cp[3]), "A-VIS")
-    sh.text("ソーラーパーゴラ 27kWp", t((pg[0] + pg[2]) / 2, pg[3] - 1300), 1.6, "A-TEXT", "MIDDLE_CENTER")
-    sh.text("ソーラーカーポート", t((cp[0] + cp[2]) / 2, cp[3] + 800), 1.5, "A-TEXT", "MIDDLE_CENTER")
-    _integrated_cliff(h, sh, t)
+    sh.text("ソーラーカーポート 10.2kWp", t((cp[0] + cp[2]) / 2, cp[3] - 700), 1.6, "A-TEXT", "MIDDLE_CENTER")
     _utilities_draw(h, sh, t)
-    tk = h.tank
-    sh.rect(*t(tk[0], tk[1]), *t(tk[2], tk[3]), "A-DRAIN")
-    sh.line(t(tk[0], tk[1]), t(tk[2], tk[3]), "A-DRAIN")
-    sh.text("雨水貯留槽 25m³（密閉・防虫網0.4mm・フラップ弁）", t((tk[0] + tk[2]) / 2, tk[3] + 1100), 1.4, "A-TEXT", "MIDDLE_CENTER")
-    _reserve_draw(h, sh, t, foundations=True)
     # ---- 電力・通信・PV
     sh.pline(t.pts(pw["trunk"]), "E-POWER", lineweight=35)
     sh.pline(t.pts(ll["comm"]["line"]), "E-COMM", lineweight=25)
-    sh.pline(t.pts(pw["pv_pergola"]), "E-PV", lineweight=35)
-    sh.pline(t.pts(pw["pv_reserve_spare"]), "E-SPARE", lineweight=25)
     sh.line(t(*pw["entry"]), t(pw["trunk"][0][0], pw["trunk"][0][1]), "E-POWER", lineweight=35)
-    for p in pw["hh"] + [pw["pv_reserve_hh"]]:
+    for p in pw["hh"]:
         sh.rect(*t(p[0] - 450, p[1] - 450), *t(p[0] + 450, p[1] + 450), "E-POWER", lineweight=35)
     sw = pw["switchboard"]
     sh.rect(*t(sw[0], sw[1] - 250), *t(sw[2], sw[1] + 250), "E-POWER", lineweight=50)
-    for nm in ("pergola", "carport"):
+    for nm in ("carport",):
         x, y = pw["pcs"][nm]
         sh.rect(*t(x - 400, y - 400), *t(x + 400, y + 400), "E-PV", lineweight=35)
     for key in ("main", "essential"):
@@ -2552,57 +2218,52 @@ def lifeline_sheet(h, number):
     ob1_draw(h, sh, t)                                                       # v5.4 OB-1（蓄電 PCS 一体）と給電線 battery_feed
     # ---- 番号引出し（番号表は右欄）
     S = sh.S
-    call = [("電力・通信 地中引込点（南側道路の電柱から。電柱位置は要確認）", (15500, -31589), (17700, -31000)),
-            ("引込開閉器盤＋電力量計（門の塀に組込む・下端 FGL+1,200 以上・外面を門前広場へ）", (15500, -27589), (16900, -25800)),
-            ("幹線 PE φ65×2（1本予備）＋通信 別管 φ50×2。駐車場区画1の下を北へ", (14200, -22000), (15900, -22000)),
-            ("HH ハンドホール（曲がり・約30m ごと）", (14200, -14000), (15800, -14000)),
-            ("建物南面で基礎スリーブ（止水）→ 床下ピット → 未割当（1F 東）→ 2F 機械室", (13000, -245), (15600, -1800)),
-            ("PCS（カーポートの柱）", (13000, -19400), (13000, -21200)),
-            ("主分電盤・特定負荷分電盤（2F 機械室）", (12400, 9500), (17500, 10500)),
-            ("屋外蓄電池 OB-1（42kWh 級・LFP・2 台）・ハイブリッド PCS 9.9kW 内蔵。下端 FGL+1,200。給電 PE φ50 → 幹線 HH（通信管と交差 上下 0.3m）", (23375, -16450), (26500, -13000)),
-            ("PCS（パーゴラ東端・屋外）", (-9000, 15000), (-7000, 13500)),
-            ("PV AC 配線 → 西面スリーブ。雨水管と交差（上下 0.3m）", (-4000, 16000), (-2800, 17500)),
-            ("HH（予約ゾーン）と予備管路 PE φ65×2 → パーゴラの溝へ合流", (-9500, 9000), (-8000, 8000)),
-            ("量水器（上水 φ25・門の塀の外面）", (11600, -27950), (11000, -33000)),
-            ("汚水最終桝 汚6（管底 約GL−320・1.5/100 で GL−430）", (10300, -29700), (8600, -33000)),
-            ("さや管 VU75（アプローチの横断）・点検桝 W-1・W-2", (11900, -24950), (6500, -24000)),
-            ("雨水最終桝（汚水と別桝・分流式と仮定）", (11300, -30900), (11300, -33000)),
-            ("雨水貯留槽 25m³（パーゴラの下・密閉・防虫）。越流 → 西の浸透桝2基", ((h.tank[0] + h.tank[2]) / 2, h.tank[1]), ((h.tank[0] + h.tank[2]) / 2, h.tank[1] - 2200))]
+    call = [("電力・通信 地中引込点（門の辺の外の電柱から。電柱位置は要確認）", (2500, -12245), (3600, -13400)),
+            ("引込開閉器盤＋電力量計（門の線の塀に組込む・下端 FGL+1,200 以上・外面を門前へ）", (2500, -10745), (1400, -12300)),
+            ("幹線 PE φ65×2（1本予備）＋通信 別管 φ50×2。西の帯を北へ、建物南の砂利帯を東へ", (2500, -6500), (1000, -6500)),
+            ("HH ハンドホール（曲がり・約30m ごと）", (2500, -7945), (1000, -8900)),
+            ("建物南面で基礎スリーブ（止水）→ 床下ピット → 未割当（1F 東）→ 2F 機械室", (13000, -245), (15200, -1800)),
+            ("PCS（カーポートの柱）", (5545, -10445), (5545, -12000)),
+            ("主分電盤・特定負荷分電盤（2F 機械室）", (4575, 5750), (-1500, 7500)),
+            ("屋外蓄電池 OB-1（42kWh 級・LFP・2 台）・ハイブリッド PCS 9.9kW 内蔵。下端 FGL+1,200。給電 PE φ50 → 幹線 HH（通信管と交差 上下 0.3m）", (3970, -7945), (6900, -6000)),
+            ("量水器（上水 φ25・門の線の塀の外面）", (15600, -11900), (15600, -13300)),
+            ("汚水最終桝 汚6（管底 約GL−320・1.5/100 で GL−430）", (5100, -11900), (5100, -13300)),
+            ("さや管 VU75（門の線の塀の貫通）・点検桝 W-1・W-2", (15600, -10900), (17300, -10900)),
+            ("雨水最終桝 ×2（汚水と別桝・分流式と仮定）", (15300, -11900), (17300, -12500))]
     for i, (txt, tg, bp) in enumerate(call, 1):
         sh.line(t(*tg), t(*bp), "A-SYMB", lineweight=9)
         sh.circle(t(*bp), 1.5 * S, "A-SYMB")
         sh.text(str(i), t(*bp), 1.5, "A-SYMB", "MIDDLE_CENTER")
-    sh.text("ガス引込なし（オール電化）", t(5000, -25000), 1.6, "A-TEXT", "MIDDLE_CENTER")
+    sh.text("ガス引込なし（オール電化）", t(9000, -13300), 1.6, "A-TEXT", "MIDDLE_CENTER")
     sh.north_arrow(sh.P(370, 120), 6, rot=h.facade_az)
-    sh.view_title("ライフライン配置・経路図", "1:300", (18, 280))
+    sh.view_title("ライフライン配置・経路図", "1:200", (18, 280))
     # ---- 右欄: 凡例・管路断面・注記
     X = 262
     sh.text("凡例", (X, 280), 3.0, "A-TEXT", paper=True)
     rows = [("E-POWER", "電力 引込・幹線（地中管路）", "line"), ("E-COMM", "通信 引込（光・別管）", "line"),
-            ("E-PV", "太陽光 AC 配線・PCS", "line"), ("E-SPARE", "予備管路（予約ゾーン→パーゴラ）", "line"),
-            ("E-WATER", "上水", "line"), ("E-SEWER", "汚水", "line"), ("A-DRAIN", "雨水（貯留槽・浸透桝）", "line"),
-            ("A-PVRES", "将来ソーラー予約ゾーン・基礎候補 □", "line"), ("E-BATT", "屋外蓄電池 OB-1", "line"),
-            ("A-DONATE", "寄付地（設備なし）", "don"), ("A-LEGAL", "がけ条例 2H 範囲", "line"),
-            ("A-SITE", "敷地境界（新・塀の外面）", "line")]
+            ("E-PV", "太陽光 AC 配線・PCS", "line"),
+            ("E-WATER", "上水", "line"), ("E-SEWER", "汚水", "line"), ("A-DRAIN", "雨水（最終桝 2 か所）", "line"),
+            ("E-BATT", "屋外蓄電池 OB-1", "line"),
+            ("A-SITE", "敷地境界（塀の外面）", "line")]
     cy = legend(sh, X, 276, rows)
     sh.text("管路断面（模式・縮尺なし）", (X, cy - 1), 2.2, "A-TEXT", paper=True)
     cy -= 6
-    cy = _section_box(sh, X, cy, 64, 30, "① 門前（x=14,200）",
+    cy = _section_box(sh, X, cy, 64, 30, "① 門前（x=2,500）",
                       [("電力φ65×2", 0.6, 0.30, 65, "E-POWER"), ("通信φ50×2", 0.6, 0.65, 50, "E-COMM")],
-                      ["電力と通信 水平 0.3m（同溝・別管）", "上水は門の西 x11,600 から管路帯へ（④）"])
+                      ["電力と通信 水平 0.3m（同溝・別管）", "上水は門前の東 x15,600 から東の帯へ（④）"])
     cy -= 2
-    cy = _section_box(sh, X, cy, 64, 30, "② 駐車場下（Dotcon+ 路盤の下）",
+    cy = _section_box(sh, X, cy, 64, 30, "② 駐車場下（土間コンクリートの下）",
                       [("電力φ65×2", 0.6, 0.35, 65, "E-POWER"), ("通信φ50×2", 0.6, 0.65, 50, "E-COMM")],
                       ["重量物の圧力を受ける場所は 0.6m 以上（管路式・要確認）"])
     cy -= 2
-    cy = _section_box(sh, X, cy, 64, 30, "③ 西の庭（雨水管との交差）",
+    cy = _section_box(sh, X, cy, 64, 30, "③ 西の帯（雨水管との交差）",
                       [("PV電力", 0.6, 0.30, 65, "E-PV"), ("雨水φ150", 0.9, 0.70, 150, "A-DRAIN")],
                       ["交差は上下 0.3m 以上（要確認）"])
     sh.text("番号表", (332, 280), 3.0, "A-TEXT", paper=True)
     yt = sh.table(332, 276, [8, 66], [["番号", "内容（位置・深さは仮置き・要確認）"]] + [[str(i), c[0]] for i, c in enumerate(call, 1)], row_h=4.4, h=1.7)
-    _section_box(sh, 332, yt - 6, 64, 30, "④ 管路帯（x=12,200）",      # v4.40: 表題欄を避けて番号表の下に置く
+    _section_box(sh, 332, yt - 6, 64, 30, "④ 管路帯（東 x=15,600）",      # v4.40: 表題欄を避けて番号表の下に置く
                  [("上水φ25", 0.45, 0.50, 25, "E-WATER")],
-                 ["砂利 W1,200（アプローチと駐車場の間）", "横断はさや管 VU75（W-1〜W-2）"])
+                 ["砂利 W600（東の帯・外せる）", "塀の貫通はさや管 VU75（W-1〜W-2）"])
     return sh
 
 
@@ -2611,15 +2272,15 @@ LIFELINE_STANDARDS = [
     ["地中電線 埋設深さ（直接埋設）", "重量物の圧力を受ける場所 1.2m、その他 0.6m", "電気設備技術基準の解釈 第120条（改正の有無 要確認）", "管路式とし、駐車場下 0.6m 以上・その他 0.3m 以上（管路式の値は要確認）。安全側に一律 0.6m"],
     ["地中電線と弱電流電線の離隔", "低圧・高圧 0.3m", "電技解釈 第125条（要確認）", "0.3m（同溝・別管）"],
     ["地中電線と水道管・下水管", "規定値は要確認。内線規程の推奨 0.3m 程度（推定）", "内線規程（要確認）", "水平 0.3m 以上、交差は上下 0.3m"],
-    ["給水管の土被り（宅地内）", "0.3m 以上（車両部 0.6m、推定）", "東京都水道局 給水装置工事設計施工指針（八王子市域は都水道。要確認）", "0.45m（凍結深 約0.2〜0.3m 推定）。建物の手前 1.0m は 0.3m＋保護板。Dotcon+ の下を通さない（v4.40）"],
+    ["給水管の土被り（宅地内）", "0.3m 以上（車両部 0.6m、推定）", "給水装置工事設計施工指針（所管の水道事業者。要確認）", "0.45m（凍結深 約0.2〜0.3m 推定）。建物の手前 1.0m は 0.3m＋保護板。Dotcon+ の下を通さない（v4.40）"],
     ["量水器の位置", "宅地内・道路境界の近く・検針と交換が容易", "同上（要確認）", "門の塀の外面（門前広場）。境界から約3.6m・門を開けずに検針"],
     ["排水管 勾配", "1/100 以上（やむを得ない場合を除く）", "下水道法施行令 第8条", "汚水 φ150 出口〜汚2 2/100、以降 1/100（1.5/100 を推奨、要確認）。最終桝の管底 約GL−320（1.5/100 で 約GL−430）。建物出口は基礎立上り GL+100"],
     ["排水管 最小管径", "汚水 100mm 以上（排水人口による）", "施行令 第8条（要確認）", "φ150"],
     ["桝の間隔", "管内径の120倍以下（φ150 で18m）、起点・曲がり・合流に設置", "施行令 第8条", "最大 9.1m（適合）"],
     ["汚水桝と雨水桝", "法定値なし（推定: 1.0m 以上・別系統）", "市の排水設備基準（要確認）", "1.6m"],
-    ["最終桝", "境界から1m 以内（推定）", "八王子市 排水設備（要確認）", "約1.9m（ゴミ置きの目隠し壁の北。要確認）"],
+    ["最終桝", "境界から1m 以内（推定）", "所管の排水設備基準（要確認）", "約1.5m（門の線の内側、門前に置く。要確認）"],
     ["系統連系（逆潮流なし）", "低圧連系は 50kW 未満。逆潮流なしは逆電力継電器（RPR）等が要る", "電技解釈 第8章（第227条ほか）・系統連系規程 JEAC 9701（要確認）", "売電しない。受電点の CT で PCS を負荷追従制御・RPR で停止。PCS 合計 39.4kW（PV 29.5＋蓄電 9.9。v5.4 は 35.4kW、v5.2 は 49.5kW）。小規模事業用電気工作物の届出・使用前自己確認（要確認）"],
-    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・東京都火災予防条例（閾値・条番号とも要確認）", "屋外 42kWh 級（21kWh 級×2・架台 FGL+1,200）→ 20kWh 超の届出・位置構造（離隔・認証品の緩和）を八王子消防署と事前協議。建物から約 17m、カーポートから 1.0m"],
+    ["蓄電池の届出・離隔", "定格 10kWh 超で届出・位置構造基準（従前 4,800Ah・セル）。20kWh 超で不燃区画等の可能性", "対象火気省令（令和5年改正）・所管の火災予防条例（閾値・条番号とも要確認）", "屋外 42kWh 級（21kWh 級×2・架台 FGL+1,200）→ 20kWh 超の届出・位置構造（離隔・認証品の緩和）を所管の消防署と事前協議。建物から約 17m、カーポートから 1.0m"],
     ["蓄電池（建築基準法）", "建築設備（法2条3号）。専用の離隔規定は見当たらない（要確認）", "—", "屋外設置のため区画は設けない（v5.4・v5.5。屋内の電池は MC-9 の内蔵電池のみ）。浸水対策で架台は下端 FGL+1,200"],
     ["排煙の予備電源", "30分以上", "令126条の3（告示の適合は要確認）", "特定負荷に排煙機"],
 ]
@@ -2658,7 +2319,7 @@ def lifeline_tables(h, number):
     W, H_ = 38, 9
     cx = [X0, X0 + 45, X0 + 90, X0 + 135]
     r1, r2, r3 = 276, 259, 242
-    _flow_box(sh, cx[0], r1, W, H_, "配電線（南側道路・地中引込）")
+    _flow_box(sh, cx[0], r1, W, H_, "配電線（門の辺の外・地中引込）")
     _flow_box(sh, cx[1], r1, W, H_, "引込開閉器盤＋電力量計（門の塀）")
     _flow_box(sh, cx[2], r1, W, H_, "主分電盤（2F 機械室）・CT・RPR")
     _flow_box(sh, cx[3], r1, W, H_, "一般負荷（照明・空調・IH ほか）")
@@ -2673,13 +2334,9 @@ def lifeline_tables(h, number):
     _flow_box(sh, cx[3], r3, W, H_, "特定負荷: 排煙機・排水ポンプ・冷蔵庫・通信警備・照明・HP空調1系統・給湯・IH1口")
     _flow_line(sh, [(cx[2] + W / 2, r2 - H_), (cx[2] + W / 2, r3)])
     _flow_line(sh, [(cx[2] + W, r3 - 4.5), (cx[3], r3 - 4.5)])
-    _flow_box(sh, cx[0], r2, W, H_, "PCS パーゴラ 27.1kWp→20kW（屋外・出力制御）", "E-PV")
     _flow_box(sh, cx[1], r2, W, H_, "PCS カーポート 10.2kWp→9.5kW（柱）", "E-PV")
-    _flow_box(sh, cx[0], r3, W, H_, "予約ゾーン 41.0kWp（将来。PCS は合計 49.5kW の範囲で過積載）", "E-PV", dashed=True)
     bus = r1 - H_ - 4
-    _flow_line(sh, [(cx[0] + W / 2, r2), (cx[0] + W / 2, bus), (cx[2] + W / 2, bus)], "E-PV", arrow=False)
-    _flow_line(sh, [(cx[1] + W / 2, r2), (cx[1] + W / 2, bus)], "E-PV", arrow=False)
-    _flow_line(sh, [(cx[0] + W / 2, r3), (cx[0] + W / 2, r2 - H_)], "E-SPARE", arrow=False)
+    _flow_line(sh, [(cx[1] + W / 2, r2), (cx[1] + W / 2, bus), (cx[2] + W / 2, bus)], "E-PV", arrow=False)
     sh.text("平常時は逆潮流なし（売電しない）: 受電点の CT で PV・蓄電 PCS を負荷追従制御、逆電力で RPR が停止。", (X0, r3 - H_ - 4), 1.6, "A-TEXT", paper=True)
     sh.text("商用停電時は蓄電 PCS が自立出力に切り替え、特定負荷だけに給電し、PV が充電", (X0, r3 - H_ - 7), 1.6, "A-TEXT", paper=True)
     # ---- 蓄電容量表（v5.4: OB-1 の自立時間。7 日分は参考）
@@ -2701,8 +2358,8 @@ def lifeline_tables(h, number):
              ("t", f"12月に太陽光で毎日充電する場合（日射は年の5.5%・曇天は平均の20%、推定）。D モード: 全体 平均日 {fmt(a[('D', 'now')]['avg'])}・曇天 {fmt(a[('D', 'now')]['cloudy'])}、カーポートのみ 平均日 {fmt(a[('D', 'carport')]['avg'])}・曇天 {fmt(a[('D', 'carport')]['cloudy'])}。防災モード C: 全体 平均日 {fmt(a[('C', 'now')]['avg'])}・曇天 {fmt(a[('C', 'now')]['cloudy'])}。")]
     yy = side_panel(sh, X0, yy - 4, notes, width=176)
     sh.text("要確認（追加）", (X0, yy - 1), 2.4, "A-TEXT", paper=True)
-    chk = ["1 南側道路の電柱・通信柱・公共汚水/雨水桝・配水管の位置と深さ、分流式か", "2 地中電線の埋設深さ（電技解釈120条の改正）と離隔", "3 東京都水道局の土被り・量水器位置",
-           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 屋外蓄電池（42kWh・20kWh 超）の火災予防条例上の閾値・届出・離隔（八王子消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 39.4kW（蓄電 PCS を含むか）",
-           "7 地上置きパネルの建築物該当性", "8 MC-9（排煙用予備電源盤）の認定品・容量", "9 ジム機器の移動の了承（施主）", "10 現地の浸透試験（雨水貯留槽の要否）"]
+    chk = ["1 門の辺の外の電柱・通信柱・公共汚水/雨水桝・配水管の位置と深さ、分流式か", "2 地中電線の埋設深さ（電技解釈120条の改正）と離隔", "3 所管の水道事業者の土被り・量水器位置",
+           "4 排水管 φ150 の勾配（1/100 か 1.5/100）", "5 屋外蓄電池（42kWh・20kWh 超）の火災予防条例上の閾値・届出・離隔（所管の消防署）", "6 逆潮流なしの系統連系（RPR・単独運転検出）と電気事業法の区分、PCS 合計 39.4kW（蓄電 PCS を含むか）",
+           "7 カーポートの建築物該当性", "8 MC-9（排煙用予備電源盤）の認定品・容量", "9 ジム機器の移動の了承（施主）", "10 現地の浸透試験（雨水貯留槽の要否）"]
     side_panel(sh, X0, yy - 6, [("t", "　".join(chk))], width=176)
     return sh

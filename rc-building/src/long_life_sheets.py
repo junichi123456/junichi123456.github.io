@@ -321,7 +321,7 @@ def energy_ll_sheet(h, number):
     total = sum(h.floor_area(f) for f in h.floors)
     sh.text("(5) 住宅版プログラムの入力表（案）", (X, y - 12), 2.4, "A-TEXT", paper=True)
     rows = [["入力項目", "値"],
-            ["地域区分", "6（八王子）"],
+            ["地域区分", "6（仮定・所在不定）"],
             ["床面積", f"合計 {total:,.1f}m²。主たる居室（LDK・キッチン）{main:.1f}m²・その他の居室 {hab:.1f}m²・非居室 {total - main - hab:.1f}m²（h.rooms の habitable で集計）"],
             ["外皮", f"部位・U（壁 {PF.U['wall']}・屋根 {PF.U['roof']}・床 {PF.U['floor']}・窓 {PF.U['window']}・ドア {PF.U['door']}）・ψ・η は (1)(2)"],
             ["暖冷房", "ダクト式セントラル空調（2 系統）"],

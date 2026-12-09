@@ -49,7 +49,10 @@ def local_to_enu(h, x_mm, y_mm):
 
 def enu_to_lonlat(h, e, n):
     """局所 ENU m → (経度, 緯度)。origin_latlon 基準の局所近似（敷地 200m 内で誤差 1cm 未満）。"""
-    lat0, lon0 = h.gsi["meta"]["origin_latlon"]
+    ll = h.gsi["meta"].get("origin_latlon")
+    if not ll:
+        raise ValueError("origin_latlon なし（標準仮定敷地 S0・所在不定。経緯度は定義しない）")
+    lat0, lon0 = ll
     R = 6378137.0
     dlat = n / R
     dlon = e / (R * math.cos(math.radians(lat0)))

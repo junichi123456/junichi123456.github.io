@@ -171,15 +171,15 @@ def build_cfg(h, spec, args, assets, out_dir):
         cut["cam_mm"] = [x, y, z]
         cuts.append(cut)
     # プランター（植物は Blender 側で作る）。建物座標 m のまま渡し、段階2 でオブジェクトの変換（真北への回転）を与える
-    fm = spec["farm"]
-    pg = spec["exterior"]["solar_pergola"]
-    x0, y0, x1, y1 = h.pergola
-    zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), h.fgl)
-    planters = []
-    for b in h.garden_beds:
-        planters.append(dict(rect=[v / S for v in b], soil_z=(zb + fm["leg"] + fm["planter_h"] - 50) / S, height=0.30, kind="shade"))
-    for b in h.planters:
-        planters.append(dict(rect=[v / S for v in b], soil_z=(h.fgl + 20 + fm["leg"] + fm["planter_h"] - 50) / S, height=0.45, kind="sun"))
+    planters = []                                    # v5.6: 菜園・パーゴラは廃案（planters は空）。旧定義は docs/history/site_v55.json
+    fm = spec.get("farm")
+    if fm and h.pergola is not None:
+        x0, y0, x1, y1 = h.pergola
+        zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), h.fgl)
+        for b in h.garden_beds:
+            planters.append(dict(rect=[v / S for v in b], soil_z=(zb + fm["leg"] + fm["planter_h"] - 50) / S, height=0.30, kind="shade"))
+        for b in h.planters:
+            planters.append(dict(rect=[v / S for v in b], soil_z=(h.fgl + 20 + fm["leg"] + fm["planter_h"] - 50) / S, height=0.45, kind="sun"))
     # 夕景: 室内の灯り（窓の 0.8m 内側、窓より 0.4m 大きい発光面）
     e = h.t / 2 + h.ins
     hour = 19 + 10 / 60

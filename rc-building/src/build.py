@@ -66,7 +66,6 @@ def main():
         hs.exterior_plan(h, "A-02"),
         hs.gate_detail(h, "A-02D"),
         hs.site_integrated(h, "A-02X", sm),
-        hs.donation_sheet(h, "A-02Y"),
         hs.lifeline_sheet(h, "A-02Z"),
         hs.lifeline_tables(h, "A-02Z2"),
         hs.floor_plan(h, "1F", "A-03"),
@@ -91,8 +90,12 @@ def main():
             index.append(dict(number=s.number, title=s.title, scale=s.scale_label,
                               dxf=f"dist/dxf/{s.number}.dxf", png=f"dist/png/{s.number}.png"))
             print("sheet", s.number, s.title)
-    export_glb(h, dist / "model.glb")
-    export_glb(h, dist / "model_interior.glb", interior=True)         # 内装CG 用（家具・天井・床仕上げ・内壁仕上げ・扉・照明器具）。ビューアは model.glb のまま
+    try:
+        export_glb(h, dist / "model.glb")
+        export_glb(h, dist / "model_interior.glb", interior=True)         # 3D 生成環境（三角分割エンジン）がない場合は既存 GLB を残し stale とする（v5.6）
+    except Exception as e:                      # noqa: BLE001
+        print(f"警告: GLB を書き出せませんでした（既存を残す・stale）: {type(e).__name__}: {e}")
+    # 内装CG 用（家具・天井・床仕上げ・内壁仕上げ・扉・照明器具）。ビューアは model.glb のまま
     write_report(rows, sm, dist)
     (dist / "index.json").write_text(json.dumps(dict(sheets=index, summary={k: round(v, 3) for k, v in sm.items()},
                                                      checks=rows), ensure_ascii=False, indent=1), encoding="utf-8")

@@ -174,7 +174,7 @@ def test_unspecified_is_concrete():
                 assert mk.startswith("concrete"), (bx.tag, mk)
                 n += 1
             assert mk in sp["materials"], (bx.tag, mk)     # STYLE のフォールバックに落ちていない
-    assert n >= 5
+    assert n >= 3      # v5.6: 外構の壁が塀・ゴミ収集庫・外部階段だけになったため 5→3
     js = glb_json(glb_path())
     groups_ext = ("外構", "門扉", "忍び返し", "ボラード", "外構照明", "防犯カメラ", "ソーラーパーゴラ", "カーポート", "菜園", "RC塀", "道路", "水路", "地形")
     for nd in js["nodes"]:

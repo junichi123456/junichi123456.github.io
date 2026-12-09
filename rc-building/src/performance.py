@@ -9,7 +9,7 @@ import math
 
 # ------------------------------------------------------------------ 条件
 CLIMATE = dict(
-    name="八王子（地域区分6）",
+    name="地域区分6（仮定・東京近郊の代表値）",
     t_win=-4.0, t_sum=34.0,            # 設計外気温 ℃
     x_win=2.0, x_sum=19.5,             # 設計外気 絶対湿度 g/kg
     hdd=2300.0,                        # 暖房デグリーデー（基準19℃・K·日）
@@ -199,11 +199,15 @@ def energy(h, hl):
     c = CLIMATE
     need_kwp = total / c["pv_yield"]
     need_kwp_margin = total * 1.2 / c["pv_yield"]          # 経年劣化・天候変動の余裕 20%
-    pg = h.spec["exterior"]["solar_pergola"]
-    x0, y0, x1, y1 = pg["rect"]
-    pergola_area = (x1 - x0) * (y1 - y0) / 1e6
-    panel_area = pergola_area * pg["coverage"]
-    kwp_per_m2 = pg["module_kwp_per_m2"]
+    pg = h.spec["exterior"].get("solar_pergola")          # v5.6 廃案（なければ 0）
+    if pg:
+        x0, y0, x1, y1 = pg["rect"]
+        pergola_area = (x1 - x0) * (y1 - y0) / 1e6
+        panel_area = pergola_area * pg["coverage"]
+        kwp_per_m2 = pg["module_kwp_per_m2"]
+    else:
+        pergola_area = panel_area = 0.0
+        kwp_per_m2 = h.spec["exterior"]["carport"]["kwp_per_m2"]
     pg_kwp = panel_area * kwp_per_m2
     cp = h.spec["exterior"]["carport"]
     cp_area = cp["w"] * cp["d"] / 1e6
@@ -211,29 +215,25 @@ def energy(h, hl):
     import sightshade as SS
     sh = SS.pv_shading(h)
     # 方位補正: パネルは建物の軸に合わせて南面方位 facade_az を向く
-    f_pg = SS.annual_poa(pg["tilt"], h.facade_az) / SS.annual_poa(pg["tilt"], 0.0)
+    f_pg = SS.annual_poa(pg["tilt"], h.facade_az) / SS.annual_poa(pg["tilt"], 0.0) if pg else 1.0
     f_cp = SS.annual_poa(3, h.facade_az) / SS.annual_poa(3, 0.0)
-    pg_gen = pg_kwp * c["pv_yield"] * f_pg * (1 - sh["pergola"]["loss"])
+    pg_gen = pg_kwp * c["pv_yield"] * f_pg * (1 - sh["pergola"]["loss"]) if pg else 0.0
     cp_gen = cp_kwp * c["pv_yield"] * f_cp * (1 - sh["carport"]["loss"])
     # 参考: 架台全面をパネルで覆った場合との差（被覆率による減少分）
     full_kwp = pergola_area * kwp_per_m2
     coverage_deficit = (full_kwp - pg_kwp) * c["pv_yield"]
-    shade_deficit = pg_kwp * c["pv_yield"] * sh["pergola"]["loss"]
+    shade_deficit = pg_kwp * c["pv_yield"] * sh["pergola"]["loss"] if pg else 0.0
     pv_kwp = pg_kwp + cp_kwp
-    need_area = need_kwp_margin / kwp_per_m2 / pg["coverage"]
+    need_area = need_kwp_margin / kwp_per_m2 / (pg["coverage"] if pg else 1.0)
     # 非常時（停電）の蓄電池
     smoke_fan = 2 * (120 / 60 * 400 / 0.5) / 1000           # kW（120m³/分・400Pa・効率0.5）×2台
     backup = dict(smoke=smoke_fan * 0.5, pump=0.75 * 6, base=0.4 * 24)
     battery = sum(backup.values())
     # v4.23 予約ゾーン RZ（拡張後）。影の損失は spec の推定値（sightshade での再計算は未実施）
-    pr = h.spec["pv_reserve"]
-    rz_kwp = h.pv_reserve.area / 1e6 * pr["coverage"] * pr["module_kwp_per_m2"]
-    rz_a_kwp = h.pv_reserve_a.area / 1e6 * pr["coverage"] * pr["module_kwp_per_m2"]
-    rz_gen = rz_kwp * c["pv_yield"] * (1 - pr["shade_loss"])
-    rz_a_gen = rz_a_kwp * c["pv_yield"] * (1 - pr["shade_loss"])
+    rz_kwp = rz_a_kwp = rz_gen = rz_a_gen = 0.0           # v5.6 予約ゾーンは廃案
     return dict(items=items, total=total, need_kwp=need_kwp, rz_kwp=rz_kwp, rz_gen=rz_gen, rz_a_kwp=rz_a_kwp, rz_a_gen=rz_a_gen,
                 pv_kwp_ext=pv_kwp + rz_kwp, pv_gen_ext=pg_gen + cp_gen + rz_gen, need_kwp_margin=need_kwp_margin, pergola_area=pergola_area,
-                panel_area=panel_area, coverage=pg["coverage"], pv_kwp=pv_kwp, pv_gen=pg_gen + cp_gen, need_area=need_area,
+                panel_area=panel_area, coverage=(pg["coverage"] if pg else 0.0), pv_kwp=pv_kwp, pv_gen=pg_gen + cp_gen, need_area=need_area,
                 pg_kwp=pg_kwp, pg_gen=pg_gen, cp_area=cp_area, cp_kwp=cp_kwp, cp_gen=cp_gen, shade=sh,
                 coverage_deficit=coverage_deficit, shade_deficit=shade_deficit, f_pg=f_pg, f_cp=f_cp,
                 kwp_per_m2=kwp_per_m2, smoke_fan=smoke_fan, backup=backup, battery=battery)
@@ -332,13 +332,13 @@ def self_consumption(h, en, bs=None, eol=False, **over):
     eff = b["eff"]
     reserve = b["reserve_kwh"]                                  # spec reserve_kwh（v5.5 21kWh＝50%。v5.4 は 4.8kWh＝30%、v5.2 は C モード 7 日分）
     band = over.get("band", max(0.0, b["nominal_kwh"] * b["dod"] * (b["soh_eol"] if eol else 1.0) - reserve))
-    tilt_pg = h.spec["exterior"]["solar_pergola"]["tilt"]
+    tilt_pg = (h.spec["exterior"].get("solar_pergola") or {"tilt": 10})["tilt"]
     raw, tot = {}, {"pg": 0.0, "cp": 0.0}
     for m in range(1, 13):
         for key, tilt in (("pg", tilt_pg), ("cp", 3)):
             c, cl = SS.day_irradiance(m, tilt, h.facade_az, STEP); raw[(m, key)] = (c, cl)
             tot[key] += (SS.SUNSHINE * sum(c) + (1 - SS.SUNSHINE) * sum(cl)) * STEP * D[m - 1]
-    k = {"pg": en["pg_gen"] / en["pg_kwp"] / tot["pg"], "cp": en["cp_gen"] / en["cp_kwp"] / tot["cp"]}
+    k = {"pg": (en["pg_gen"] / en["pg_kwp"] / tot["pg"]) if en["pg_kwp"] else 0.0, "cp": en["cp_gen"] / en["cp_kwp"] / tot["cp"]}
 
     def shape(fn):
         w = [fn(t + STEP / 2) for t in TT]; s = sum(w) * STEP

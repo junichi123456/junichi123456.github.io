@@ -42,19 +42,18 @@ def test_concrete_spec():
 def test_pipes_not_under_concrete():
     h = _get()["h"]
     cv = MT.cover_check(h)
-    assert cv["water_under"] < 1 and cv["sewer_under"] < 1 and abs(cv["sleeve_m"] - 1722) < 10, cv
+    assert cv["water_under"] < 1 and cv["sewer_under"] < 1 and cv["sleeve_len"] == 1200 and cv["sleeve_m"] == 0, cv      # v5.6: スリーブは門の線の塀の貫通のみ（1.2m）
     wl, sl = h.pipes["water"][0], h.pipes["sewer"][0]
     assert wl.intersection(h.dotcon).length == 0 and sl.intersection(h.dotcon).length == 0
-    assert abs(wl.length / 1000 - 28.59) < 0.1      # v5.2 28.9→28.59。 v5.1 建物側の最後の区間を x13,900 へ付け替え（v5.0 は 29.8）
-    keys = ("目隠し壁", "ゴミ置き目隠し壁", "ゴミ収集ボックス", "外部階段", "玄関ポーチ")
+    assert abs(wl.length / 1000 - 13.655) < 0.1      # v5.6 S0: 28.59→13.655。 v5.2 28.9→28.59。 v5.1 建物側の最後の区間を x13,900 へ付け替え（v5.0 は 29.8）
+    keys = ("ゴミ収集庫", "外部階段", "玄関ポーチ")
     for b in h.boxes:
         if b.level == "EXT" and any(k in (b.tag or "") for k in keys):
             r = sbox(b.x0, b.y0, b.x1, b.y1)
             assert r.distance(wl) >= 300 and r.distance(sl) >= 300, (b.tag, r.distance(wl), r.distance(sl))
     assert wl.distance(sl) >= 1000
     assert h.pipe_strip.area > 0 and h.pipe_strip_fc.area > 0
-    assert abs(h.ext_storage["dotcon_area_parking"] - 200.09) < 0.05 and abs(h.ext_storage["dotcon_area"] - 815.03) < 0.05   # v5.2: アプローチを x13,100→12,800（給水管から離す）
-    assert h.farm[0] == 15200 and h.farm[2] == 24200
+    assert abs(h.ext_storage["dotcon_area_parking"] - 71.62) < 0.05 and abs(h.ext_storage["dotcon_area"] - 71.62) < 0.05 and h.farm is None   # v5.6: 菜園は廃案
 
 
 def test_sewer_exit():
@@ -63,13 +62,13 @@ def test_sewer_exit():
     assert sw["line"][0] == [6500, -245] and sw["exit_invert"] >= 80
     pr = MT.sewer_profile(h)
     inv = [p[3] for p in pr]
-    assert all(a > b for a, b in zip(inv, inv[1:])) and abs(inv[-1] + 324.35) < 1, inv
-    assert abs(MT.final_invert_15(h) + 441.0) < 2
+    assert all(a > b for a, b in zip(inv, inv[1:])) and abs(inv[-1] + 65.1) < 1, inv
+    assert abs(MT.final_invert_15(h) + 113.1) < 2
     s = h.pipes["sewer"][0]
     d = [s.project(Point(m)) for m in h.sewer_manholes]
     assert all(b - a <= 15000 + 1 for a, b in zip(d, d[1:]))
     assert Point(h.sewer_final).distance(Point(h.storm_final)) > 1000
-    assert abs(MT.sewer_length_m(h) - 32.88) < 0.1
+    assert abs(MT.sewer_length_m(h) - 13.055) < 0.1
 
 
 def test_pit_access():
@@ -145,7 +144,7 @@ def test_legal_long_life():
     ok = {0, 1, 3, 4, 5, 6, 10}
     for i, r in enumerate(ll):
         assert r["result"] == (house_legal.OK if i in ok else house_legal.CHK), (i, r["item"], r["result"])
-    assert len(rows) == 167 and sum(r["result"] == house_legal.CHK for r in rows) == 44 and not any(r["result"] == house_legal.NG for r in rows)
+    assert len(rows) == 155 and sum(r["result"] == house_legal.CHK for r in rows) == 42 and not any(r["result"] == house_legal.NG for r in rows)
 
 
 if __name__ == "__main__":

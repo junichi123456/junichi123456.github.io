@@ -79,24 +79,25 @@ def collect(h):
         col.add("3D-SITE-PAVING", "porous_concrete", M.prism(p, fgl - 100, fgl + 20))
     # パーゴラ・カーポート（架台は箱、PV は傾斜箱）
     spec = h.spec
-    pg = spec["exterior"]["solar_pergola"]
-    x0, y0, x1, y1 = h.pergola
-    zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
-    tn = math.tan(math.radians(pg["tilt"]))
-    head = lambda y: zb + h.pergola_h + (y - y0) * tn
-    for i in range(5):
-        x = x0 + i * (x1 - x0) / 4
-        for y in (y0, y1):
-            col.add_box("3D-SITE-PERGOLA", "steel_frame", (x - 75, y - 75, zb, x + 75, y + 75, head(y)))
-        col.add("3D-SITE-PERGOLA", "steel_frame", M.tbox(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, (y1 - y0) / math.cos(math.radians(pg["tilt"])), 150, pg["tilt"]))
-    rows, nmod = 7, 16
-    pitch = (y1 - y0) / rows
-    pw = pitch * pg["coverage"]
-    mw = (x1 - x0) / nmod
-    for r in range(rows):
-        yc = y0 + (r + 0.5) * pitch
-        for i in range(nmod):
-            col.add("3D-SITE-PV", "pv", M.tbox(x0 + (i + 0.5) * mw, yc, head(yc) + 81.5, mw - 70, pw - 50, 40, pg["tilt"]))
+    if h.pergola is not None:      # v5.6 パーゴラは廃案
+        pg = spec["exterior"]["solar_pergola"]
+        x0, y0, x1, y1 = h.pergola
+        zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
+        tn = math.tan(math.radians(pg["tilt"]))
+        head = lambda y: zb + h.pergola_h + (y - y0) * tn
+        for i in range(5):
+            x = x0 + i * (x1 - x0) / 4
+            for y in (y0, y1):
+                col.add_box("3D-SITE-PERGOLA", "steel_frame", (x - 75, y - 75, zb, x + 75, y + 75, head(y)))
+            col.add("3D-SITE-PERGOLA", "steel_frame", M.tbox(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, (y1 - y0) / math.cos(math.radians(pg["tilt"])), 150, pg["tilt"]))
+        rows, nmod = 7, 16
+        pitch = (y1 - y0) / rows
+        pw = pitch * pg["coverage"]
+        mw = (x1 - x0) / nmod
+        for r in range(rows):
+            yc = y0 + (r + 0.5) * pitch
+            for i in range(nmod):
+                col.add("3D-SITE-PV", "pv", M.tbox(x0 + (i + 0.5) * mw, yc, head(yc) + 81.5, mw - 70, pw - 50, 40, pg["tilt"]))
     cp = h.carport
     cph = spec["exterior"]["carport"]["h"]
     for (x, y) in [(cp[0], cp[1]), (cp[2] - 200, cp[1]), (cp[0], cp[3] - 200), (cp[2] - 200, cp[3] - 200)]:
@@ -165,6 +166,8 @@ def build_doc(h):
         n += 1
     # 敷地境界・寄付地の線（z=0）
     for lay, geom, tc in (("3D-SITE-BOUNDARY", h.site, "#2F5B4F"), ("3D-SITE-BOUNDARY-OLD", h.site_gross, "#C0392B"), ("3D-SITE-DONATION", h.donation_poly, "#E67E22")):
+        if geom.is_empty:
+            continue
         if lay not in doc.layers:
             doc.layers.add(lay)
         msp.add_polyline3d([(x, y, 0.0) for x, y in geom.exterior.coords], close=True, dxfattribs={"layer": lay, "true_color": rgb2int(C.hex_rgb(tc))})

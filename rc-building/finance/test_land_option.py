@@ -97,6 +97,24 @@ def test_daylight():
         assert bad == {"居室1", "主寝室"}, (k, bad)
 
 
+def test_s0_site_and_cost():
+    """v5.6 標準仮定敷地 S0（18.59×28.14m・523.12m²）。外構 4 系統は測定値×単価。既存案（A-W 等）の数値は不変。"""
+    s = lo.site_dims("S0")
+    assert abs(s["Lx"] - 18.59) < 1e-9 and abs(s["Ly"] - 28.14) < 1e-9 and abs(s["area"] - 523.1226) < 1e-3
+    assert lo.FOOT_V52 / s["area"] <= 0.60 and lo.FLOOR_V52 / s["area"] <= 2.0
+    it, tot, q = lo.outer_s0("中")
+    assert tot == 2662 and abs(q["fence_m"] - 83.83) < 0.05 and abs(q["carport_m2"] - 53.68) < 0.01
+    assert lo.outer_s0("低")[1] < tot < lo.outer_s0("高")[1]
+    b = lo.building_cost("中", "S0")[1]
+    assert abs(b - 25420) <= 1 and abs(lo.land_side("中", "S0")[1] - 10372) <= 1      # 建物 25,420・土地 10,372（A-W は 23,061・9,380）
+    assert abs(lo.totals("中", "中", "A-W")["X"] - 32441) <= 1 and abs(lo.totals("中", "中", "A-S")["X"] - 32579) <= 1   # 既存案は不変
+    assert abs(lo.fire_glass("S0") - 21.37) < 0.01
+    assert all(d["ok"] for d in lo.daylight_check("S0", "準工業"))
+    t = lo.totals("中", "中", "S0")
+    assert t["判定"] == "成立" and abs(t["X"] - 35792) <= 1 and abs(t["総額30"] - 48161) <= 2
+    assert dep50(t) < 10.0
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

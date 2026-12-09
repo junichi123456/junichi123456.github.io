@@ -327,7 +327,8 @@ def exterior_parts(h, P, spec):
     ap = h.approach.intersection(site_in)
     for p in polys_of(ap):
         P.add("外構（Dotcon+舗装）", "-", "dotcon", prism(p, fgl - 100, fgl + 25))
-    P.add("外構（Dotcon+舗装）", "-", "dotcon", prism(h.dotcon_farm, fgl - 150, fgl + 20))
+    for p in polys_of(h.dotcon_farm):
+        P.add("外構（Dotcon+舗装）", "-", "dotcon", prism(p, fgl - 150, fgl + 20))
     for p in polys_of(h.dotcon_garden):
         P.add("外構（Dotcon+舗装）", "-", "dotcon", prism(p, fgl - 150, fgl + 20))
     dot_union = unary_union([*dot_polys, ap, h.dotcon_farm, h.dotcon_garden]).buffer(0)
@@ -351,55 +352,56 @@ def exterior_parts(h, P, spec):
     for p in polys_of(h.pipe_strip_fc):                      # v4.40 外せる透水インターロッキング（給水・汚水の管路帯）
         P.add("外構（土間）", "-", "interlocking", prism(p, fgl - 100, fgl + 20))
 
-    # ---- ソーラーパーゴラ
-    pg = spec["exterior"]["solar_pergola"]
-    x0, y0, x1, y1 = h.pergola
-    ph = h.pergola_h
-    zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
-    tn = math.tan(math.radians(pg["tilt"]))
-    head = lambda y: zb + ph + (y - y0) * tn
-    xs = [x0 + i * (x1 - x0) / 4 for i in range(5)]
-    G = "ソーラーパーゴラ"
-    for x in xs:
-        for y in (y0, y1):
-            P.add_box(G, "-", "steel_frame", (x - 75, y - 75, zb, x + 75, y + 75, head(y)))
-            P.add_box("外構基礎", "-", "concrete", (x - 200, y - 200, zb - 100, x + 200, y + 200, zb + 150))
-        L = (y1 - y0) / math.cos(math.radians(pg["tilt"]))
-        P.add(G, "-", "steel_frame", tbox(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, L, 150, pg["tilt"]))
-    rows = 7
-    pitch = (y1 - y0) / rows
-    pw = pitch * pg["coverage"]
-    nmod = 16
-    mw = (x1 - x0) / nmod
-    for r in range(rows):
-        yc = y0 + (r + 0.5) * pitch
-        for ye in (yc - pw / 2, yc + pw / 2):
-            P.add(G, "-", "steel_frame", tbox((x0 + x1) / 2, ye, head(ye) + 30, x1 - x0 + 200, 60, 60, pg["tilt"]))
-        zc = head(yc) + 80
-        for i in range(nmod):
-            xc = x0 + (i + 0.5) * mw
-            P.add(G, "-", "pv_frame", tbox(xc, yc, zc, mw - 20, pw, 40, pg["tilt"]))
-            P.add(G, "-", "pv", tbox(xc, yc, zc + 1.5, mw - 20 - 50, pw - 50, 40, pg["tilt"]))
+    # ---- ソーラーパーゴラ・菜園（v5.6 は廃案: h.pergola is None なら作らない。旧定義は docs/history/site_v55.json）
+    if h.pergola is not None:
+        pg = spec["exterior"]["solar_pergola"]
+        x0, y0, x1, y1 = h.pergola
+        ph = h.pergola_h
+        zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
+        tn = math.tan(math.radians(pg["tilt"]))
+        head = lambda y: zb + ph + (y - y0) * tn
+        xs = [x0 + i * (x1 - x0) / 4 for i in range(5)]
+        G = "ソーラーパーゴラ"
+        for x in xs:
+            for y in (y0, y1):
+                P.add_box(G, "-", "steel_frame", (x - 75, y - 75, zb, x + 75, y + 75, head(y)))
+                P.add_box("外構基礎", "-", "concrete", (x - 200, y - 200, zb - 100, x + 200, y + 200, zb + 150))
+            L = (y1 - y0) / math.cos(math.radians(pg["tilt"]))
+            P.add(G, "-", "steel_frame", tbox(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, L, 150, pg["tilt"]))
+        rows = 7
+        pitch = (y1 - y0) / rows
+        pw = pitch * pg["coverage"]
+        nmod = 16
+        mw = (x1 - x0) / nmod
+        for r in range(rows):
+            yc = y0 + (r + 0.5) * pitch
+            for ye in (yc - pw / 2, yc + pw / 2):
+                P.add(G, "-", "steel_frame", tbox((x0 + x1) / 2, ye, head(ye) + 30, x1 - x0 + 200, 60, 60, pg["tilt"]))
+            zc = head(yc) + 80
+            for i in range(nmod):
+                xc = x0 + (i + 0.5) * mw
+                P.add(G, "-", "pv_frame", tbox(xc, yc, zc, mw - 20, pw, 40, pg["tilt"]))
+                P.add(G, "-", "pv", tbox(xc, yc, zc + 1.5, mw - 20 - 50, pw - 50, 40, pg["tilt"]))
 
-    # ---- 日なた・パーゴラ下の脚付きプランター（箱形のプランター＋土）
-    fm = spec["farm"]
-    def planter(b, z_base):
-        px0, py0, px1, py1 = b
-        z0 = z_base + fm["leg"]
-        z1 = z0 + fm["planter_h"]
-        w = 30
-        P.add_box("菜園", "-", "planter", (px0, py0, z0, px1, py1, z0 + w))
-        for q in [(px0, py0, z0, px1, py0 + w, z1), (px0, py1 - w, z0, px1, py1, z1),
-                  (px0, py0, z0, px0 + w, py1, z1), (px1 - w, py0, z0, px1, py1, z1)]:
-            P.add_box("菜園", "-", "planter", q)
-        P.add_box("菜園", "-", "soil", (px0 + w, py0 + w, z0 + w, px1 - w, py1 - w, z1 - 50))
-        for lx in (px0 + 60, px1 - 60):
-            for ly in (py0 + 60, py1 - 60):
-                P.add_box("菜園", "-", "planter", (lx - 30, ly - 30, z_base, lx + 30, ly + 30, z0))
-    for b in h.garden_beds:
-        planter(b, zb)
-    for b in h.planters:
-        planter(b, fgl + 20)
+        # ---- 日なた・パーゴラ下の脚付きプランター（箱形のプランター＋土）
+        fm = spec["farm"]
+        def planter(b, z_base):
+            px0, py0, px1, py1 = b
+            z0 = z_base + fm["leg"]
+            z1 = z0 + fm["planter_h"]
+            w = 30
+            P.add_box("菜園", "-", "planter", (px0, py0, z0, px1, py1, z0 + w))
+            for q in [(px0, py0, z0, px1, py0 + w, z1), (px0, py1 - w, z0, px1, py1, z1),
+                      (px0, py0, z0, px0 + w, py1, z1), (px1 - w, py0, z0, px1, py1, z1)]:
+                P.add_box("菜園", "-", "planter", q)
+            P.add_box("菜園", "-", "soil", (px0 + w, py0 + w, z0 + w, px1 - w, py1 - w, z1 - 50))
+            for lx in (px0 + 60, px1 - 60):
+                for ly in (py0 + 60, py1 - 60):
+                    P.add_box("菜園", "-", "planter", (lx - 30, ly - 30, z_base, lx + 30, ly + 30, z0))
+        for b in h.garden_beds:
+            planter(b, zb)
+        for b in h.planters:
+            planter(b, fgl + 20)
 
     # ---- 3台用ソーラーカーポート
     cp = h.carport
@@ -418,7 +420,7 @@ def exterior_parts(h, P, spec):
             P.add_box(G, "-", "pv", (xc - mw / 2 + 35, yc - md / 2 + 35, fgl + cph + 80, xc + mw / 2 - 35, yc + md / 2 - 35, fgl + cph + 122))
 
     # ---- 昇降ボラード（φ220×H800）と台座
-    vs = spec["vehicle_security"]["bollards"]
+    vs = spec["vehicle_security"].get("bollards", {})
     for (x, y) in h.bollards:
         P.add("ボラード", "-", "bollard", cyl(x, y, vs["d"] / 2, fgl, fgl + vs["h"]))
         P.add("ボラード", "-", "bollard_band", cyl(x, y, vs["d"] / 2 + 1, fgl + vs["h"] - 150, fgl + vs["h"] - 100))
@@ -485,6 +487,8 @@ def _site_road_polys(h):
             if not c.buffer(-10).intersects(h.site_gross):
                 return c
         return cands[0]
+    if "南側道路" not in pts:                       # v5.6 標準仮定敷地 S0: 道路なし
+        return Polygon(), None
     south = band(pts["南側道路"], h.spec["site"]["south_road_width"])
     east = band(pts["東側道路"], h.spec["site"]["east_road_width"])
     return south.union(east).buffer(0), pts["南側道路"][0]
@@ -597,21 +601,22 @@ def build_terrain(h, scene, rot):
     # 道路（地形より 20mm 上）と路側の白線（南側道路の両端）
     rt = [t for t in tris_out if Polygon([(p[0], p[1]) for p in t]).intersects(road)]
     out["道路|-|asphalt"] = mesh_from_tris(rt, road, "int", 20.0)
-    (pa, pb) = s_edge
-    ln = LineString([pa, pb])
-    dx, dy = np.array(pb) - np.array(pa)
-    dirv = np.array([dx, dy]) / math.hypot(dx, dy)
-    ext = LineString([tuple(np.array(pa) - dirv * 65000), tuple(np.array(pb) + dirv * 65000)])
-    w = h.spec["site"]["south_road_width"]
-    nrm = np.array([-dirv[1], dirv[0]])
-    if nrm[1] > 0:
-        nrm = -nrm
-    lines = []
-    for off in (300, w - 450):       # 境界側と対向側の路側線（幅150）
-        c = ext.parallel_offset(off, "left" if (dirv[0] * nrm[1] - dirv[1] * nrm[0]) > 0 else "right")
-        lines.append(c.buffer(75, cap_style=2))
-    lines_poly = unary_union(lines)
-    out["道路|-|road_line"] = mesh_from_tris(rt, lines_poly, "int", 24.0)
+    if s_edge is not None:
+        (pa, pb) = s_edge
+        ln = LineString([pa, pb])
+        dx, dy = np.array(pb) - np.array(pa)
+        dirv = np.array([dx, dy]) / math.hypot(dx, dy)
+        ext = LineString([tuple(np.array(pa) - dirv * 65000), tuple(np.array(pb) + dirv * 65000)])
+        w = h.spec["site"]["south_road_width"]
+        nrm = np.array([-dirv[1], dirv[0]])
+        if nrm[1] > 0:
+            nrm = -nrm
+        lines = []
+        for off in (300, w - 450):       # 境界側と対向側の路側線（幅150）
+            c = ext.parallel_offset(off, "left" if (dirv[0] * nrm[1] - dirv[1] * nrm[0]) > 0 else "right")
+            lines.append(c.buffer(75, cap_style=2))
+        lines_poly = unary_union(lines)
+        out["道路|-|road_line"] = mesh_from_tris(rt, lines_poly, "int", 24.0)
     # 水路（水面 z=-1.5m）と護岸
     for k, wp in enumerate(h.water):
         poly = Polygon(wp).buffer(0)

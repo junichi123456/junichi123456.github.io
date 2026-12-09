@@ -69,8 +69,22 @@ D0 = 360.0
 NISA = 1800.0
 WH_FACE = {"S": "S", "N": "N", "E": "E", "W": "W"}
 
-SITE_KEYS = ("A-W", "A-S", "A-0", "G", "H")
-SITE_NAMES = {"A-W": "西延長", "A-S": "南延長", "A-0": "2m帯のみ（参考）", "G": "現行敷地", "H": "縮小 500m²"}
+SITE_KEYS = ("A-W", "A-S", "A-0", "G", "H", "S0")
+SITE_NAMES = {"A-W": "西延長", "A-S": "南延長", "A-0": "2m帯のみ（参考）", "G": "現行敷地", "H": "縮小 500m²", "S0": "標準仮定敷地（v5.6）"}
+# v5.6: spec.yaml から道路・がけ条件を外したため、従来の敷地（A-W・A-S・A-0・G・H）の判定に使う v5.5 の値をここに固定する（数値は不変）
+LEGACY_SITE = dict(south_road_width=7400, road_far_factor=0.6, road_slope=1.5, cliff=dict(north_h=3200, east_h=3300))
+# v5.6 標準仮定敷地 S0 の外構 4 系統（測定値は House から、単価は【仮定】低・中・高）。単価: RC 塀 万円/m・カーポート架構 万円/m²（PV 別）・土間 万円/m²・アプローチ 万円/m²
+OUTER_UNIT = dict(
+    fence_per_m=(10.0, 14.0, 20.0),      # 2.2m 打放し RC 壁 t150（基礎・笠木込み）
+    carport_per_m2=(8.0, 11.0, 15.0),    # 3 台用カーポート鉄骨架構（太陽光パネルは「太陽光」に含む）
+    gate_person=(30, 50, 80),            # 人用門扉 W1.2（電気錠・インターホン）
+    gate_vehicle=(180, 300, 450),        # 車用 W8.4 電動スライド（柱・基礎・レール込み）
+    garbage=(40, 60, 90),                # 塀の外のゴミ収集庫（RC・扉）
+    dotcon_per_m2=(1.0, 1.3, 1.8),
+    approach_per_m2=(2.0, 2.8, 4.0),     # 外せるインターロッキング
+    equipment=(80, 120, 200),            # 照明 7・カメラ 8・宅配ボックス・OB-1 の基礎ほか
+    pipes=(150, 250, 400),               # 敷地内の給水・汚水・雨水管・桝（約 100m）
+)
 PAIRS = [("中", "低"), ("中", "中"), ("中", "高"), ("低", "低"), ("高", "高")]
 
 
@@ -107,6 +121,12 @@ def site_dims(key):
         lx, ly = bx + bands["W"] + bands["E"], by + bands["S"] + bands["N"]
         return dict(key=key, name=SITE_NAMES[key], Lx=lx, Ly=ly, area=lx * ly, bands=bands,
                     buy=lx * ly, res=lx * ly, small=True)
+    if key == "S0":
+        g = spec()["site"]["generic"]["bands"]
+        bands = {k: g[k] / 1000.0 for k in ("W", "E", "S", "N")}
+        lx, ly = bx + bands["W"] + bands["E"], by + bands["S"] + bands["N"]
+        return dict(key=key, name=SITE_NAMES[key], Lx=lx, Ly=ly, area=lx * ly, bands=bands,
+                    buy=lx * ly, res=lx * ly, small=True)
     if key == "G":
         return dict(key=key, name=SITE_NAMES[key], Lx=None, Ly=None, area=pm.LAND_BUY_AREA, bands=None,
                     buy=pm.LAND_BUY_AREA, res=pm.LAND_RES_AREA, small=False)
@@ -131,7 +151,7 @@ def fire_glass(key):
     s = site_dims(key)
     if s["bands"] is None:
         return 0.0
-    road = spec()["site"]["south_road_width"] / 1000.0
+    road = 0.0 if key == "S0" else LEGACY_SITE["south_road_width"] / 1000.0      # S0 は門の辺（道路条件なし）
     lim = {"1F": 3.0, "2F": 5.0}
     tot = 0.0
     for (f, side), g in face_glass().items():
@@ -146,6 +166,27 @@ def _i(lcase):
     return CASES[lcase]
 
 
+def outer_s0(bcase):
+    """S0 の外構 4 系統の費用（万円）。数量は House の測定値（塀の延長・土間・アプローチ・カーポート面積）。"""
+    h, i, U = house(), _i(bcase), OUTER_UNIT
+    ex = h.spec["exterior"]
+    fence_m = sum(l.length for l in h.fence_lines) / 1000.0
+    cp = h.carport
+    cp_area = (cp[2] - cp[0]) * (cp[3] - cp[1]) / 1e6
+    q = dict(fence_m=fence_m, carport_m2=cp_area, dotcon_m2=h.dotcon.area / 1e6, approach_m2=h.approach.area / 1e6)
+    it = {
+        "RC 塀 H2.2（%.1fm）" % fence_m: round(U["fence_per_m"][i] * fence_m),
+        "3 台用ソーラーカーポート架構（%.1fm²）" % cp_area: round(U["carport_per_m2"][i] * cp_area),
+        "門（人用 W%.1fm＋車用 W%.1fm）" % (ex["gate_person"] / 1000, ex["gate_vehicle"] / 1000): U["gate_person"][i] + U["gate_vehicle"][i],
+        "ゴミ収集庫（塀の外）": U["garbage"][i],
+        "土間コンクリート（%.1fm²）" % q["dotcon_m2"]: round(U["dotcon_per_m2"][i] * q["dotcon_m2"]),
+        "アプローチ（%.1fm²）" % q["approach_m2"]: round(U["approach_per_m2"][i] * q["approach_m2"]),
+        "外構設備（照明・カメラ・宅配ボックス・OB-1 基礎）": U["equipment"][i],
+        "敷地内の給排水管・桝": U["pipes"][i],
+    }
+    return it, sum(it.values()), q
+
+
 def building_cost(bcase, key):
     """建物側の費用（万円、項目ごとに round）。「解体・土壌調査」は土地側へ移すので含めない。"""
     i, s, B = _i(bcase), site_dims(key), BUILD_ITEMS
@@ -153,7 +194,7 @@ def building_cost(bcase, key):
     it["建築工事費"] = round(B["work_base"][i] * S_FLOOR + B["insul_add"][i])
     it["太陽光"] = round(B["pv"][i] * (PV_SMALL if s["small"] else 1.0))
     it["蓄電池"] = B["battery"][i]
-    it["外構"] = round(B["outer"][i] / OUTER_AREA_REF * (s["res"] - FOOT_V52))
+    it["外構"] = outer_s0(bcase)[1] if key == "S0" else round(B["outer"][i] / OUTER_AREA_REF * (s["res"] - FOOT_V52))
     it["防火設備"] = round(FIRE_RATE[i] * fire_glass(key))
     it["設計・監理"] = round(it["建築工事費"] * B["design_pct"][i])
     it["長期優良の増分・審査"] = round(B["ll_review"][i] + B["ll_work"][i] * S_FLOOR)
@@ -217,7 +258,8 @@ def legal_checks(key):
     sp = h.spec
     area = s["area"]
     bands = s["bands"]
-    road = sp["site"]["south_road_width"] / 1000.0
+    s0 = key == "S0"
+    road = LEGACY_SITE["south_road_width"] / 1000.0
     height = h.parapet_top / 1000.0
     rows = []
 
@@ -227,12 +269,17 @@ def legal_checks(key):
     bcr = FOOT_V52 / area
     add("建ぺい率", "%.2f/敷地 ≦ %d%%" % (FOOT_V52, sp["site"]["coverage_limit"] * 100), "%.1f%%" % (bcr * 100),
         "適合" if bcr <= sp["site"]["coverage_limit"] else "不適合（角地 +10% なら要確認）")
-    far_lim = min(sp["site"]["far_limit"], road * sp["site"]["road_far_factor"])
     far = FLOOR_V52 / area
-    add("容積率", "%.2f/敷地 ≦ min(%d%%, 前面道路 %.1fm×0.6=%d%%)" % (FLOOR_V52, sp["site"]["far_limit"] * 100, road, road * 60),
-        "%.1f%%" % (far * 100), "適合" if far <= far_lim else "不適合")
-    slope = sp["site"]["road_slope"] * (road + 2 * bands["S"])
-    add("道路斜線（南）", "1.5×(道路幅+後退×2) ≧ 建物高さ %.1fm" % height, "%.1fm" % slope, "適合" if slope >= height else "不適合")
+    if s0:
+        add("容積率", "%.2f/敷地 ≦ %d%%（前面道路幅員による制限は未設定）" % (FLOOR_V52, sp["site"]["far_limit"] * 100),
+            "%.1f%%" % (far * 100), "適合" if far <= sp["site"]["far_limit"] else "不適合")
+        add("道路斜線", "門の辺は道路条件が未設定", "—", "要確認（実敷地で確認）")
+    else:
+        far_lim = min(sp["site"]["far_limit"], road * LEGACY_SITE["road_far_factor"])
+        add("容積率", "%.2f/敷地 ≦ min(%d%%, 前面道路 %.1fm×0.6=%d%%)" % (FLOOR_V52, sp["site"]["far_limit"] * 100, road, road * 60),
+            "%.1f%%" % (far * 100), "適合" if far <= far_lim else "不適合")
+        slope = LEGACY_SITE["road_slope"] * (road + 2 * bands["S"])
+        add("道路斜線（南）", "1.5×(道路幅+後退×2) ≧ 建物高さ %.1fm" % height, "%.1fm" % slope, "適合" if slope >= height else "不適合")
     add("隣地斜線", "31m＋2.5×距離", "高さ %.1fm" % height, "適合")
     add("日影規制", "準工業: 高さ 10m 超が対象", "高さ %.1fm" % height, "対象外" if height <= 10 else "要確認")
     dn = bands["N"]
@@ -243,9 +290,12 @@ def legal_checks(key):
     mn = min(bands.values())
     add("民法 234 条（外壁を境界から 50cm 以上）", "≧ 0.5m", "%.1fm" % mn, "適合" if mn >= 0.5 else "不適合")
     add("民法 235 条（境界から 1m 未満の窓に目隠し）", "≧ 1.0m", "%.1fm" % mn, "適合" if mn >= 1.0 else "要確認")
-    cl = sp["site"]["cliff"]
-    add("東京都建築安全条例 6 条（がけ 2m 超は 2H 離す）", "北 %.1fm・東 %.1fm の高低差（現行敷地）" % (cl["north_h"] / 1000, cl["east_h"] / 1000),
-        "2H = %.1f／%.1fm" % (2 * cl["north_h"] / 1000, 2 * cl["east_h"] / 1000), "要確認（小敷地の位置次第）")
+    if s0:
+        add("がけ条例（がけ 2m 超は 2H 離す）", "S0 は平坦（がけなしの仮定）", "—", "要確認（実敷地で確認）")
+    else:
+        cl = LEGACY_SITE["cliff"]
+        add("東京都建築安全条例 6 条（がけ 2m 超は 2H 離す）", "北 %.1fm・東 %.1fm の高低差（現行敷地）" % (cl["north_h"] / 1000, cl["east_h"] / 1000),
+            "2H = %.1f／%.1fm" % (2 * cl["north_h"] / 1000, 2 * cl["east_h"] / 1000), "要確認（小敷地の位置次第）")
     # 玄関ポーチ・外部階段（建物から南へ 玄関の踊場 2.0m + 段 3×0.3m、House._entrance）
     porch = 2.0 + 3 * 0.3
     add("玄関ポーチ・外部階段", "建物から南へ %.1fm が南の帯に収まる" % porch, "南の帯 %.1fm" % bands["S"],
@@ -255,14 +305,16 @@ def legal_checks(key):
     add("南の連続庇", "出 %.1fm が境界内（先端が境界線上なら縮小）" % d_s, "南の帯 %.1fm" % bands["S"],
         "適合" if bands["S"] > d_s else ("不適合（先端が境界線上。出 1.0m 程度に縮小）" if bands["S"] == d_s else "不適合"))
     add("西の庇", "出 %.1fm が境界内" % d_w, "西の帯 %.1fm" % bands["W"], "適合" if bands["W"] > d_w else "不適合")
-    if bands["S"] >= 9.0:
+    if s0:
+        pk = "門の線を後退 1.5m・南 %.1fm 帯の内側に 3 台（カーポート 54m²）。門の後退は 1.5m（ゴミ収集庫は塀の外）" % bands["S"]
+    elif bands["S"] >= 9.0:
         pk = "南 %.1fm 帯（%.2f×%.1fm）に並列 3 台・門の後退 4m も可" % (bands["S"], s["Lx"], bands["S"])
     elif bands["W"] >= 7.0:
         pk = "西 %.1fm 帯（%.1f×%.2fm）に縦列 2＋1 台で可（要確認）" % (bands["W"] - BAND, bands["W"] - BAND, s["Ly"])
     else:
         pk = "帯 2m では不可"
-    add("門の後退 4m・駐車 3 台・ソーラーカーポート 54m²", "帯に収まるか", pk, "不可" if "不可" in pk else "適合（要確認）" if "要確認" in pk else "適合")
-    add("ソーラーパーゴラ 180m²・菜園・拡張予約ゾーン", "置けるか", "PV はカーポートのみ", "不可")
+    add("門の後退・駐車 3 台・ソーラーカーポート 54m²", "帯に収まるか", pk, "不可" if "不可" in pk else "適合（要確認）" if "要確認" in pk else "適合")
+    add("ソーラーパーゴラ 180m²・菜園・拡張予約ゾーン", "置けるか", "PV はカーポートのみ" + ("（S0: いったん廃案）" if s0 else ""), "不可")
     return rows
 
 
@@ -302,7 +354,7 @@ def daylight_check(key, zoning="準工業"):
     h = house()
     sp = h.spec
     ratio = sp["requirements"]["daylight_ratio"]
-    road = sp["site"]["south_road_width"] / 1000.0
+    road = 0.0 if key == "S0" else LEGACY_SITE["south_road_width"] / 1000.0
     cn = sp["exterior"]["canopy"]
     top = h.parapet_top / 1000.0
     zc = h.canopy_z / 1000.0
@@ -325,7 +377,7 @@ def daylight_check(key, zoning="準工業"):
             else:
                 k = 6 * d / hh - 1.4
             k = min(k, 3.0)
-            k = max(k, 1.0 if side == "S" else 0.0)
+            k = max(k, 1.0 if (side == "S" and key != "S0") else 0.0)
             eff += g * k
             glass += g
         area = getattr(r, "daylight_area", r.area)
@@ -338,7 +390,7 @@ def daylight_check(key, zoning="準工業"):
 # ---------------------------------------------------------------- 3. モンテカルロ
 CONFIGS = pm.CONFIGS
 MUS = (0.03, 0.04, 0.05)
-LAND_SITES = ("A-W", "A-S", "G", "H")
+LAND_SITES = ("A-W", "A-S", "G", "H", "S0")
 LAND_CASES = ("低", "中", "高")
 
 
@@ -436,7 +488,7 @@ def to_markdown(rows):
         for item in tt["A-W"]["建物内訳"]:
             out.append("| %s | %s |" % (item, " | ".join(f0(tt[k]["建物内訳"][item]) for k in keys)))
         out.append("| **建物側 計** | %s |\n" % " | ".join("**%s**" % f0(tt[k]["建物"]) for k in keys))
-        keys2 = ("A-W", "A-S", "G", "H")
+        keys2 = ("A-W", "A-S", "G", "H", "S0")
         tl = {k: totals("中", "中", k) for k in keys2}
         out.append("### 表 2 土地側の内訳（地価 中、万円）\n")
         out.append("| 項目 | " + " | ".join(k + " " + SITE_NAMES[k] for k in keys2) + " |\n|---|" + "---:|" * len(keys2))
@@ -450,12 +502,19 @@ def to_markdown(rows):
             pair = (r["建物ケース"], r["地価ケース"])
             if r["敷地"] == "A-0" and pair != ("中", "中"):
                 continue
-            if r["敷地"] in ("G", "H") and pair not in (("中", "低"), ("中", "中"), ("中", "高")):
+            if r["敷地"] in ("G", "H", "S0") and pair not in (("中", "低"), ("中", "中"), ("中", "高")):
                 continue
             out.append("| %s %s | %s×%s | %.2f | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
                 r["敷地"], SITE_NAMES[r["敷地"]], pair[0], pair[1], r["敷地面積"], f0(r["建物"]), f0(r["土地"]), f0(r["X"]),
                 f0(r["P"]), f0(r["総所要額"]), f0(r["W0"]), r["判定"], f0(r["年額0"]), f0(r["固都税0"]), f0(r["維持費30"]), f0(r["総額30"])))
         out.append("")
+        out.append("### 表 3b S0 の外構 4 系統の費用（測定値×【仮定】単価、万円。低／中／高）\n")
+        out.append("| 項目 | 低 | 中 | 高 |\n|---|---:|---:|---:|")
+        o3 = [outer_s0(c_) for c_ in ("低", "中", "高")]
+        for k_ in o3[1][0]:
+            lab = k_
+            out.append("| %s | %s |" % (lab, " | ".join(f0(next(v for kk, v in o[0].items() if kk.split("（")[0] == k_.split("（")[0])) for o in o3)))
+        out.append("| **外構 計** | %s |\n" % " | ".join("**%s**" % f0(o[1]) for o in o3))
     if "LAND" in groups:
         out.append("### 表 4 50年枯渇%（建物 中。N・乱数は --n・--seed。列は μ3／4／5%）\n")
         out.append("| 敷地 | 地価 | W0 | 取崩率% | 株100%・R0 | 株100%・R3 | 推奨・R3 |\n|---|---|---:|---:|---|---|---|")

@@ -144,6 +144,9 @@ def _val(q, b):
 
 def write(h, outdir, mf):
     outdir = Path(outdir)
+    if not h.gsi["meta"].get("origin_latlon"):                # v5.6: 標準仮定敷地は所在不定（経緯度を定義しない）
+        mf.skip("GeoJSON+KML", "標準仮定敷地 S0 は所在不定（経緯度なし）")
+        return
     gj = geojson(h)
     p = outdir / "site.geojson"
     p.write_text(json.dumps(gj, ensure_ascii=False, indent=1), encoding="utf-8")

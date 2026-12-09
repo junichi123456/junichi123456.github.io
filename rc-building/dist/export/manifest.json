@@ -1,6 +1,6 @@
 {
  "version": "v4.32",
- "total_bytes": 289471,
+ "total_bytes": 240381,
  "files": [
   {
    "file": "csv/rooms.csv",
@@ -50,8 +50,8 @@
   {
    "file": "csv/lifeline.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 3256,
-   "sha256": "b9c8d8f1e416dfe9b1a87838ef88765e59098151da63e11c3f12a65f616f4775",
+   "size": 3239,
+   "sha256": "f3cd37ffd504c76f00069db52430103701616963269725dfd68d7000b1272c4c",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "14 行"
@@ -95,11 +95,11 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 50030,
-   "sha256": "8b72b18f8cf9babb083ccb4879d310aea15d615edfd5b66c23ed0b77a6fd475a",
+   "size": 47028,
+   "sha256": "da0a7c54b4f46c03c8ed8963f5c4e709720e7ea8c042d907d6b2fbf6615dfe97",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "167 行"
+   "note": "155 行"
   },
   {
    "file": "csv/network.csv",
@@ -113,8 +113,8 @@
   {
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1433,
-   "sha256": "dd285dec6c666a77512ddc7f94240c1acb8ba0119d3cb2c06dd267bed2e5d6f4",
+   "size": 1446,
+   "sha256": "3f4b9202f457a46d3bc29ad3c116db7e80cd47e66851c63530333ca274bfc506",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -122,43 +122,17 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 92760,
-   "sha256": "66c8915d836617eff65d1570d8780493f08b54fbc6c32e3640a39a36752e9147",
+   "size": 90710,
+   "sha256": "d84c75baae0ed9be492f692ee87f635063d6c09871721b1a78cd0afaf6b0a102",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
-  },
-  {
-   "file": "site.geojson",
-   "format": "GeoJSON",
-   "size": 14717,
-   "sha256": "950de81ff5379052adba99c28c2cffa180bed4d25b3824d080a1f7788e72bf1d",
-   "version": "v4.32",
-   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
-   "note": "18 地物"
-  },
-  {
-   "file": "site.kml",
-   "format": "KML",
-   "size": 29317,
-   "sha256": "64056a4aa0947936e7bc8451b2513b96bd5880085645644038868d4f783fd0b9",
-   "version": "v4.32",
-   "coordinates": "WGS84 経緯度（局所 ENU 近似）",
-   "note": "18 地物"
   }
  ],
  "skipped": [
   {
-   "format": "IFC4",
-   "reason": "依存モジュールなし: ifcopenshell"
-  },
-  {
-   "format": "OBJ+MTL",
-   "reason": "失敗: ValueError: No available triangulation engine!"
-  },
-  {
-   "format": "3D DXF",
-   "reason": "失敗: ValueError: No available triangulation engine!"
+   "format": "GeoJSON+KML",
+   "reason": "標準仮定敷地 S0 は所在不定（経緯度なし）"
   }
  ]
 }

@@ -32,6 +32,8 @@ def bedroom_ventilation(h):
 
 def farm_sun(h):
     """プランター菜園の直達日射の影損失（本館・隣家・塀・カーポート・パーゴラの影を含む）。"""
+    if h.farm is None or h.pergola is None:      # v5.6 菜園・パーゴラは廃案
+        return None
     obs = SS.solar_obstacles(h)
     items = list(obs.items)
     cp = h.spec["exterior"]["carport"]

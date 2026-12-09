@@ -222,11 +222,15 @@ def build_spatial(ctx):
     def place(elev=0.0, rel=None):
         return f.createIfcLocalPlacement(rel, ctx.a2p3((0, 0, elev)))
 
-    site = api.root.create_entity(f, ifc_class="IfcSite", name="敷地（八王子市大和田町7丁目）")
+    site = api.root.create_entity(f, ifc_class="IfcSite", name="敷地（標準仮定敷地 S0・所在不定）")
     site.ObjectPlacement = place()
-    lat, lon = h.gsi["meta"]["origin_latlon"]
-    site.RefLatitude, site.RefLongitude, site.RefElevation = _dms(lat), _dms(lon), float(h.gl_tp * 1000)
-    site.LongName = "新敷地境界内（寄付地を除く）。標高 TP+109.0m が z=0"
+    ll = h.gsi["meta"].get("origin_latlon")            # v5.6: 標準仮定敷地は所在不定（緯度経度なし）
+    if ll:
+        lat, lon = ll
+        site.RefLatitude, site.RefLongitude, site.RefElevation = _dms(lat), _dms(lon), float(h.gl_tp * 1000)
+    else:
+        site.RefElevation = float(h.gl_tp * 1000)
+    site.LongName = "標準仮定敷地 S0（平坦・所在不定・GL=z0）"
     ctx.site = site
     bld = api.root.create_entity(f, ifc_class="IfcBuilding", name="河沿要（仮称）")
     bld.ObjectPlacement = place(rel=site.ObjectPlacement)
@@ -247,7 +251,9 @@ def build_spatial(ctx):
     # 敷地境界: 新境界を FootPrint、旧境界・寄付地を IfcAnnotation
     ring = lambda pts: f.createIfcPolyline([ctx.pt(x, y) for x, y in list(pts) + [pts[0]]])
     site.Representation = f.createIfcProductDefinitionShape(None, None, [f.createIfcShapeRepresentation(ctx.fp_ctx, "FootPrint", "Curve2D", [ring(h.site_pts)])])
-    for nm, pts, grp in (("旧敷地境界（寄付地を含む）", h.gross_edges_pts, "敷地"), ("寄付地（要確認）", list(h.donation_poly.exterior.coords)[:-1], "寄付地")):
+    for nm, pts, grp in (("旧敷地境界（寄付地を含む）", h.gross_edges_pts, "敷地"), ("寄付地（要確認）", [] if h.donation_poly.is_empty else list(h.donation_poly.exterior.coords)[:-1], "寄付地")):
+        if not pts:                                      # v5.6 標準仮定敷地は寄付地なし
+            continue
         an = api.root.create_entity(f, ifc_class="IfcAnnotation", name=nm)
         an.ObjectPlacement = f.createIfcLocalPlacement(site.ObjectPlacement, ctx.a2p3())
         an.Representation = f.createIfcProductDefinitionShape(None, None, [f.createIfcShapeRepresentation(ctx.ann_ctx, "Annotation", "Curve2D", [ring(pts)])])
@@ -545,43 +551,45 @@ def build_site(ctx):
     site_in = h.fence_poly.buffer(-h.fence_t)
     dot = list(M.polys_of(h.dotcon))
     dot += list(M.polys_of(h.approach.intersection(site_in)))
-    dot += [h.dotcon_farm] + list(M.polys_of(h.dotcon_garden))
+    dot += list(M.polys_of(h.dotcon_farm)) + list(M.polys_of(h.dotcon_garden))
     items = [ctx.prism_solid(p, fgl - 150, fgl + 20, 0.0, "dotcon") for p in dot if isinstance(p, Polygon)]
     e = ctx.product("IfcSlab", "Dotcon+ 舗装", site, items, ptype="USERDEFINED", objtype="透水舗装")
     ctx.kz(e, ["dotcon"], group="外構", extra=dict(面積m2=round(sum(p.area for p in dot) / 1e6, 1)))
     items = [ctx.prism_solid(p, fgl - 100, fgl + 20, 0.0, "porous_concrete") for p in M.polys_of(h.forecourt)]
-    e = ctx.product("IfcSlab", "門前の広場（透水性コンクリート）", site, items, ptype="USERDEFINED", objtype="透水舗装")
-    ctx.kz(e, ["porous_concrete"], group="外構")
-    # ソーラーパーゴラ
+    if items:
+        e = ctx.product("IfcSlab", "門前の広場（透水性コンクリート）", site, items, ptype="USERDEFINED", objtype="透水舗装")
+        ctx.kz(e, ["porous_concrete"], group="外構")
+    # ソーラーパーゴラ（v5.6 は廃案）
     spec = h.spec
-    pg = spec["exterior"]["solar_pergola"]
-    x0, y0, x1, y1 = h.pergola
-    ph = h.pergola_h
-    zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
-    tn = math.tan(math.radians(pg["tilt"]))
-    head = lambda y: zb + ph + (y - y0) * tn
-    xs = [x0 + i * (x1 - x0) / 4 for i in range(5)]
-    frame, pvs = [], []
-    for x in xs:
-        for y in (y0, y1):
-            frame.append(ctx.rect_solid((x - 75, y - 75, zb, x + 75, y + 75, head(y)), 0, "steel_frame"))
-            frame.append(ctx.rect_solid((x - 200, y - 200, zb - 100, x + 200, y + 200, zb + 150), 0, "concrete"))
-        Lb = (y1 - y0) / math.cos(math.radians(pg["tilt"]))
-        frame.append(ctx.tilt_solid(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, Lb, 150, pg["tilt"], 0, "steel_frame"))
-    rows, nmod = 7, 16
-    pitch = (y1 - y0) / rows
-    pw = pitch * pg["coverage"]
-    mw = (x1 - x0) / nmod
-    for r in range(rows):
-        yc = y0 + (r + 0.5) * pitch
-        zc = head(yc) + 80
-        for i in range(nmod):
-            xc = x0 + (i + 0.5) * mw
-            pvs.append(ctx.tilt_solid(xc, yc, zc + 1.5, mw - 20 - 50, pw - 50, 40, pg["tilt"], 0, "pv"))
-    e = ctx.product("IfcBuildingElementProxy", "ソーラーパーゴラ（架台）", site, frame, objtype="パーゴラ")
-    ctx.kz(e, ["steel_frame", "concrete"], group="外構")
-    e = ctx.product("IfcSolarDevice", "ソーラーパーゴラ（PV 112枚）", site, pvs, ptype="SOLARPANEL", objtype="太陽光パネル")
-    ctx.kz(e, ["pv"], group="外構", extra=dict(枚数=len(pvs), 傾斜度=pg["tilt"]))
+    if h.pergola is not None:
+        pg = spec["exterior"]["solar_pergola"]
+        x0, y0, x1, y1 = h.pergola
+        ph = h.pergola_h
+        zb = max(h.ground((x0 + x1) / 2, (y0 + y1) / 2), fgl)
+        tn = math.tan(math.radians(pg["tilt"]))
+        head = lambda y: zb + ph + (y - y0) * tn
+        xs = [x0 + i * (x1 - x0) / 4 for i in range(5)]
+        frame, pvs = [], []
+        for x in xs:
+            for y in (y0, y1):
+                frame.append(ctx.rect_solid((x - 75, y - 75, zb, x + 75, y + 75, head(y)), 0, "steel_frame"))
+                frame.append(ctx.rect_solid((x - 200, y - 200, zb - 100, x + 200, y + 200, zb + 150), 0, "concrete"))
+            Lb = (y1 - y0) / math.cos(math.radians(pg["tilt"]))
+            frame.append(ctx.tilt_solid(x, (y0 + y1) / 2, (head(y0) + head(y1)) / 2 - 75, 100, Lb, 150, pg["tilt"], 0, "steel_frame"))
+        rows, nmod = 7, 16
+        pitch = (y1 - y0) / rows
+        pw = pitch * pg["coverage"]
+        mw = (x1 - x0) / nmod
+        for r in range(rows):
+            yc = y0 + (r + 0.5) * pitch
+            zc = head(yc) + 80
+            for i in range(nmod):
+                xc = x0 + (i + 0.5) * mw
+                pvs.append(ctx.tilt_solid(xc, yc, zc + 1.5, mw - 20 - 50, pw - 50, 40, pg["tilt"], 0, "pv"))
+        e = ctx.product("IfcBuildingElementProxy", "ソーラーパーゴラ（架台）", site, frame, objtype="パーゴラ")
+        ctx.kz(e, ["steel_frame", "concrete"], group="外構")
+        e = ctx.product("IfcSolarDevice", "ソーラーパーゴラ（PV 112枚）", site, pvs, ptype="SOLARPANEL", objtype="太陽光パネル")
+        ctx.kz(e, ["pv"], group="外構", extra=dict(枚数=len(pvs), 傾斜度=pg["tilt"]))
     # カーポート
     cp = h.carport
     cph = spec["exterior"]["carport"]["h"]
@@ -601,14 +609,14 @@ def build_site(ctx):
     e = ctx.product("IfcSolarDevice", "ソーラーカーポート（PV 32枚）", site, pvs, ptype="SOLARPANEL", objtype="太陽光パネル")
     ctx.kz(e, ["pv"], group="外構", extra=dict(枚数=len(pvs)))
     # ボラード・プランター
-    vs = spec["vehicle_security"]["bollards"]
+    vs = spec["vehicle_security"].get("bollards", {})
     for i, (x, y) in enumerate(h.bollards, 1):
         e = ctx.product("IfcBuildingElementProxy", f"昇降ボラード {i}", site,
                         [ctx.cyl_solid(x, y, vs["d"] / 2, fgl, fgl + vs["h"], 0, "bollard"), ctx.rect_solid((x - 300, y - 300, fgl - 150, x + 300, y + 300, fgl + 20), 0, "concrete")],
                         objtype="昇降ボラード")
         ctx.kz(e, ["bollard", "concrete"], group="外構")
-    fm = spec["farm"]
-    for nm, beds, zbase in (("菜園プランター", h.garden_beds, zb), ("プランター", h.planters, fgl + 20)):
+    fm = spec.get("farm")
+    for nm, beds, zbase in ((("菜園プランター", h.garden_beds, zb), ("プランター", h.planters, fgl + 20)) if fm and h.pergola is not None else ()):
         for i, b in enumerate(beds, 1):
             px0, py0, px1, py1 = b
             z0 = zbase + fm["leg"]

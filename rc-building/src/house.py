@@ -1,15 +1,17 @@
 """河沿要（仮称）— 壁式RC造 2階建て専用住宅のモデル。
 
-spec.yaml（設計条件）と data/site_gsi.json（国土地理院の地図・標高）から、
+spec.yaml（設計条件）と敷地データ（spec site.data。v5.6 は標準仮定敷地 S0 の data/site_generic.json）から、
 敷地・外構・建物の要素を生成する。図面・法規チェック・3D はすべてこのモデルから導出する。
 
-座標: mm。原点 = 建物の X1・Y1 壁芯交点。X=東, Y=北, Z=上（Z=0 は設計GL＝南側道路面）。
+座標: mm。原点 = 建物の X1・Y1 壁芯交点。X=東, Y=北, Z=上（Z=0 は設計GL＝門の辺の外の地盤面）。
 
 v5.0: 間取りは src/layout_v50.py の表から生成する（壁芯 15.70×14.15m の長方形）。v4.47 以前は docs/history/layout_v447.json（コードは git 履歴 392cdeb）。
 v5.1: シアター 14 畳・階段 1 か所（有効 1.2m）・階段下収納・外形 14.40×13.95m（docs/history/layout_v51.json、コードは git 履歴 5148ecd）。
 v5.2: 室面積の縮小と外形 14.10×13.65m（docs/history/layout_v52.json、コードは git 履歴 68501ec）。
 v5.4: 蓄電室の撤廃（未割当（1F 東）を 1 室 13.23m² に統合）。蓄電池は屋外 OB-1（spec battery）。
 v5.5: 屋外蓄電池 OB-1 を 42kWh（2 台・カーポート東脇・架台 FGL+1,200）に。室は v5.4 と同じ（src/layout_v55.py。v5.4 は docs/history/layout_v54.json）。
+v5.6: 敷地を標準仮定敷地 S0（所在不定・523.12m²）に置換し、外構を 4 系統（RC 壁 H2.2・3 台用ソーラーカーポート・門と塀・塀の外のゴミ収集庫）に簡素化。
+      廃案要素（パーゴラ・菜園・貯留槽・透水舗装・目隠し壁・ボラード・植栽・道路・水路・がけ）は空の属性として残す（旧定義は docs/history/site_v55.json）。建物は v5.5 と同一。
 """
 from __future__ import annotations
 
@@ -133,7 +135,7 @@ class House:
         if mode == "south_road":
             P, C = self.gsi["site"]["pts"], self.gsi["site"]["cls"]
             for i, c in enumerate(C):
-                if c == "南側道路":
+                if c in ("南側道路", self.spec["site"].get("gate_edge_class", "南側道路")):
                     p, q = P[i], P[(i + 1) % len(P)]
                     ang = math.atan2(q[1] - p[1], q[0] - p[0])
                     if ang > math.pi / 2:
@@ -164,7 +166,8 @@ class House:
         self.site_kind = self.gsi["site"]["kind"]
         self.site = Polygon(pts)                 # v4.22: 新しい敷地＝塀の外面（帯は寄付地として除く）
         self.site_gross = Polygon([self.m2mm(*p) for p in self.gsi["site_gross"]["pts"]])   # 寄付地境界（旧敷地境界）
-        self.donation_poly = Polygon([self.m2mm(*p) for p in self.gsi["donation"]["pts"]])  # 寄付地（塀外の帯、約203m²）
+        dpts = self.gsi["donation"]["pts"]
+        self.donation_poly = Polygon([self.m2mm(*p) for p in dpts]) if dpts else Polygon()  # 寄付地（v5.6 なし）
         self.fence_band = self.donation_poly     # 別名（v4.21 互換）
         gp = [self.m2mm(*p) for p in self.gsi["site_gross"]["pts"]]
         self.gross_edges = [(gp[i], gp[(i + 1) % len(gp)], k) for i, k in enumerate(self.gsi["site_gross"]["kind"])]
@@ -175,13 +178,13 @@ class House:
         # 辺の分類（水路／東側道路／南側道路／隣地）
         cls = list(self.gsi["site"]["cls"])
         self.edge_class = cls
-        self.roads = self.spec.get("roads", {})
+        self.roads = self.spec.get("roads", {})        # v5.6 なし（空）
         self.road_edges = [dict(ft=r["ft"], pts=[self.m2mm(*p) for p in r["pts"]]) for r in self.gsi["road_edges"]]
         self.water = [[self.m2mm(*p) for p in w] for w in self.gsi["water"]]
         blds = [[self.m2mm(*p) for p in bd["pts"]] for bd in self.gsi["buildings"]]
         inside = lambda pts: self.site.contains(Polygon(pts).representative_point())
         self.neighbors = [b for b in blds if not inside(b)]
-        self.existing = [b for b in blds if inside(b)]       # 既存建物（解体予定）
+        self.existing = [b for b in blds if inside(b)]       # 既存建物（解体予定。S0 は仮想隣家のみ）
         self.contours = [dict(alti=c["alti"], pts=[self.m2mm(*p) for p in c["pts"]]) for c in self.gsi["contours"]]
         d = self.gsi["dem"]
         self._dem = d
@@ -531,16 +534,19 @@ class House:
             self.boxes.append(Box(x0, y1 - T, self.fgl, x1, y1, z, "stair", level="EXT", tag="外部階段"))
         self.porch = (x0 - 250, y_land - land_d - (n - 1) * T, x1 + 300, y_land)
         self.ext_stair = dict(n=n, riser=r, tread=T)
-        # 目隠し壁（RC・本館から独立した自立壁、単体で補修・更新可能）: 南側道路からの視線だけを遮る1枚壁
-        sw = self.spec["exterior"]["screen_wall"]
-        tt, top = sw["t"], self.fgl + sw["height"]
-        xa, xb = sw["x"]
-        yc = sw["y"]
-        self.screen = [(xa, yc - tt, xb, yc)]
+        # 目隠し壁は v5.6 で廃案（spec に screen_wall があれば従来どおり作る。docs/history/site_v55.json）
+        sw = self.spec["exterior"].get("screen_wall")
+        self.screen = []
         self.louver = None
-        for (a0, b0, a1, b1) in self.screen:
-            self.boxes.append(Box(a0, b0, self.fgl - 400, a1, b1, top, "wall", level="EXT", tag="目隠し壁"))
-        self.screen_top = top
+        self.screen_top = self.fgl
+        if sw:
+            tt, top = sw["t"], self.fgl + sw["height"]
+            xa, xb = sw["x"]
+            yc = sw["y"]
+            self.screen = [(xa, yc - tt, xb, yc)]
+            for (a0, b0, a1, b1) in self.screen:
+                self.boxes.append(Box(a0, b0, self.fgl - 400, a1, b1, top, "wall", level="EXT", tag="目隠し壁"))
+            self.screen_top = top
         # 連続庇（玄関 → LDK 窓。鋼製の片持ちブラケット＋鋼板屋根。v4.18）
         cn = self.spec["exterior"]["canopy"]
         y_face = -self.t / 2 - self.ins
@@ -568,206 +574,116 @@ class House:
 
     # -------------------------------------------------------- exterior
     def _exterior(self):
+        """外構 4 系統（v5.6）: ① RC 壁（塀）② 3 台用ソーラーカーポート ③ 門（人・車）と門の線の塀 ④ 塀の外のゴミ収集庫。廃案要素は空の属性。"""
         ex = self.spec["exterior"]
         req = self.spec["requirements"]
         site = self.site
-        # 門扉: 南側道路の境界から gate_setback 後退した「門の線」に設ける（門前は車1台分の待避・ゴミ出しスペース）
-        s_edge = [e for e, c in zip(self.site_edges, self.edge_class) if c == "南側道路"][0]
+        gate_cls = self.spec["site"].get("gate_edge_class", "南側道路")
+        s_edge = [e for e, c in zip(self.site_edges, self.edge_class) if c in (gate_cls, "南側道路")][0]
         y_road = (s_edge[0][1] + s_edge[1][1]) / 2
         self.y_gate = y_g = y_road + ex["gate_setback"]
-        # 塀の閉じた多角形（v4.21）: 北辺と東辺を施主の赤線（exterior.fence_line）に置き換え、西・南は敷地境界のまま
-        fl = [tuple(p) for p in ex["fence_line"]]
-        self.fence_line_pts = fl
-        self.fence_poly = Polygon(self.site_pts)     # v4.22: 塀の外面＝新しい敷地境界（fence_line＋旧境界の点6〜11）
+        self.fence_line_pts = []
+        self.fence_poly = Polygon(self.site_pts)     # 塀の外面＝敷地境界
         cross = LineString([(-1e6, y_g), (1e6, y_g)]).intersection(self.fence_poly)
         xs = sorted(c for g in getattr(cross, "geoms", [cross]) for c in (g.coords[0][0], g.coords[-1][0]))
         gate_line = LineString([(xs[0], y_g), (xs[-1], y_g)])
         gates = [("車両門扉", (ex["gate_vehicle_x"][0], y_g), (ex["gate_vehicle_x"][1], y_g)),
                  ("門扉（人）", (ex["gate_person_x"][0], y_g), (ex["gate_person_x"][1], y_g))]
-        # 勝手口は設けない（v4.10、防犯性能を下げるため廃止）
         self.gates = gates
-        # 門扉の葉と門柱（3D・CG 用の属性。Box には入れない＝図面・視線判定は変わらない）
-        self.gate_leaves = [(n, p0[0], p1[0], y_g, 2000) for n, p0, p1 in gates]
+        self.fence_t = 150
+        self.fence_h = req["fence_height"]
+        self.gate_leaves = [(n, p0[0], p1[0], y_g, self.fence_h) for n, p0, p1 in gates]
         self.gate_piers = [(x0, y_g + 75 - 150, x1, y_g + 75 + 150) for n, p0, p1 in gates
                            for x0, x1 in ((p0[0] - 300, p0[0]), (p1[0], p1[0] + 300))]
         self.forecourt = Polygon([p for p in site.exterior.coords]).intersection(
             Polygon([(-1e6, -1e6), (1e6, -1e6), (1e6, y_g), (-1e6, y_g)]))
-        # 塀（敷地境界の内側に厚さ 150）: 南側道路沿いは塀を設けず、門の線に塀と門扉を設ける
-        self.fence_t = 150
-        self.fence_h = req["fence_height"]
+        # 塀（敷地境界の内側に厚さ 150）: 門の辺には塀を設けず、門の線に塀と門扉を設ける
         boundary = LineString(list(self.fence_poly.exterior.coords))
-        cut = boundary.difference(LineString(s_edge[:2]).buffer(5))
-        cut = cut.union(gate_line) if True else cut
+        cut_ = boundary.difference(LineString(s_edge[:2]).buffer(5)).union(gate_line)
         for g in gates:
-            cut = cut.difference(LineString([g[1], g[2]]).buffer(5))
+            cut_ = cut_.difference(LineString([g[1], g[2]]).buffer(5))
         from shapely.ops import linemerge
-        merged = linemerge(cut) if cut.geom_type == "MultiLineString" else cut
+        merged = linemerge(cut_) if cut_.geom_type == "MultiLineString" else cut_
         self.fence_lines = [g for g in getattr(merged, "geoms", [merged])]
-        # 塀の高さ: FGL+2.0m と 外側地盤+1.2m の高い方（東側の坂道沿いは道路面から 1.2m 以上）
         self.fence_top = lambda x, y: max(self.fgl + self.fence_h, self.ground_outside(x, y) + 1200)
-        # 日よけ付き菜園（ソーラーパーゴラ）— 本館と構造的に分離した独立架台
-        pg = ex["solar_pergola"]
-        self.pergola = tuple(pg["rect"])
-        self.pergola_h = pg["height"]
-        # 駐車場（南側の帯状部分）＋3台用ソーラーカーポート
+        # 廃案要素の空の属性（参照側は None・空を見てスキップする）
+        self.pergola = None
+        self.pergola_h = 0
+        self.garden_beds, self.planters, self.farm = [], [], None
+        self.dotcon_garden = Polygon()
+        self.dotcon_farm = Polygon()
+        self.tank = None
+        self.pv_reserve = self.pv_reserve_a = self.pv_reserve_b = Polygon()
+        self.pv_reserve_foundations = []
+        self.plants, self.shrub, self.groundcover = [], None, []
+        self.cliff_zone = Polygon()
+        self.trench, self.infil_pits, self.flap = [], [], []
+        self.garbage_screens, self.garbage_screen, self.garbage_screen_top = [], None, self.fgl
+        # 3 台用ソーラーカーポート（駐車場の床は土間コンクリート）
         cp = ex["carport"]
         cx0, cy0 = ex["carport_origin"]
         self.carport = (cx0, cy0, cx0 + cp["w"], cy0 + cp["d"])
         self.stalls = [(cx0 + 300 + i * 2800, cy0 + 300, cx0 + 300 + i * 2800 + 2600, cy0 + 300 + 5500) for i in range(3)]
-        pp = ex.get("parking_pave", {"west_margin": 1200, "nw_chamfer": 0})      # v4.40 給水の管路帯のため西端を 11,800→12,800、北西を面取り
-        X0, top, ch = cx0 - pp["west_margin"], cy0 + cp["d"] + 900, pp["nw_chamfer"]
-        pave = Polygon([(X0, y_g + self.fence_t), (cx0 + cp["w"] + 1500, y_g + self.fence_t), (cx0 + cp["w"] + 1500, top),
-                        (X0 + ch, top), (X0, top - ch)]).intersection(self.fence_poly.buffer(-self.fence_t))
-        self.dotcon = pave                    # 駐車場（v4.14: 門前の広場は Dotcon+ に含めない＝施主の再配置図）
-        # ゴミ収集ボックス（門の外・西の角、v4.10）: 西の塀と門の塀に沿わせ、扉は東向き。南に目隠し壁＋東端の袖壁
-        gb, gs = ex["garbage_box"], ex["garbage_screen"]
-        west = LineString([(-1e6, y_g - gb["d"] / 2), (1e6, y_g - gb["d"] / 2)]).intersection(site)
-        x_w = min(c[0] for g in getattr(west, "geoms", [west]) for c in g.coords) + self.fence_t + gb["gap"]
-        ys = gs["y"]
-        if "south_gap" in gb:                 # 目隠し壁の北面から south_gap 離して置く（南寄せ）
-            by0 = ys + gs["t"] + gb["south_gap"]
-            self.garbage_box = (x_w, by0, x_w + gb["w"], by0 + gb["d"])
-        else:
-            by1 = y_g - gb["gap"]
-            self.garbage_box = (x_w, by1 - gb["d"], x_w + gb["w"], by1)
-        wall_w = LineString([(-1e6, ys), (1e6, ys)]).intersection(site)
-        xw0 = min(c[0] for g in getattr(wall_w, "geoms", [wall_w]) for c in g.coords) + self.fence_t / 2
-        self.garbage_screen = (xw0, ys, gs["x_end"], ys + gs["t"])
-        self.garbage_screens = [self.garbage_screen]
-        if gs.get("wing"):
-            self.garbage_screens.append((gs["x_end"] - gs["t"], ys + gs["t"], gs["x_end"], ys + gs["t"] + gs["wing"]))
-        self.garbage_screen_top = self.fgl + gs["h"]
-        for r in self.garbage_screens:
-            self.boxes.append(Box(*r[:2], self.fgl - 400, *r[2:], self.garbage_screen_top, "wall", level="EXT", tag="ゴミ置き目隠し壁"))
+        pp = ex["parking_pave"]
+        inner = self.fence_poly.buffer(-self.fence_t)
+        pave = sbox(cx0 - pp["west_margin"], y_g + self.fence_t, cx0 + cp["w"] + pp["east_margin"], cy0 + cp["d"] + pp["top_margin"]).intersection(inner)
+        self.dotcon = pave                    # 駐車場の土間コンクリート（v5.6: Dotcon+ は廃案。属性名は互換のため維持）
+        # ゴミ収集庫（門の外・門前、扉は南向き。目隠し壁なし）
+        gb = ex["garbage_box"]
+        self.garbage_box = tuple(gb["rect"])
         self.boxes.append(Box(*self.garbage_box[:2], self.fgl, *self.garbage_box[2:], self.fgl + gb["h"],
                               "door", "door", level="EXT", tag="ゴミ収集ボックス"))
-        # 強盗対策: 門の塀に貫通型宅配ボックス（外から入れて内から取る）
+        # 強盗対策: 門の線の塀に貫通型宅配ボックス（外から入れて内から取る）
         db = self.spec["security"]["delivery_box"]
         self.delivery_box = (db["x"][0], y_g - db["d"] / 2 + self.fence_t / 2, db["x"][1], y_g + db["d"] / 2 + self.fence_t / 2)
         self.boxes.append(Box(*self.delivery_box[:2], self.fgl + 400, *self.delivery_box[2:], self.fgl + 1300, "door", "door",
                               level="EXT", tag="宅配ボックス"))
-        # 車両盗難対策: 車両門扉の内側に電動昇降ボラード
+        # 車両盗難対策: 電動昇降ボラードは v5.6 で廃案（n=0）
         vs = self.spec["vehicle_security"]["bollards"]
         gv0, gv1 = ex["gate_vehicle_x"]
         self.bollards = [(gv0 + (gv1 - gv0) * (k + 1) / (vs["n"] + 1), y_g + vs["setback"]) for k in range(vs["n"])]
         # アプローチ（人用門扉 → 玄関ポーチ）
-        gp0 = gates[1][1]
-        gp1 = gates[1][2]
-        gm = ((gp0[0] + gp1[0]) / 2, (gp0[1] + gp1[1]) / 2)
-        # アプローチ: 人用門扉 → カーポートの西 → 玄関の目隠し壁の東から回り込み、壁の内側で玄関階段に至る
-        # 人用門扉から少し北で西へ寄せ、西の塀沿いを北へ（カーポートの西）
-        self.approach_line = LineString([(gm[0], gm[1] + 200), (gm[0], y_g + 1600), (10850, y_g + 3600), (10850, -13000), (12800, -9000),
-                                         (12800, -4300), (8600, -4300), (8600, self.porch[1])])
-        self.approach = self.approach_line.buffer(750, cap_style=2, join_style=2)
+        ap = ex["approach"]
+        self.approach_line = LineString(ap["line"])
+        self.approach = self.approach_line.buffer(ap["width"] / 2, cap_style=2, join_style=2)
         self._exterior_lights(gates)
-        # 雨水貯留槽（西側の庭、地下・菜園の散水に利用）
-        self.tank = tuple(ex["retention_tank_rect"])          # v4.23: パーゴラの下（がけ2H範囲の外）へ移設
-        # Dotcon+ の配置（v4.14 施主の再配置図）: パーゴラの下全体と北・西の帯、北東〜東の帯。パーゴラの下もプランター（脚付き）
-        px0, py0, px1, py1 = self.pergola
-        self.garden_beds = [(px0 + 1000, py0 + 800 + k * (py1 - py0 - 1600) / 3.6, px1 - 1000, py0 + 800 + k * (py1 - py0 - 1600) / 3.6 + 900)
-                            for k in range(4)]
-        inner = self.fence_poly.buffer(-self.fence_t)
-        zones = [Polygon(z).intersection(inner) for z in ex["dotcon_zones"].values()]
-        self.dotcon_garden = zones[0]
-        for z in zones[1:]:
-            self.dotcon_garden = self.dotcon_garden.union(z)
-        self.trench = []
-        # 日なたのプランター菜園（v4.13）: 脚付きプランターを Dotcon+ の上に
-        fm = self.spec["farm"]
-        fx0, fy0, fx1, fy1 = self.farm = tuple(fm["rect"])
-        aisle = ((fy1 - fy0) - fm["rows"] * fm["row_w"]) / (fm["rows"] + 1)
-        self.planters = [(fx0 + 500, fy0 + aisle + k * (fm["row_w"] + aisle), fx1 - 500, fy0 + aisle + k * (fm["row_w"] + aisle) + fm["row_w"])
-                         for k in range(fm["rows"])]
-        self.dotcon_farm = Polygon([(fx0, fy0), (fx1, fy0), (fx1, fy1), (fx0, fy1)])
-        self.infil_pits = [(11000, -16000)]
-        self._pv_reserve(inner)
-        self._planting()
         self._utilities()
-        # 塀の排水口（フラップ弁）＝ 低い位置
-        self.flap = [(-33200, -600), (23150, y_g)]      # v4.21: 東の塀が内側へ寄ったので東端のフラップ弁も内側へ
         self.dotcon_approach = self.approach.intersection(inner).difference(self.dotcon)
-        area = (self.dotcon.area + self.dotcon_approach.area + self.dotcon_garden.area + self.dotcon_farm.area) / 1e6
-        self.ext_storage = dict(
-            dotcon_area=area, dotcon_area_parking=(self.dotcon.area + self.dotcon_approach.area) / 1e6,
-            dotcon_area_garden=(self.dotcon_garden.area + self.dotcon_farm.area) / 1e6,
-            dotcon_l=area * ex["dotcon_storage_l_per_m2"],
-            tank_m3=ex["retention_tank_m3"])
+        area = (self.dotcon.area + self.dotcon_approach.area) / 1e6
+        self.ext_storage = dict(dotcon_area=area, dotcon_area_parking=area, dotcon_area_garden=0.0, dotcon_l=0.0, tank_m3=0)
 
     def tank_poly(self):
-        tk = self.tank
-        return Polygon([(tk[0], tk[1]), (tk[2], tk[1]), (tk[2], tk[3]), (tk[0], tk[3])])
-
-    def _pv_reserve(self, inner):
-        """ソーラーパーゴラ南の拡張予約ゾーン RZ（v4.23、spec.yaml の pv_reserve）。塀内面から offset 以上離し、x ≦ x_max・y ≦ y_max に限る。
-        RZ-a＝パーゴラの幅（x −27,000〜−9,000）、RZ-b＝その西。"""
-        pr = self.spec["pv_reserve"]
-        from shapely.geometry import box as _box
-        rz = inner.buffer(-pr["offset"], join_style=2).intersection(_box(-1e6, -1e6, pr["x_max"], pr["y_max"]))
-        self.pv_reserve = rz
-        px0, _, px1, _ = self.pergola
-        self.pv_reserve_a = rz.intersection(_box(px0, -1e6, px1, 1e6))
-        self.pv_reserve_b = rz.difference(self.pv_reserve_a)
-
-    def _planting(self):
-        """植栽（v4.21、spec.yaml の planting）。位置は仮置き。がけ2H 範囲は水路から 2×北のがけ高、東側道路から 2×東のがけ高。"""
-        pl = self.spec["planting"]
-        self.plants = [dict(p, xy=tuple(p["xy"])) for p in pl["plants"]]
-        self.shrub = dict(pl["shrub"], line=LineString(pl["shrub"]["line"]))
-        gc = pl["groundcover"]
-        byid = {p["id"]: p for p in self.plants}
-        self.groundcover = [(byid[i]["xy"], gc["dia"] / 2) for i in gc["around"]]
-        cl = self.spec["site"]["cliff"]
-        zone = None
-        for cls, hh in (("水路", cl["north_h"]), ("東側道路", cl["east_h"])):
-            for (a, b, _), c in zip(self.site_edges, self.edge_class):
-                if c == cls:
-                    g = LineString([a, b]).buffer(2 * hh, cap_style=2)
-                    zone = g if zone is None else zone.union(g)
-        self.cliff_zone = zone.intersection(self.site)
+        return Polygon()
 
     def _utilities(self):
-        """給排水（v4.21、spec.yaml の utilities）。すべて仮置き。管の ±1.0m を pipe_zone とし、植栽はここに置かない。"""
+        """給排水（v5.6 S0、spec.yaml の utilities）。すべて仮置き。管の ±1.0m を pipe_zone とする。"""
         u = self.spec["utilities"]
         st = u["storm"]
         L = LineString
         self.pipes = {
             "water": [L(u["water"]["line"])],
             "sewer": [L(u["sewer"]["line"])],
-            "storm_w": [L(st["west_in"]), L(st["west_over"])] + [L(b) for b in st["west_branch"]],
-            "storm_e": [L(st["east_in"]), L(st["east_over"])],
+            "storm_w": [L(st["lines"]["west"])],
+            "storm_e": [L(st["lines"]["east"])],
         }
         self.water_meter = tuple(u["water"]["meter"])
         self.sewer_manholes = [tuple(p) for p in u["sewer"]["manholes"]]
         self.sewer_final = tuple(u["sewer"]["final"])
         self.storm_manholes = [tuple(p) for p in st["manholes"]]
-        self.storm_final = tuple(st["final"])
-        self.storm_pits = [tuple(p) for p in st["west_pits"]]
-        from shapely.ops import unary_union
+        self.storm_finals = [tuple(p) for p in st["finals"]]
+        self.storm_final = self.storm_finals[0]
+        self.storm_pits = []
         self.pipe_zone = unary_union([g.buffer(1000) for gs in self.pipes.values() for g in gs])
-        # v4.23 予約ゾーンの基礎候補点: グリッド間隔ごとの点のうち、配管・予備管路から pipe_clear 以上離れ、RZ の縁から 300 以上内側のもの
-        pr = self.spec["pv_reserve"]
-        spare = LineString(self.spec["lifeline"]["power"]["pv_reserve_spare"])
-        avoid = unary_union([self.pipe_zone, spare.buffer(pr["pipe_clear"]), self.tank_poly().buffer(pr["pipe_clear"])])
-        core = self.pv_reserve.buffer(-300)
-        gx0, gy0, gx1, gy1 = core.bounds
-        g = pr["foundation_grid"]
-        self.pv_reserve_foundations = []
-        for i in range(int((gx1 - gx0) // g) + 1):
-            for j in range(int((gy1 - gy0) // g) + 1):
-                p = Point(gx1 - 500 - i * g, gy1 - 500 - j * g)
-                if core.contains(p) and not avoid.contains(p):
-                    self.pv_reserve_foundations.append((p.x, p.y))
-        # v4.40 管路帯（給水・汚水の線の両側 300。Dotcon+ と見切りを除く）。門前は外せるインターロッキング、他は防草シート＋砂利
+        # 管路帯（給水・汚水の線の両側 300。土間コンクリートを除く）。門前は外せるインターロッキング、他は防草シート＋砂利
         sw_ = u["strip"]["w"] / 2
         inner = self.fence_poly.buffer(-self.fence_t)
-        dot = unary_union([self.dotcon, self.approach.intersection(inner), self.dotcon_farm, self.dotcon_garden]).buffer(100)
+        dot = unary_union([self.dotcon, self.approach.intersection(inner)]).buffer(100)
         ws_ = u["water"]["sleeve"]
-        wl = list(u["water"]["line"])
-        open_w = [L(wl[:ws_["from"] + 1]), L(wl[ws_["to"]:])]                                # さや管の区間を除く
-        strip = unary_union([g.buffer(sw_, cap_style=2) for g in open_w + [self.pipes["sewer"][0]]]).difference(dot).intersection(inner)
+        self.water_sleeve = L(ws_["pits"]) if ws_.get("pits") else L(u["water"]["line"][ws_["from"]:ws_["to"] + 1])     # 門の線の塀の貫通（さや管）
+        wl = L(u["water"]["line"]).difference(self.water_sleeve.buffer(1))
+        strip = unary_union([g.buffer(sw_, cap_style=2) for g in list(getattr(wl, "geoms", [wl])) + [self.pipes["sewer"][0]]]).difference(dot).intersection(inner)
         self.pipe_strip_fc = strip.intersection(self.forecourt)
         self.pipe_strip = strip.difference(self.forecourt)
-        self.water_sleeve = L(wl[ws_["from"]:ws_["to"] + 1])
 
     def _exterior_lights(self, gates):
         """防虫の外構照明（低色温度・下向き・人感センサー）。玄関ドアの真上には付けず、足元を照らす。"""
@@ -776,7 +692,7 @@ class House:
         lights = []
         sw_line = LineString(self.spec["utilities"]["sewer"]["line"])
         n = int(L.length // el["spacing"])
-        for i in range(n + 1):
+        for i in range(n + 1 if el.get("approach_lights", True) else 0):
             d = min(L.length - 1500, 1500 + i * el["spacing"])
             p = L.interpolate(d)
             q = L.interpolate(min(L.length, d + 10))
@@ -1026,7 +942,7 @@ class House:
         return dict(water_dist=b.distance(water), pave_overlap=pad.intersection(pave).area / 1e6,
                     stall_overlap=sum(pad.intersection(sbox(*s)).area for s in self.stalls) / 1e6,
                     carport_overlap=pad.intersection(carport).area / 1e6, carport_dist=pad.distance(carport),
-                    building_dist=b.distance(bld), fence_dist=pad.distance(inner.exterior),
+                    building_dist=b.distance(bld), fence_dist=min(pad.distance(ln) for ln in self.fence_lines) - self.fence_t,
                     base_ok=bt["base_z"] >= lf["power"]["switchboard_min_h"], cliff_overlap=pad.intersection(self.cliff_zone).area / 1e6,
                     cross=cross, cross_ok=all(c in allowed for c in cross), feed_len=feed.length)
 

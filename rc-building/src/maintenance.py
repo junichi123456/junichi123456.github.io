@@ -63,11 +63,10 @@ def cover_check(h):
     """給水（さや管の区間を除く）・汚水が Dotcon+・土間コンクリートの下を通る長さ（mm）。"""
     u = h.spec["utilities"]
     inner = h.fence_poly.buffer(-h.fence_t)
-    concrete = unary_union([h.dotcon, h.approach.intersection(inner), h.dotcon_farm, h.dotcon_garden,
+    concrete = unary_union([h.dotcon, h.dotcon_farm, h.dotcon_garden,       # v5.6 アプローチは外せるインターロッキング（土間コンクリートではない）
                             h.forecourt.difference(h.pipe_strip_fc.buffer(1))])
-    ws = u["water"]["sleeve"]
     wl = list(u["water"]["line"])
-    open_w = [LineString(wl[:ws["from"] + 1]), LineString(wl[ws["to"]:])]
+    open_w = [LineString(wl).difference(h.water_sleeve.buffer(1))]                 # 門の線の塀の貫通（さや管）を除く
     water_under = sum(g.intersection(concrete).length for g in open_w)
     sewer_under = h.pipes["sewer"][0].intersection(concrete).length
     sleeve_m = h.water_sleeve.intersection(h.approach).length
@@ -117,7 +116,7 @@ def water_sections(h):
     for i in range(len(wl) - 1):
         L = LineString([wl[i], wl[i + 1]]).length / 1000
         if i == ws["from"]:
-            cov = "さや管 VU75（アプローチの横断）"
+            cov = "門の線の塀の貫通はさや管 VU75（点検桝 2）、他は管路帯"
         elif i == 0:
             cov = "門前広場（外せるインターロッキング）"
         else:

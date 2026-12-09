@@ -61,9 +61,9 @@ def test_common_geometry(h):
     assert abs(nx * nx + ny * ny - 1) < 1e-12
     assert abs(common.true_north_deg(h) - (-12.28)) < 0.01 and abs(h.facade_az - 12.279) < 0.01
     assert [n for n, _ in common.storeys(h)] == ["FDN", "1F", "2F", "RF"]
-    lon, lat = common.enu_to_lonlat(h, 0, 0)
-    assert abs(lat - 35.66773) < 1e-9
-    assert abs(lon - 139.34047) < 1e-9
+    assert h.gsi["meta"]["origin_latlon"] is None                 # v5.6: 標準仮定敷地は所在不定（経緯度なし）
+    with pytest.raises(ValueError):
+        common.enu_to_lonlat(h, 0, 0)
 
 
 def test_flags(h):
@@ -342,6 +342,7 @@ def _lonlat_to_local(h, lon, lat):
     return h.m2mm(e, n)
 
 
+@pytest.mark.skip(reason="v5.6: 標準仮定敷地 S0 は所在不定のため GeoJSON・KML は書き出さない（旧定義は docs/history/）")
 def test_geojson_valid_and_areas(h, outdir):
     from shapely.geometry import shape, Polygon
     d, _ = outdir
@@ -363,6 +364,7 @@ def test_geojson_valid_and_areas(h, outdir):
     assert by["寄付地（塀外の帯・要確認）"]["properties"]["要確認"] is True
 
 
+@pytest.mark.skip(reason="v5.6: GeoJSON・KML は書き出さない")
 def test_kml_matches_geojson(outdir):
     import xml.etree.ElementTree as ET
     d, _ = outdir
@@ -416,7 +418,7 @@ def test_manifest_and_size_budget(outdir):
     d, mf = outdir
     m = json.loads((d / "manifest.json").read_text(encoding="utf-8"))
     names = {f["file"] for f in m["files"]}
-    assert {"schedules.xlsx", "site.geojson", "site.kml", "model_3d.dxf", "model_exterior_obj.zip", "model_interior_obj.zip"} <= names
+    assert {"schedules.xlsx", "model_3d.dxf", "model_exterior_obj.zip", "model_interior_obj.zip"} <= names
     assert any(n.startswith("kawazanyo_IFC4.ifc") for n in names)
     for f in m["files"]:
         assert sha(d / f["file"]) == f["sha256"] and (d / f["file"]).stat().st_size == f["size"] and f["version"] == "v4.32"
@@ -460,7 +462,7 @@ def test_plan_dxf_unchanged_committed_and_regenerated(h, tmp_path):
     import house_sheets as hs
     from sheetlib import fittings_sheet
     base = json.loads((ROOT / "tests" / "baseline_dxf_normalized.json").read_text())
-    assert len(base) == 43                                   # v4.32: E-07（通信・LAN 配線図）を追加（42→43）
+    assert len(base) == 42                                   # v4.32: E-07 を追加（42→43）。v5.6: A-02Y を廃止（43→42）
     for p, hx in base.items():
         assert hashlib.sha256(_norm_dxf((ROOT / p).read_text(encoding="utf-8", errors="replace")).encode()).hexdigest() == hx, p
     for sh in (fittings_sheet(h, "A-09"), hs.floor_plan(h, "1F", "A-03"), fs.furniture_schedule_sheet(h, "I-05")):
