@@ -3,7 +3,7 @@
 
 仕様: 費用の式・定数は docs/land_option_v50.md の 3 章。金額は 2026 年の円の実質値・税込・万円。
 portfolio_mc.py は変更せず、import して使う（pm.land_cost・pm.pre_occupancy_cost・pm.land_tax_resid・pm.simulate ほか）。
-法規・採光・防火は src/house.py の House と src/layout_v55.py の窓表から数値で判定する。
+法規・採光・防火は src/house.py の House と src/layout_v61.py の窓表から数値で判定する。
 
   python3 finance/land_option.py --grid cost                 # 費用表だけ（MC なし）
   python3 finance/land_option.py --grid all --n 100000 --csv finance/land_option_results.csv --md finance/land_option_tables.md
@@ -25,21 +25,23 @@ import portfolio_mc as pm  # noqa: E402
 
 # ---------------------------------------------------------------- 定数（出典はコメント）
 CASES = pm.CASES                       # 低 0・中 1・高 2
-FLOOR_V52 = 384.93                     # v5.2 延床 m²（壁芯 14.10×13.65×2 階。House.floor_area の合計、dist/LEGAL_CHECK.md）
+FLOOR_V61 = 312.42                     # v6.1 延床 m²（壁芯 12.70×12.30×2 階。House.floor_area の合計、dist/LEGAL_CHECK.md）
+FLOOR_V52 = 384.93                     # v5.2〜v5.6 延床 m²（参考。壁芯 14.10×13.65×2 階）
 FLOOR_V51 = 401.76                     # v5.1 延床 m²（参考。docs/history/layout_v51.json）
 FLOOR_V50 = 444.31                     # v5.0 延床 m²（参考。docs/history/layout_v50.json）
 FLOOR_OLD = 666.12                     # 旧主表（v4.40）の延床 m²（asset_plan_review.md）
-FOOT_V52 = 206.82                      # v5.2 建築面積 m²（House.building_area() の実測、庇の算入込み）
+FOOT_V61 = 170.57                      # v6.1 建築面積 m²（House.building_area() の実測 170.5655、庇の算入込み）
+FOOT_V52 = 206.82                      # v5.2〜v5.6 建築面積 m²（参考。庇の算入込み）
 FOOT_V51 = 215.85                      # v5.1 建築面積 m²（参考）
 FOOT_V50 = 237.13                      # v5.0 建築面積 m²（参考）
 FOOT_OLD = 348.04                      # 旧主表の建築面積 m²（property_tax_assessment.md 1 章）
-S_FLOOR = FLOOR_V52 / FLOOR_OLD        # v5.2
-S_FOOT = FOOT_V52 / FOOT_OLD           # v5.2
+S_FLOOR = FLOOR_V61 / FLOOR_OLD        # v6.1
+S_FOOT = FOOT_V61 / FOOT_OLD           # v6.1
 BAND = 2.0                             # 外構帯 m（四方）
 EXT = 7.0                              # 西／南の延長 m
 PV_SMALL = 10.2 / 37.3                 # 小敷地の太陽光 = カーポート 10.2kWp ÷ 全体 37.3kWp（評価書 1 章）
 FIRE_RATE = (0, 10, 15)                # 防火設備の単価 万円/m²【仮定】（低 = 防火・準防火の指定なし）
-HOUSE_EVAL = (6700, 8000, 9500)        # 家屋評価額 万円（property_tax_assessment.md v5.1 追記・docs/tax_calc.py。v5.0 は 7700/9300/11000）
+HOUSE_EVAL = (5400, 6500, 7700)        # 家屋評価額 万円（v6.1: v5.6 の (6700, 8000, 9500) × 312.42/384.93 を 100 万円で丸め。スタディ model57.cost と同じ規則。v5.0 は 7700/9300/11000）
 BUILD_ITEMS = dict(                    # 低・中・高（万円）。asset_plan 1.2・brief 56.10・long_life_housing.md
     work_base=(25000, 27500, 30000),   # 建築工事費（旧延床 666.12m² 相当）→ × S_FLOOR
     insul_add=(120, 155, 190),         # 外断熱 125 の増分
@@ -60,7 +62,7 @@ SMALL_LAND = {
 }
 GROUND_IMPROVE = (0, 800, 2500)        # 地盤改良・杭（建物に依存。× S_FOOT で全案共通）
 REPAIR = 164.4 * S_FLOOR               # 修繕積立 109.66（maintenance_plan.md 30 年 4,920 万の延床比例）
-INSURANCE = 25 + 10 * (FLOOR_V52 - 300) / (FLOOR_OLD - 300)   # 28.94（asset_plan の 300m²=25・666m²=35 の線形補間【仮定】）
+INSURANCE = 25 + 10 * (FLOOR_V61 - 300) / (FLOOR_OLD - 300)   # 28.94（asset_plan の 300m²=25・666m²=35 の線形補間【仮定】）
 UTILITY = 11.8                         # 10.0＋1.8: v5.5 小敷地の買電増 503kWh×35 円（v5.2 の 200kWh 比。42kWh・停電予約 21kWh・PCS 9.9kW、performance.self_consumption kwp_pg=0）。v5.4 は 14.7
 BATTERY_REPLACE = (450, 660, 870)      # v5.5 OB-1 の交換費（電池 10/15/20 万円/kWh×42＋工事 30）【仮定】。v5.4 は資産計画に入れていなかった（約 250）
 BATTERY_LIFE = 18                      # 交換周期（15〜20 年の中間）
@@ -70,7 +72,7 @@ NISA = 1800.0
 WH_FACE = {"S": "S", "N": "N", "E": "E", "W": "W"}
 
 SITE_KEYS = ("A-W", "A-S", "A-0", "G", "H", "S0")
-SITE_NAMES = {"A-W": "西延長", "A-S": "南延長", "A-0": "2m帯のみ（参考）", "G": "現行敷地", "H": "縮小 500m²", "S0": "標準仮定敷地（v5.6）"}
+SITE_NAMES = {"A-W": "西延長", "A-S": "南延長", "A-0": "2m帯のみ（参考）", "G": "現行敷地", "H": "縮小 500m²", "S0": "標準仮定敷地（v5.6 定義・v6.1 建物）"}
 # v5.6: spec.yaml から道路・がけ条件を外したため、従来の敷地（A-W・A-S・A-0・G・H）の判定に使う v5.5 の値をここに固定する（数値は不変）
 LEGACY_SITE = dict(south_road_width=7400, road_far_factor=0.6, road_slope=1.5, cliff=dict(north_h=3200, east_h=3300))
 # v5.6 標準仮定敷地 S0 の外構 4 系統（測定値は House から、単価は【仮定】低・中・高）。単価: RC 塀 万円/m・カーポート架構 万円/m²（PV 別）・土間 万円/m²・アプローチ 万円/m²
@@ -138,8 +140,8 @@ def site_dims(key):
 
 # ---------------------------------------------------------------- 防火（延焼のおそれのある部分）
 def face_glass():
-    """layout_v55.WINDOWS の (階, 面) ごとのガラス面積 m²。"""
-    import layout_v55 as LV
+    """layout_v61.WINDOWS の (階, 面) ごとのガラス面積 m²。"""
+    import layout_v61 as LV
     out = {}
     for f, side, u0, u1, sill, hh, name in LV.WINDOWS:
         out[(f, side)] = out.get((f, side), 0.0) + (u1 - u0) * hh / 1e6
@@ -194,7 +196,7 @@ def building_cost(bcase, key):
     it["建築工事費"] = round(B["work_base"][i] * S_FLOOR + B["insul_add"][i])
     it["太陽光"] = round(B["pv"][i] * (PV_SMALL if s["small"] else 1.0))
     it["蓄電池"] = B["battery"][i]
-    it["外構"] = outer_s0(bcase)[1] if key == "S0" else round(B["outer"][i] / OUTER_AREA_REF * (s["res"] - FOOT_V52))
+    it["外構"] = outer_s0(bcase)[1] if key == "S0" else round(B["outer"][i] / OUTER_AREA_REF * (s["res"] - FOOT_V61))
     it["防火設備"] = round(FIRE_RATE[i] * fire_glass(key))
     it["設計・監理"] = round(it["建築工事費"] * B["design_pct"][i])
     it["長期優良の増分・審査"] = round(B["ll_review"][i] + B["ll_work"][i] * S_FLOOR)
@@ -266,17 +268,17 @@ def legal_checks(key):
     def add(item, rule, value, verdict):
         rows.append(dict(項目=item, 規定=rule, 値=value, 判定=verdict))
 
-    bcr = FOOT_V52 / area
-    add("建ぺい率", "%.2f/敷地 ≦ %d%%" % (FOOT_V52, sp["site"]["coverage_limit"] * 100), "%.1f%%" % (bcr * 100),
+    bcr = FOOT_V61 / area
+    add("建ぺい率", "%.2f/敷地 ≦ %d%%" % (FOOT_V61, sp["site"]["coverage_limit"] * 100), "%.1f%%" % (bcr * 100),
         "適合" if bcr <= sp["site"]["coverage_limit"] else "不適合（角地 +10% なら要確認）")
-    far = FLOOR_V52 / area
+    far = FLOOR_V61 / area
     if s0:
-        add("容積率", "%.2f/敷地 ≦ %d%%（前面道路幅員による制限は未設定）" % (FLOOR_V52, sp["site"]["far_limit"] * 100),
+        add("容積率", "%.2f/敷地 ≦ %d%%（前面道路幅員による制限は未設定）" % (FLOOR_V61, sp["site"]["far_limit"] * 100),
             "%.1f%%" % (far * 100), "適合" if far <= sp["site"]["far_limit"] else "不適合")
         add("道路斜線", "門の辺は道路条件が未設定", "—", "要確認（実敷地で確認）")
     else:
         far_lim = min(sp["site"]["far_limit"], road * LEGACY_SITE["road_far_factor"])
-        add("容積率", "%.2f/敷地 ≦ min(%d%%, 前面道路 %.1fm×0.6=%d%%)" % (FLOOR_V52, sp["site"]["far_limit"] * 100, road, road * 60),
+        add("容積率", "%.2f/敷地 ≦ min(%d%%, 前面道路 %.1fm×0.6=%d%%)" % (FLOOR_V61, sp["site"]["far_limit"] * 100, road, road * 60),
             "%.1f%%" % (far * 100), "適合" if far <= far_lim else "不適合")
         slope = LEGACY_SITE["road_slope"] * (road + 2 * bands["S"])
         add("道路斜線（南）", "1.5×(道路幅+後退×2) ≧ 建物高さ %.1fm" % height, "%.1fm" % slope, "適合" if slope >= height else "不適合")

@@ -1,51 +1,51 @@
 {
  "version": "v4.32",
- "total_bytes": 240381,
+ "total_bytes": 213683,
  "files": [
   {
    "file": "csv/rooms.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 17834,
-   "sha256": "f9397d7bd5572a2527744487d3f0a6fdcac7e848a36b6626751a706658b09ccd",
+   "size": 13626,
+   "sha256": "198893995a64a8b232da1d6286ed63b6cd1773d586b154379d03fb51591f2d8a",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "54 行"
+   "note": "42 行"
   },
   {
    "file": "csv/openings.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 8392,
-   "sha256": "6d58d8a62838b83837fd0b0a6d6e8b8dc9ad0a78ac64735e7f4231437e751823",
+   "size": 6849,
+   "sha256": "495c6adb97bd1a06e563a868cb02e09c02b254db3c8b8e4ab96fa5ae0787e359",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "57 行"
+   "note": "45 行"
   },
   {
    "file": "csv/fittings_schedule.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1824,
-   "sha256": "33e95b29cd8e595b82422120508d245ab407432ff7b6f9251298336498487552",
+   "size": 1562,
+   "sha256": "3f2c270f7ab699f805cbb3b3e08ec23b6375177eb6ac301fa31bae322f1f4ea6",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "32 行"
+   "note": "27 行"
   },
   {
    "file": "csv/finishes.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 16958,
-   "sha256": "41783f7b59add947baa98bb626ca3e6ef3e7755a4a1467e3a27df48507a74c52",
+   "size": 13446,
+   "sha256": "61b9d84dd2b80260ce17fb2420732a7a07dfac485a21bd32ac73fc49f503543d",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "53 行"
+   "note": "41 行"
   },
   {
    "file": "csv/equipment.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1760,
-   "sha256": "5be483189e09c1bd2e241ba3fed2e5a0608635ee6635a4d0d7932c12badd3f73",
+   "size": 1632,
+   "sha256": "91ab2bcd58f0ef215931016ae5c2afba5adfdbb346bcf232bed3b7daee1d98a3",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "17 行"
+   "note": "15 行"
   },
   {
    "file": "csv/lifeline.csv",
@@ -59,35 +59,35 @@
   {
    "file": "csv/lights.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 29688,
-   "sha256": "305b5305cab75f62eb0795fd6430cf9ee2243e81ab4e9232479ea6a41e9ce0b8",
+   "size": 21116,
+   "sha256": "e244bfd5ea106fc4b5d921c9eef56383875e5ec2f39d833d27547a0bd4e2add6",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "201 行"
+   "note": "146 行"
   },
   {
    "file": "csv/illuminance.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 2787,
-   "sha256": "72e71e3feee9b5de3939658869c6445cfdbf4c2c63e8253194dcfe66892ca244",
+   "size": 1907,
+   "sha256": "97edaab734edb5be52c5e66f1165906ab5d14c15c573cb4c15a6946986912618",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "43 行"
+   "note": "31 行"
   },
   {
    "file": "csv/furniture.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 14050,
-   "sha256": "7cc9c15414e2f53512809ab61d2a3e664af061c8313e06027b16d05d271c83c1",
+   "size": 13663,
+   "sha256": "d6958b80c32b3f8425095e21ab3f1b39a6082ea4cdb047a60c9b8358f40dd186",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "61 行"
+   "note": "59 行"
   },
   {
    "file": "csv/wall_quantity.csv",
    "format": "CSV(UTF-8 BOM)",
    "size": 250,
-   "sha256": "976b195996c2b5add8174af7cda8a911a1e7de464efb15a1f3cd35a1ca46e288",
+   "sha256": "b30a844dfe2d4a97fe729284d40feb475fa15986b17cdba4fe07a53b303ca96c",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "5 行"
@@ -95,8 +95,8 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 47028,
-   "sha256": "da0a7c54b4f46c03c8ed8963f5c4e709720e7ea8c042d907d6b2fbf6615dfe97",
+   "size": 47352,
+   "sha256": "a93e56ee06627f9c8df3cc731327722f3859941e32c01b1a4e9a31d399eb4296",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "155 行"
@@ -104,17 +104,17 @@
   {
    "file": "csv/network.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 4415,
-   "sha256": "4911a25021a092e311ae16e6431506f625d7e399809da1043623999f72d22ec8",
+   "size": 4153,
+   "sha256": "9f4071821939b9891d3a2a46f59de5764add26472410357777846a5deddd53f1",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "45 行"
+   "note": "43 行"
   },
   {
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1446,
-   "sha256": "3f4b9202f457a46d3bc29ad3c116db7e80cd47e66851c63530333ca274bfc506",
+   "size": 1445,
+   "sha256": "23ba13a8af7da617dac17abc9fa5d47d7938394f16b1c4b27012ef02de7abd6e",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -122,8 +122,8 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 90710,
-   "sha256": "d84c75baae0ed9be492f692ee87f635063d6c09871721b1a78cd0afaf6b0a102",
+   "size": 83443,
+   "sha256": "45256a464ee2c4aef1f6f8d9856ee7a19f8b94b23e15f57360b3a13a805ff413",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
@@ -131,8 +131,20 @@
  ],
  "skipped": [
   {
+   "format": "IFC4",
+   "reason": "依存モジュールなし: ifcopenshell"
+  },
+  {
+   "format": "OBJ+MTL",
+   "reason": "失敗: ValueError: No available triangulation engine!"
+  },
+  {
    "format": "GeoJSON+KML",
    "reason": "標準仮定敷地 S0 は所在不定（経緯度なし）"
+  },
+  {
+   "format": "3D DXF",
+   "reason": "失敗: ValueError: No available triangulation engine!"
   }
  ]
 }

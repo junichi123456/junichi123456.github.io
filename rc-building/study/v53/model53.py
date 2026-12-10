@@ -461,6 +461,17 @@ def battery_on():
         return True
 
 
+def face_glass_v56():
+    """v5.6 本番の窓の (階, 面) ごとのガラス面積 m²（docs/history/layout_v56.json）。v6.1 で finance/land_option.face_glass は layout_v61（W1）を読むようになったが、
+    v5.3〜v5.4 のスタディの数値は変えない（窓を持たない案は v5.6 の窓で防火設備を数える）。"""
+    import json
+    hist = json.load(open(os.path.join(os.environ.get("RC_REPO", str(Path(__file__).resolve().parents[2])), "docs", "history", "layout_v56.json"), encoding="utf-8"))
+    out = {}
+    for f, side, u0, u1, sill, hh, name in hist["windows"]:
+        out[(f, side)] = out.get((f, side), 0.0) + (u1 - u0) * hh / 1e6
+    return out
+
+
 def cost(p, floor=None, foot=None, dims=None, system="v52"):
     """finance/land_option.py の totals('中','中', A-W/A-S) を、延床・建築面積・外装面の外形を差し替えて計算（万円）。
     system: "v52" 蓄電系統は v5.2 のまま（3,000・光熱 10.0。v5.3 の既定。蓄電室なしでは延床の効果だけ）、"B" は v5.4 既定（410・光熱 14.7）。"""
@@ -468,17 +479,19 @@ def cost(p, floor=None, foot=None, dims=None, system="v52"):
     floor = floor if floor is not None else floor_area(p)
     foot = foot if foot is not None else building_area(p)
     dims = dims if dims is not None else outer_dims(p)
-    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims", "UTILITY", "BATTERY_REPLACE")}
+    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "FLOOR_V61", "FOOT_V61", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL", "building_dims", "UTILITY", "BATTERY_REPLACE", "face_glass")}
     keep_b = L.BUILD_ITEMS["battery"]
     try:
         L.BUILD_ITEMS["battery"], L.UTILITY = (BATT_B, UTIL_B) if system == "B" else (BATT_V52, UTIL_V52)
         L.BATTERY_REPLACE = (0, 0, 0)                      # v5.5: 交換積立は入れない（v5.3・v5.4 の検討資料の数値を変えない）
         L.FLOOR_V52, L.FOOT_V52 = floor, foot
+        L.FLOOR_V61, L.FOOT_V61 = floor, foot      # v6.1: land_option は FLOOR_V61・FOOT_V61 を読む
         L.S_FLOOR, L.S_FOOT = floor / L.FLOOR_OLD, foot / L.FOOT_OLD
         L.REPAIR = 164.4 * L.S_FLOOR
         L.INSURANCE = 25 + 10 * (floor - 300) / (L.FLOOR_OLD - 300)
         L.HOUSE_EVAL = tuple(int(round(v * floor / 384.93, -2)) for v in (6700, 8000, 9500))
         L.building_dims = lambda: dims
+        L.face_glass = face_glass_v56
         out = {}
         for key in ("A-W", "A-S"):
             t = L.totals("中", "中", key)

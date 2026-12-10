@@ -162,7 +162,7 @@ def props(h):
     mb = FS.MB()
     st, cr, bk, ow, ap, gl = "stainless", "ceramic", "steel_black", "case_oak", "appliance_white", "glass_clear"
     real = mb
-    mb = _Shift(real, -1500.0, -3250.0)            # v5.2: 背面側の一式を KB-C（x1,000〜3,500・y8,100〜8,700）に合わせる（旧座標 x2,500〜・y11,350〜）
+    mb = _Shift(real, -900.0, -5000.0)             # v6.1: 背面側の一式を KB-C（x1,600〜4,200・y6,350〜6,950）に合わせる（旧座標 x2,500〜・y11,350〜）
     # ---- KB-C 下部の棚（x 2500〜5300、y 11350〜11950）
     zm = FL + KB_SHELF_Z[1] + KB_SHELF_T          # 中段の上面
     zb = FL + KB_SHELF_Z[0] + KB_SHELF_T          # 底板の上面
@@ -229,8 +229,8 @@ AISLE_MIN = 1100                   # v5.0 キッチンの動線 1.1m（spec.kitc
 
 
 def aisles(h, its=None):
-    """固定物・家具の仕上げ面どうしの水平の内法（mm）。[(ラベル, 値)]。v5.0 アイランド: 北（背面カウンター・冷蔵庫）・南（Y2 面）・西・東の通路と、
-    LD のテーブル南端↔窓辺の収納・テーブル北端↔Y2 南面。出入口の戸は数えない（要施主確認 F-4）。"""
+    """固定物・家具の仕上げ面どうしの水平の内法（mm）。[(ラベル, 値)]。v6.1 アイランド: 北（背面カウンター・冷蔵庫）・南（LD へ開放）・西・東の通路と、
+    LD のテーブル西端↔窓辺の収納（6 行。テーブル南端↔窓辺の収納 LDK-C1 は 775 だが C1 は FL+700 の低い収納で通路でない）。出入口の戸は数えない（要施主確認 F-4）。"""
     import furniture as FU
     its = {i.id: i for i in (its or FU.items(h))}
     isl, kbc, kbf = its["K-I1"].rect, its["KB-C"].rect, its["KB-F"].rect
@@ -240,11 +240,10 @@ def aisles(h, its=None):
     kx0, ky0, kx1, ky1 = kit.rect
     return [("アイランド北面 ↔ 背面カウンター前面", kbc[1] - isl[3]),
             ("アイランド北面 ↔ 冷蔵庫前面", kbf[1] - isl[3]),
-            ("アイランド南面 ↔ Y2 北面（LD への開口側）", isl[1] - ky0),
+            ("アイランド南面 ↔ 食卓北端（LD へ開放）", isl[1] - tb[3]),
             ("アイランド西面 ↔ X1 壁面", isl[0] - kx0),
             ("アイランド東面 ↔ X2 壁面", kx1 - isl[2]),
-            ("テーブル南端 ↔ 窓辺の収納 LDK-C1 前面", tb[1] - cs[3]),
-            ("テーブル北端 ↔ Y2 南面", ld.rect[3] - tb[3])]
+            ("テーブル西端 ↔ 窓辺の収納 LDK-C2 前面", tb[0] - its["LDK-C2"].rect[2])]
 
 
 def passages(h, its=None):

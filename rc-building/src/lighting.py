@@ -131,16 +131,18 @@ def _blockers(h, its, r):
     tall = [sbox(*i.rect).buffer(clr) for i in its if i.floor == r.floor and i.room == r.name
             and i.z0 + i.h >= h.fl[r.floor] + h.ch[r.floor] - 100 and not i.stack]
     # v4.41: 天井点検口（1F の天井裏）の真下には器具を置かない（点検口から 300 以上離す。北の廊下が 1.4m 幅になったため）
-    chs = [sbox(*c[2]).buffer(300) for c in h.spec["long_life"]["ceiling_hatches"] if r.floor == "1F" and c[1] == r.name]
+    chs = [sbox(*c[2]).buffer(300) for c in h.spec["long_life"]["ceiling_hatches"] if c[1] == r.name and sbox(*r.rect).buffer(1).contains(sbox(*c[2]))]      # v6.1: 点検口は 2F の天井にもある（同じ階の室の矩形内のものだけ）
     return unary_union(tall + chs + [p.buffer(clr) for p in holes])
 
 
 # 室ごとの上書き（C-1.3 の表）: (向き, [(中心線, 端a, 端b)], lm/m)
 def _override(h, r):
     if r.floor == "1F" and r.name == "キッチン":
-        return [("x", y, 600, 4500) for y in (6100, 7100, 8300)], 3000      # v5.2: キッチン x100〜4,700・y4,900〜8,750（v4.45 は x125〜5,300・y5,300〜9,050）
+        return [("x", 4650, 1300, 3700), ("x", 6650, 1600, 4200)], 3000      # v6.1: アイランドの上（y4,650・x1,300〜3,700）と背面カウンターの上（y6,650・x1,600〜4,200）
     if r.floor == "1F" and r.name.startswith("ランドリー"):
-        return [("x", y, 3200, 4500) for y in (9800, 11300, 12800)], 2000      # v5.2: ランドリー x3,000〜4,700・y8,950〜13,550（v4.44 の 14,800 は建物の外だった）
+        return [("x", 7875, 900, 5200)], 2000      # v6.1: ランドリー x100〜5,300・y7,200〜8,550 の中央（y7,875・x900〜5,200）
+    if r.floor == "2F" and r.name == "図書室":
+        return [("y", 1300, 650, 3200)], 3500      # v6.1: 図書室の照度 300lx を満たすため線を 2,400→2,550 に延ばす（x1,300・y650〜3,200）
     return None
 
 

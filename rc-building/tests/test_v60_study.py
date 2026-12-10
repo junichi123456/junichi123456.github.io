@@ -394,6 +394,6 @@ def test_prior_outputs_untouched():
 def test_brief_and_readme():
     brief = (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_text(encoding="utf-8")
     assert len(re.findall(r"^## 67\.", brief, re.M)) == 1
-    assert len(re.findall(r"^## 66\.", brief, re.M)) == 1 and len(re.findall(r"^## 68\.", brief, re.M)) == 0
+    assert len(re.findall(r"^## 66\.", brief, re.M)) == 1 and len(re.findall(r"^## 68\.", brief, re.M)) == 1   # v6.1 で 68 章を追加
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "v60_patterns.md" in readme and "study/v60.py" in readme

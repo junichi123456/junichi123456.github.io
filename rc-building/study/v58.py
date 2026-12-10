@@ -63,11 +63,9 @@ def baseline():
     s["fence"] = G.FENCE_V56
     s["ecc_note"] = "gen_v56 の値（House を読み込めなかった）"
     try:
-        sys.path.insert(0, str(ROOT / "src"))
-        from house import House
-        import performance as PF
-        se = PF.seismic(House(ROOT))["stories"]
-        s["ecc"] = [round(se[(f, a)]["ecc"], 3) for f in ("1F", "2F") for a in ("X方向", "Y方向")]
+        import json     # v6.1: 本番は W1 になったので、v5.6 本番の実測は docs/history/layout_v56.json から読む
+        se = json.load(open(ROOT / "docs" / "history" / "layout_v56.json", encoding="utf-8"))["seismic"]
+        s["ecc"] = [round(se[f"{f}|{a}"]["ecc"], 3) for f in ("1F", "2F") for a in ("X方向", "Y方向")]
         s["ecc_note"] = "本番 House の performance.seismic"
     except Exception:  # noqa: BLE001
         pass

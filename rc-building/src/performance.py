@@ -571,17 +571,16 @@ def seismic(h):
     res["base_area"] = base_area
     # スラブ（日本建築学会 RC規準の床厚算定式）
     slabs = []
-    for (a1, a2) in zip(h.gx, h.gx[1:]):
-        for (b1, b2) in zip(h.gy, h.gy[1:]):
-            lx = min(a2 - a1, b2 - b1) - h.t
-            ly = max(a2 - a1, b2 - b1) - h.t
-            lam = ly / lx
-            gym = a1 >= h.gx[2] and b1 < h.gy[2]             # v5.0 E-S・E-M（ジム）
-            arch = False                    # v4.44: 書庫（積載 5kN/m²）は撤去
-            wp = (5.0 + 1.0) if gym else (1.8 + 1.0)
-            t_req = 0.02 * (lam - 0.7) / (lam - 0.6) * (1 + wp / 10 + lx / 10000) * lx
-            slabs.append(dict(cell=f"{a1 / 1000:.2f}–{a2 / 1000:.2f}×{b1 / 1000:.2f}–{b2 / 1000:.2f}", lx=lx, ly=ly, wp=wp,
-                              t_req=t_req, gym=gym, archive=arch, area=(a2 - a1) * (b2 - b1) / 1e6))
+    for cell, (a1, b1, a2, b2) in h.LV.PIT_CELLS.items():          # v6.1: スラブ区画＝ピット区画（7 区画。Y2 は中央列だけの半列）
+        lx = min(a2 - a1, b2 - b1) - h.t
+        ly = max(a2 - a1, b2 - b1) - h.t
+        lam = ly / lx
+        gym = cell == "ES"                               # v6.1 ES 区画（ジムの真下・2F シアターの床）
+        arch = False                    # v4.44: 書庫（積載 5kN/m²）は撤去
+        wp = (5.0 + 1.0) if gym else (1.8 + 1.0)
+        t_req = 0.02 * (lam - 0.7) / (lam - 0.6) * (1 + wp / 10 + lx / 10000) * lx
+        slabs.append(dict(cell=f"{cell} {a1 / 1000:.2f}–{a2 / 1000:.2f}×{b1 / 1000:.2f}–{b2 / 1000:.2f}", lx=lx, ly=ly, wp=wp,
+                          t_req=t_req, gym=gym, archive=arch, area=(a2 - a1) * (b2 - b1) / 1e6))
     res["slabs"] = slabs
     return res
 

@@ -70,7 +70,7 @@ def test_downlight_positions():
     lns = L.lines(h, its)
     dl = L.downlights(h, its, lns)
     cfg = h.spec["lighting"]["downlight"]
-    assert len(dl) > 35      # v5.1 外形の縮小で 38 台（v5.0 は 40 台超）
+    assert len(dl) > 20      # v6.1 壁芯 12.70×12.30m で 26 台（v5.1 は 38 台、v5.0 は 40 台超）
     holes = [sbox(*s.hole) for s in h.stairs]
     for d in dl:
         x, y, z = d["p"]
@@ -109,7 +109,7 @@ def test_footline_hs3():
     fp, _ = L.footlines(h, its)
     assert not [d for d in fp if d.get("mount") == "家具"] and not [i for i in its if i.footline]
     # v4.44: 足元灯 105 本（1F 延長 21,783）。v4.45: 廊下（西）（1F）が増えて 109 本（1F 延長 24,160）
-    assert len(fp) == 106 and sum(d["L"] for d in fp if d["floor"] == "1F") == 22650      # v5.2 外形 14.10×13.65m（v5.1 は 100 本・18,970）。v5.0 間取りの作り直し（廊下 7 か所・ホール）      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
+    assert len(fp) == 75 and sum(d["L"] for d in fp if d["floor"] == "1F") == 15123      # v6.1 W1（廊下・ホール。2F 32,290）。v5.6 は 106 本・22,650      # v5.2 外形 14.10×13.65m（v5.1 は 100 本・18,970）。v5.0 間取りの作り直し（廊下 7 か所・ホール）      # v4.46: 廊下（北西）・廊下（北東）・廊下（西・前）・廊下（東）ほか
 
 
 def test_channels_schedule():

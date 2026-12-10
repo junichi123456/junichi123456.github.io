@@ -138,7 +138,7 @@ def test_spec_I01_I14_untouched():
 def test_brief_table_matches_yaml():
     """ブリーフ38章（あれば）の区画表の位置・向きが yaml と一致する。"""
     txt = BRIEF.read_text(encoding="utf-8")
-    m = re.search(r"^## 59\. .*?(?=^## 60\.|\Z)", txt, re.S | re.M)      # v5.2 区画カットの表は 59 章（v5.0 は 56 章）
+    m = re.search(r"^## 68\. .*?(?=^## 69\.|\Z)", txt, re.S | re.M)      # v6.1 で区画カットを再計画。表は 68 章
     if not m:
         return
     ch = m.group(0)

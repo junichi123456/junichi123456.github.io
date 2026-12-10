@@ -103,7 +103,7 @@ def cost(p, floor=None, foot=None, dims=None, keys=("A-W", "A-S", "S0")):
     floor = floor if floor is not None else M.floor_area(p)
     foot = foot if foot is not None else M.building_area(p)
     dims = dims if dims is not None else M.outer_dims(p)
-    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL",
+    keep = {k: getattr(L, k) for k in ("FLOOR_V52", "FOOT_V52", "FLOOR_V61", "FOOT_V61", "S_FLOOR", "S_FOOT", "REPAIR", "INSURANCE", "HOUSE_EVAL",
                                        "building_dims", "face_glass", "outer_s0")}
     orig_outer = L.outer_s0
     fg = face_glass(p) if getattr(p, "windows", None) is not None else None
@@ -118,6 +118,8 @@ def cost(p, floor=None, foot=None, dims=None, keys=("A-W", "A-S", "S0")):
         for k, v in it.items():
             if k.startswith("RC 塀"):
                 k, v = "RC 塀 H2.2（%.1fm）" % fence, round(U["fence_per_m"][i] * fence)
+            elif k.startswith("土間"):      # v6.1: 本番の土間は 55.0m²ちょうど（v5.6 は 54.9999999988 で 71.5 が 71 に丸まった）。スタディの数値を変えないため v5.6 の値を固定
+                k, v = "土間コンクリート（55.0m²）", round(U["dotcon_per_m2"][i] * 54.999999998801)
             elif k.startswith("アプローチ"):
                 a2 = ap_len * APPROACH_V56["width"] / 1000
                 k, v = "アプローチ（%.1fm²）" % a2, round(U["approach_per_m2"][i] * a2)
@@ -127,13 +129,13 @@ def cost(p, floor=None, foot=None, dims=None, keys=("A-W", "A-S", "S0")):
         return it2, out, q
     try:
         L.FLOOR_V52, L.FOOT_V52 = floor, foot
+        L.FLOOR_V61, L.FOOT_V61 = floor, foot      # v6.1: land_option は FLOOR_V61・FOOT_V61 を読む
         L.S_FLOOR, L.S_FOOT = floor / L.FLOOR_OLD, foot / L.FOOT_OLD
         L.REPAIR = 164.4 * L.S_FLOOR
         L.INSURANCE = 25 + 10 * (floor - 300) / (L.FLOOR_OLD - 300)
         L.HOUSE_EVAL = tuple(int(round(v * floor / 384.93, -2)) for v in (6700, 8000, 9500))
         L.building_dims = lambda: dims
-        if fg is not None:
-            L.face_glass = lambda: fg
+        L.face_glass = (lambda: fg) if fg is not None else M.face_glass_v56      # v6.1: 窓を持たない案は v5.6 の窓（history json）で防火設備を数える
         L.outer_s0 = outer_s0
         out = {}
         for key in keys:
@@ -150,10 +152,17 @@ def surplus(p, unit=25.0):
     return M.surplus(p, unit)
 
 
-# ================================================================== 基準（v5.6 本番 = layout_v55）
+# ================================================================== 基準（v5.6 本番。v6.1 で本番は layout_v61 になったので docs/history/layout_v56.json から読む）
 def gen_v56():
-    """v5.6 本番の間取り（src/layout_v55.py、蓄電室なし）を Pat にする（校正用）。"""
-    import layout_v55 as LV
+    """v5.6 本番の間取り（蓄電室なし）を Pat にする（校正用）。v6.1 で src/layout_v55.py は layout_v61.py（W1）になったため docs/history/layout_v56.json から読む。"""
+    import json
+    from types import SimpleNamespace
+    hist = json.load(open(os.path.join(os.environ.get("RC_REPO", str(Path(__file__).resolve().parents[2])), "docs", "history", "layout_v56.json"), encoding="utf-8"))
+    LV = SimpleNamespace(**hist["layout_v55"])
+    LV.ROOMS = [(n, f, tuple(r), hb, k) for n, f, r, hb, k in LV.ROOMS]
+    LV.OPENINGS = [tuple(o) for o in hist["rc_openings"]]
+    LV.WINDOWS = [tuple(w) for w in hist["windows"]]
+    LV.MECH_EQUIP = [tuple(e) for e in hist["mech_equip"]]
     p = M.Pat("V56", dict(W=LV.GRID_X[0], C=LV.GRID_X[1], E=LV.GRID_X[2], D=LV.D), "v5.6（本番）")
     W, D = LV.W, LV.D
     p.outline = {"1F": [(0, 0, W, D)], "2F": [(0, 0, W, D)]}

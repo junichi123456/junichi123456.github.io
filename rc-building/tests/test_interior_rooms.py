@@ -29,7 +29,7 @@ if not BPY.exists():
 needs_bpy = pytest.mark.skipif(not BPY.exists() or not BM.MASTER.exists(), reason="bpy の入った python かマスターが無い")
 _C = {}
 # R1-03 は玄関土間 8.0㎡＋式台 1.7㎡（仕様書の 8.0 は土間のみ）
-AREAS = {'R1-01_ld': 21.2, 'R1-02_kitchen': 17.7, 'R1-03_doma': 4.9, 'R1-04_hall': 5.3, 'R1-05_gym': 32.9, 'R1-06_stair': 8.8, 'R1-11_laundry': 7.8, 'R1-13_wash': 4.5, 'R1-14_bath': 8.1, 'R1-15_corr1': 3.9, 'R1-16_room1': 8.2, 'R1-17_master1': 8.2, 'R2-01_roomB': 9.2, 'R2-02_roomC': 9.5, 'R2-03_corr2w': 5.1, 'R2-04_roomD': 9.2, 'R2-05_roomA': 9.2, 'R2-07_theater': 22.5, 'R2-08_ante': 4.6, 'R2-10_library': 8.3, 'R2-15_corr2n': 3.9, 'R2-20_mech': 10.4, 'R2-21_sparesouth': 7.0}      # v5.2 外形 14.10×13.65m の実測
+AREAS = {'R1-01_ld': 15.9, 'R1-02_kitchen': 20.0, 'R1-03_doma': 5.3, 'R1-04_hall': 5.9, 'R1-05_gym': 27.6, 'R1-06_stair': 9.8, 'R1-11_laundry': 7.0, 'R1-13_wash': 6.4, 'R1-14_bath': 8.1, 'R1-15_corr1': 2.9, 'R1-17_master1': 9.8, 'R2-01_roomB': 9.6, 'R2-02_roomC': 9.6, 'R2-04_roomD': 9.4, 'R2-05_roomA': 9.1, 'R2-07_theater': 22.5, 'R2-08_ante': 3.6, 'R2-10_library': 8.7, 'R2-15_corr2n': 2.9, 'R2-20_mech': 10.8, 'R2-21_sparesouth': 9.8}   # v6.1 W1
 
 
 def ctx():
@@ -52,11 +52,11 @@ def test_counts_and_ids():
     c = ctx()
     R = [k for k, d in c["defs"].items() if d["kind"] == "R"]
     T = [k for k, d in c["defs"].items() if d["kind"] == "T"]
-    assert len(R) == 23 and sorted(T) == ["T1_plan_1F", "T2_plan_2F"]
-    assert sum(1 for k in R if k.startswith("R1-")) == 12 and sum(1 for k in R if k.startswith("R2-")) == 11
+    assert len(R) == 21 and sorted(T) == ["T1_plan_1F", "T2_plan_2F"]
+    assert sum(1 for k in R if k.startswith("R1-")) == 11 and sum(1 for k in R if k.startswith("R2-")) == 10      # v6.1: 居室1・廊下（西）のカットを除く（23→21）
     assert all(re.fullmatch(r"R[12]-\d\d_[A-Za-z0-9]+", k) for k in R)
     assert set(R) == set(AREAS)
-    assert len(c["Y"]["excluded"]) == 24          # v4.45: 22→29（廊下（西）・未割当 5 室・廊下（北）・廊下（北・接続）の除外を追加し、削除した室の対象を引く）。v4.43: 13→10（居室A・WIC・FC・収納の廃止、トイレ（手洗い付）2 室を追加）。v4.42: 14→13（収納（居室E）は書庫に統合）。v4.41: 7→14
+    assert len(c["Y"]["excluded"]) == 19          # v4.45: 22→29（廊下（西）・未割当 5 室・廊下（北）・廊下（北・接続）の除外を追加し、削除した室の対象を引く）。v4.43: 13→10（居室A・WIC・FC・収納の廃止、トイレ（手洗い付）2 室を追加）。v4.42: 14→13（収納（居室E）は書庫に統合）。v4.41: 7→14
     for k, a in AREAS.items():
         assert abs(c["defs"][k]["cut"]["area"] - a) <= 0.15, (k, c["defs"][k]["cut"]["area"], a)
 
@@ -138,7 +138,7 @@ def test_existing_cut_defs_untouched():
     import render_zones as RZ
     fam = BM.cut_families(h, RZ.load())
     base = json.loads((ROOT / "tests" / "baseline_cam_hashes.json").read_text(encoding="utf-8"))
-    assert len(base) == 82                 # v5.4: R1-10_battery を削除（83→82）
+    assert len(base) == 80                 # v6.1: R1-16_room1・R2-03_corr2w を削除（82→80。R カットの hash は W1 の間取りで更新）。v5.4: R1-10_battery を削除（83→82）
     for k, v in base.items():
         assert fam[k]["hash"] == v, k
 
@@ -154,8 +154,8 @@ def test_master_has_96_cameras_and_old_hashes():
             "print('JSON:'+json.dumps(dict(cams=cams,cols=cols,caps=caps,mh=bpy.context.scene['model_hash'])))")
     r = bpy_json(code, str(BM.MASTER))
     cams = r["cams"]
-    assert len(cams) == 82      # v5.4: R1-10_battery 削除（83→82、R 24→23）。v4.46: R 28→27。v4.45: R 30→28。v4.44: R 32→30
-    assert sum(1 for c in cams.values() if c["fam"] == "R") == 23 and sum(1 for c in cams.values() if c["fam"] == "T") == 2
+    assert len(cams) == 80      # v6.1: 82→80。v5.4: R1-10_battery 削除（83→82、R 24→23）。v4.46: R 28→27。v4.45: R 30→28。v4.44: R 32→30
+    assert sum(1 for c in cams.values() if c["fam"] == "R") == 21 and sum(1 for c in cams.values() if c["fam"] == "T") == 2
     for k, v in base.items():
         assert cams[k]["h"] == v, k                                                                              # 既存 57 の def_hash は不変
     for k in ("T1_plan_1F", "T2_plan_2F"):

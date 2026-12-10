@@ -77,15 +77,13 @@ def run_all():
     c01, c02 = M.cost(p0, system="v52"), M.cost(p0, system="B")
     base = V.metrics(p0, m0, c02)
     base["X1"] = (c01["A-W"]["X"], c01["A-S"]["X"])
-    # 「v5.4 本番」の列は本番の House（src/layout_v55.py）の実測で上書き（F0 は v5.2 の形＝蓄電室あり）
-    sys.path.insert(0, str(ROOT / "src"))
-    from house import House
-    import performance as PF
-    h = House(ROOT)
-    se = PF.seismic(h)["stories"]
-    base["ecc"] = [se[(f, a)]["ecc"] for f in ("1F", "2F") for a in ("X方向", "Y方向")]
-    base["ua"] = PF.envelope_tb(h)["UA_tb"]
-    sp = h.surplus_report()
+    # 「v5.4 本番」の列は v5.6 本番の実測で上書き（F0 は v5.2 の形＝蓄電室あり）。v6.1 で本番は W1 になったため docs/history/layout_v56.json から読む
+    import json
+    hist = json.load(open(ROOT / "docs" / "history" / "layout_v56.json", encoding="utf-8"))
+    se = hist["seismic"]
+    base["ecc"] = [se[f"{f}|{a}"]["ecc"] for f in ("1F", "2F") for a in ("X方向", "Y方向")]
+    base["ua"] = hist["ua_tb"]
+    sp = hist["surplus"]
     base.update(sur1=sp["1F"]["area"], sur2=sp["2F"]["area"], sur_units=sp["計"]["units"], sur_rem=sp["計"]["rem"])
     return rows, base
 

@@ -39,11 +39,11 @@ def test_shelf_tops_within_1550():
 def test_aisles_at_least_1100():   # v5.0 キッチンの動線 1.1m（アイランド）
     h = house()
     ai = KO.aisles(h)
-    assert len(ai) == 7 and min(v for _, v in ai) >= h.spec["kitchen_open"]["aisle_min"] == 1100, ai
+    assert len(ai) == 6 and min(v for _, v in ai) >= h.spec["kitchen_open"]["aisle_min"] == 1100, ai
 
 
 def test_passages_1200():
-    assert "テーブル南" in house().spec["passage_check"]["portals"]       # v5.0 LD の通行帯 1,200
+    assert "テーブル北" in house().spec["passage_check"]["portals"]       # v6.1 LDK（LD＋キッチン）の通行帯 1,200
     h = house()
     r = KO.passages(h)
     assert r["ok"], r
@@ -53,8 +53,8 @@ def test_island_kitchen():   # v5.0 アイランド（L 字・東カウンター
     h = house()
     its = {i.id: i for i in FU.items(h)}
     assert "KB-C2" not in its
-    assert its["KB-C"].rect == (1000, 8100, 3300, 8700) and its["KB-F"].rect == (100, 8100, 1000, 8700)      # v5.2（KB-C は Y3 の引戸 WD-2 u3,300 の前を避けて x3,300 まで）
-    assert its["K-I1"].rect == (1200, 6000, 3600, 7000)   # v5.2 アイランド W2,400×D1,000。北 1,100・南 1,100・西 1,100・東 1,100
+    assert its["KB-C"].rect == (1600, 6350, 4200, 6950) and its["KB-F"].rect == (700, 6300, 1600, 6950) and its["KB-P"].rect == (100, 6350, 700, 7000)      # v6.1（KB-C は Y3 の引戸 u4,300 の前を避けて x4,200 まで。PS-M は KB-P 内）
+    assert its["K-I1"].rect == (1300, 4150, 3700, 5150)   # v6.1 アイランド W2,400×D1,000。北 1,200・西 1,200・東 1,600・南は LD へ開放
 
 
 def test_pantry_removed():
@@ -63,7 +63,7 @@ def test_pantry_removed():
     ids = {i.id for i in FU.items(h)}
     assert "P-O1" not in ids and "KB-K" not in ids and "KS-W" not in ids      # v4.44: 西の目隠し収納 KS-W は撤去
     kit = next(r for r in h.rooms if r.name == "キッチン")
-    assert kit.rect == (100, 4900, 4700, 8750)      # v5.2: キッチン 17.71m²（v5.1 は (100,5100,5200,8950)・LDK＋キッチン 44.12m²）
+    assert kit.rect == (100, 3150, 5300, 7000)      # v6.1: キッチン 20.02m²（LD との間に壁なし。v5.6 は (100,4900,4700,8750)）
 
 
 if __name__ == "__main__":
