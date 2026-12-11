@@ -119,7 +119,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `LEGAL_CHECK.md`：法規チェック 103項目。不適合0、要確認15（用途地域・防火指定・採光補正係数・2階の排煙・構造計算など）
 - v4.32: 館内 Wi-Fi の再計画（AP 16 台・上質な室は −55dBm 以上、水回りは −67dBm 程度に抑制。簡易モデルで RC の減衰誤差 ±5dB のため竣工時に実測調整）、有線 LAN 21 口・RC スリーブ SL-C・ラック配線、E-01 更新・E-07 新設、export に network 表・IFC の AP/LAN 口（ブリーフ40章。携帯電話の電波は抑えない）。
 - `export/`（v4.31〜）：既製ソフトで操作できるデータ形式。IFC4（`kawazanyo_IFC4.ifc`）、OBJ+MTL（zip）、Blender のマスター（`kawazanyo_master.blend`。CG の撮影用）、FBX、USDZ、`schedules.xlsx`＋`csv/`、`site.geojson`＋`site.kml`、3D DXF（`model_3d.dxf`）、`manifest.json`。開き方・座標・制限は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ39章。図面ではないため表紙の図面リスト・`index.json` には載せない。再生成: `python3 src/build.py --export-only`（`--no-blend` で .blend・FBX・USDZ を省く。マスターだけなら `--blend-only`。bpy が必要）
-- `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2。`src/lifeline_sim.py` が生成。ブリーフ 69 章）
+- `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - ビューア: [`index.html`](index.html)。3D表示、断面表示、図面一覧、法規チェック表を見られます
 
 ## 再生成
@@ -170,7 +170,7 @@ python3 tests/test_site_generic.py  # v5.6 標準仮定敷地 S0・外構 4 系�
 - `src/shoot.py`（撮影。bpy 側は `src/shoot_blender.py`）・`src/master_build.py`・`src/blend_master.py`（マスター .blend の生成・版管理）・`src/shoot_compat.py`：マスターから CG を撮る（v4.33）
 - `src/render_cg.py`・`src/render_interior.py`・`src/render_zones.py`・`src/cg_blender.py`・`src/cg_interior.py`：CG の定義・材質・照明（旧スクリプトは引数互換のラッパー。`--legacy` が旧経路）
 - `src/render_rooms.py`：各階の天井視点（T1・T2）と各室の斜めカット 37 枚の計画・撮影・検査・シート（v4.34。定義は `data/interior_rooms.yaml`、試験は `tests/test_interior_rooms.py`）
-- `src/lifeline_sim.py`：v6.2 ライフラインの標準消費シミュレーション（住人 3 名・30 分×代表日 48 日。電力・上下水・給湯・通信・費用・PV／蓄電の収支・停電への影響・感度。試験は `tests/test_lifeline_sim.py`）
+- `src/lifeline_sim.py`：v6.2〜v6.3 ライフラインの標準消費シミュレーション（v6.3: 内部発熱の補正・無給水デシカント加湿・停電 36h 基準・通信 UPS 2h・外部水栓の任意シナリオ。住人 3 名・30 分×代表日 48 日。電力・上下水・給湯・通信・費用・PV／蓄電の収支・停電への影響・感度。試験は `tests/test_lifeline_sim.py`）
 
 ## 注意
 敷地面積・高低差は公開データからの推定です。用途地域は準工業地域と推定しており、確認が必要です。測量・地盤調査・構造計算・行政協議（水路の占用、がけ条例、雨水浸透）による確定が必要です。

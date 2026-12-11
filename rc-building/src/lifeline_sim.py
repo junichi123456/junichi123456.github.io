@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""v6.2 ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・上水公共下水）。
+"""v6.3 ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・上水公共下水）。
+
+v6.3: 要確認 Q1〜Q6・Q8 の回答を反映（内部発熱の補正・無給水デシカント加湿・停電 36h 基準・通信 UPS 2h・外部水栓の任意シナリオ）。
 
 30 分 × 代表日 48 日（12 か月 × {平日, 休日} × {晴天, 曇天}）。電力・上水・下水・給湯熱量・通信量・費用・消耗品、
-PV 10.2kWp と OB-1 42kWh の収支（performance.self_consumption と同じ規則を dispatch() に再実装）、停電時の自立への影響、感度 7 シナリオ。
+PV 10.2kWp と OB-1 42kWh の収支（performance.self_consumption と同じ規則を dispatch() に再実装）、停電時の自立への影響、感度 10 シナリオ。
 乱数なし（決定的）。新しい依存なし（numpy・yaml・既存の House／performance／sightshade／lighting／furniture のみ）。
 
   python3 src/lifeline_sim.py            # 標準の要約を表示
@@ -147,7 +149,36 @@ CONSUMABLES = dict(
           ("食洗洗剤", "", 6000), ("台所・浴室・トイレ洗剤", "", 8000), ("ゴミ袋", "", 4000)])
 
 # 蓄電池（既存 spec battery の値は ctx から読む。ここは停電の D′ の置換値）
-OUTAGE = dict(sec_ratio=0.3, ev_kwh_day=5.0)
+OUTAGE = dict(sec_ratio=0.3, ev_kwh_day=5.0,
+              req_h=dict(D=48.0, Dp=36.0))   # D は spec battery.design（2 日・D モード）のまま。D′ は Q2 の回答（通信込みで 36h）
+
+# 空調の内部発熱の補正（Q4）。既存 heat_load は 6 人を通年・常時在室とみなす。実在の居住者との差分だけを足す（performance.py は変えない）
+OCC = dict(old_n=6.0,          # 既存 heat_load の在室人数（通年・常時とみなす）
+           q_sens_kw=0.075,    # 1 人の顕熱 kW（heat_load と同じ 75W）
+           q_lat_w=55.0,       # 1 人の潜熱 W（heat_load と同じ。式も同じ形で使う）
+           heat_days=150.0,    # 度日の傾き 150 K·日/K（heat_load の hdd 補正式の係数）
+           cool_hours=0.5 * 8 * 100)   # heat_load の (internal*0.5)*8*100 に対応する 400h
+
+# 加湿（Q5）。現設計 MC-2「デシカント加湿・除湿」＝無給水と判断
+HUM = dict(mode="desiccant",    # 現設計 MC-2 デシカント（無給水）。"water" は v6.2 の給水式（参考）
+           cop=2.0,             # 【仮定】無給水デシカントの実効 COP（再生熱＋吸着側送風）
+           cop_water=3.0,       # v6.2・performance.energy() の値
+           rh_out=60.0,         # 【仮定】1 月の外気相対湿度（能力の参考算定のみ）
+           capture=0.5)         # 【仮定】吸着側の水分回収率（参考算定のみ）
+HUM_WATER_LABEL = "全館調湿の加湿（無給水デシカント・上水 0）"
+
+# 外部水栓・散水・洗車（Q6）。標準には入れない（任意シナリオ O のみ）。標準世帯は車なし
+OUTDOOR = dict(car_l=150.0, car_per_month=2,              # 【仮定】ホース洗車 150L/回（車を持つ場合）
+               water_l_day=20.0, water_months=(5, 6, 7, 8, 9),   # 【仮定】鉢植え・打ち水 20L/日（庭は透水コンクリートで芝なし）
+               clean_l=100.0, clean_months=(3, 6, 9, 12))  # 【仮定】外構の水洗い 100L/回（高圧洗浄機は使わない＝電力なし）
+
+# 通信の停電時継続 2 時間（回答 7）: UPS 容量
+NETWORK_MISC_NAMES = ["ルーター（WAN1 光・WAN2 5G/LTE）", "ONU", "KNX/Matter GW", "NVR", "5G/LTE ルーター", "UPS 損失"]
+UPS = dict(hours=2.0,          # 回答 7: 最低 2 時間
+           inv_eff=0.90,       # 【仮定】UPS インバータ効率（バッテリー運転）
+           dod=0.90, soh_eol=0.80,   # 【仮定】LiFePO4 外部バッテリー（寿命末期 80%）
+           comm_misc=("ルーター（WAN1 光・WAN2 5G/LTE）", "ONU", "5G/LTE ルーター"),
+           existing=dict(kva=1.5, load_kw=0.6, min=15))   # spec wifi.rack.ups（読むだけ）
 
 # 感度シナリオ（標準パラメータの上書き）【仮定】7 章
 SCENARIOS = {
@@ -160,6 +191,8 @@ SCENARIOS = {
     "X": dict(label="高負荷の重ね合わせ（G＋H＋W）", merge=["G", "H", "W"]),
     "V": dict(label="参考: 将来 EV 5kWh/日（10〜15 時）", ev=True),
     "B": dict(label="参考: 蓄電池 寿命末期（band 9.24kWh）", eol=True),
+    "N": dict(label="内部発熱 常時 2 名のみ（Q4 の文字どおりの解釈）", occ_n=2.0),
+    "O": dict(label="任意: 外部水栓・散水栓を使う（洗車 月 2 回・散水 5〜9 月・外構清掃 年 4 回）", outdoor=True),
 }
 
 # 世帯の上書き前（仕様書 v6.2 の世帯・休日 120 日）の初回実測。比較表用の固定値（再現は不要）
@@ -174,6 +207,9 @@ OLD_NAMES = [("demand", "電力需要 kWh"), ("grid", "買電 kWh"), ("self", "�
 # 仕様 10.1-7 の許可により幅を実測±10% に更新する（下の BAND_UPDATED。原因は 69.8）。試験は更新後の幅で判定し、仕様の幅との関係も表に出す。
 BAND_UPDATED = {"demand": (17400, 21300), "grid": (10100, 12300), "light": (1150, 1440), "appliance": (3050, 3750), "gym": (440, 550),
                 "theater": (730, 900), "data_gb": (850, 1050)}
+# v6.3: 内部発熱の補正・無給水加湿で幅を外れる 4 項目（heat・cool・hum は v6.3 の式の値 ±0.5%、total_yen は ±10%）
+BAND_V63 = {"heat", "cool", "hum", "total_yen"}
+BAND_UPDATED.update({"heat": (3154.5, 3186.3), "cool": (1542.3, 1557.8), "hum": (1495.9, 1510.9), "total_yen": (542700, 663300)})
 PREDICT = {
     "demand": ("電力需要 kWh/年", 17700, 16800, 18800), "heat": ("暖房 kWh/年", 2907, 2907 * 0.995, 2907 * 1.005),
     "cool": ("冷房・除湿 kWh/年", 1576, 1576 * 0.995, 1576 * 1.005), "hum": ("加湿 kWh/年", 1002, 1002 * 0.995, 1002 * 1.005),
@@ -503,6 +539,11 @@ def water_day(m: int, day: str, sc=None) -> list:
         dict(use="掃除ロボ（水拭き）", L=W["robot"], hot=0.0, c=0.0),
         dict(use="掃除・その他", L=W["other"], hot=0.0, c=0.0),
     ]
+    if sc.get("outdoor"):
+        O, D = OUTDOOR, MONTH_DAYS[i]
+        rows += [dict(use="外部: 洗車（任意）", L=O["car_l"] * O["car_per_month"] / D, hot=0.0, c=0.0),
+                 dict(use="外部: 散水（任意）", L=O["water_l_day"] if m in O["water_months"] else 0.0, hot=0.0, c=0.0),
+                 dict(use="外部: 外構清掃（任意）", L=O["clean_l"] / D if m in O["clean_months"] else 0.0, hot=0.0, c=0.0)]
     return rows
 
 
@@ -548,12 +589,56 @@ def data_gb(spec_days=None) -> dict:
 
 
 # ------------------------------------------------------------------ 負荷
+def hum_cop(p: dict) -> float:
+    if p.get("hum_mode", HUM["mode"]) == "water":
+        return HUM["cop_water"]
+    return p.get("hum_cop", HUM["cop"])
+
+
 def humidifier_l(ctx, m: int, p: dict) -> float:
-    """加湿の給水 L/日（hum_kwh ÷ 0.68 を HDD で月に配る）。"""
+    """必要な加湿量 L/日（hum_kwh ÷ 0.68 を HDD で月に配る。給水式なら上水量、無給水デシカントなら外気から回収する水量）。"""
     t = _t_month(ctx, p)
     hdd0 = sum(max(0, 19 - x) * d for x, d in zip(ctx["spec"]["pv_self"]["t_month"], MONTH_DAYS))
     hdd = max(0, 19 - t[m - 1]) * MONTH_DAYS[m - 1]
     return ctx["hl"]["hum_kwh"] / WATER["hum_kwh_per_l"] * p.get("hvac_mult", 1.0) * hdd / hdd0 / MONTH_DAYS[m - 1]
+
+
+def humidifier_water_l(ctx, m: int, p: dict) -> float:
+    """加湿の上水 L/日。給水式（hum_mode=="water"）なら humidifier_l、無給水デシカントなら 0。"""
+    if p.get("hum_mode", HUM["mode"]) == "water":
+        return humidifier_l(ctx, m, p)
+    return 0.0
+
+
+def humidifier_check(ctx) -> dict:
+    """無給水で設計ピークの加湿を満たす吸着側の外気量（文書用の参考算定）。"""
+    peak_l_day = ctx["hl"]["hum"]
+    g_h = peak_l_day * 1000 / 24
+    x_jan = PF.abs_humidity(ctx["spec"]["pv_self"]["t_month"][0], HUM["rh_out"])
+    air = g_h / (1.2 * HUM["capture"] * x_jan)
+    vent = ctx["hl"]["vent"]
+    return dict(peak_l_day=peak_l_day, g_h=g_h, x_jan=x_jan, air_m3h=air, vent_m3h=vent, ratio=air / vent)
+
+
+def occupancy_eff(p: dict) -> float:
+    """空調の内部発熱に使う実効人数。occ_n が与えられればその値、既定は在宅時間（就寝中も在宅）の年加重。"""
+    if p.get("occ_n") is not None:
+        return float(p["occ_n"])
+    tot = {}
+    for day in DAYTYPES:
+        tot[day] = sum((24.0 - sum(b - a for a, b in pp[day]["away"])) / 24.0 for pp in PERSONS.values())
+    nw = 365 - HOLIDAYS
+    return (nw * tot["weekday"] + HOLIDAYS * tot["holiday"]) / 365
+
+
+def hvac_annual(ctx, p: dict) -> dict:
+    """内部発熱の補正後の空調の年間熱量 kWh_th（既存 bei_estimate の 6 人・常時在室との差分を足す）。"""
+    n = occupancy_eff(p)
+    dn = OCC["old_n"] - n
+    d_heat = dn * OCC["q_sens_kw"] * 24 * OCC["heat_days"]
+    lat1 = OCC["q_lat_w"] / 680 / 1000 * 3600 / 1000 * 1000 / 1000 * 680 / 1000 * 10 * PF.CLIMATE["dehum_days"]
+    d_cool = -dn * (OCC["q_sens_kw"] * OCC["cool_hours"] + lat1)
+    return dict(n=n, d_heat_th=d_heat, d_cool_th=d_cool, heat_th=ctx["bei"]["heat_kwh_tb"] + d_heat, cool_th=ctx["bei"]["cool_kwh_tb"] + d_cool)
 
 
 def _t_month(ctx, p) -> list:
@@ -586,10 +671,10 @@ def load_profile(ctx, m: int, day: str, sc=None) -> dict:
     hdd = max(0, 19 - t_new[i]) * D[i]
     cdd = max(0, t_new[i] - 20) * D[i]
     hv = p.get("hvac_mult", 1.0)
-    bei = ctx["bei"]
-    e_heat = bei["heat_kwh_tb"] / 3.5 * hv * hdd / hdd0 / D[i]
-    e_cool = bei["cool_kwh_tb"] / 4.0 * hv * cdd / cdd0 / D[i]
-    e_hum = ctx["hl"]["hum_kwh"] / 3.0 * hv * hdd / hdd0 / D[i]
+    hva = hvac_annual(ctx, p)
+    e_heat = hva["heat_th"] / 3.5 * hv * hdd / hdd0 / D[i]
+    e_cool = hva["cool_th"] / 4.0 * hv * cdd / cdd0 / D[i]
+    e_hum = ctx["hl"]["hum_kwh"] / hum_cop(p) * hv * hdd / hdd0 / D[i]
     shift = ctx["spec"]["pv_self"]["heat_shift"]
     S = SHAPES
     q = hot_water_heat(m, base_day, p, _supply(p)[i])
@@ -643,7 +728,7 @@ def simulate(sc="S", ctx=None, eol=False) -> dict:
         mm = dict(month=m, days=MONTH_DAYS[m - 1], demand=0.0, pv=0.0, direct=0.0, batt=0.0, charge=0.0, curtail=0.0, grid=0.0,
                   water_m3=0.0, hw_heat=0.0)
         mitems: dict[str, float] = {}
-        hum_l = humidifier_l(ctx, m, p)
+        hum_l = humidifier_water_l(ctx, m, p)
         hourly_m = {d: dict(demand=np.zeros(N), pv=np.zeros(N), grid=np.zeros(N), curtail=np.zeros(N), batt=np.zeros(N), n=0.0) for d in DAYTYPES}
         for day, n in cnt.items():
             if n <= 0:
@@ -666,7 +751,7 @@ def simulate(sc="S", ctx=None, eol=False) -> dict:
             mm["water_m3"] += tot_l / 1000.0 * n
             for r in wd:
                 water_uses[r["use"]] = water_uses.get(r["use"], 0.0) + r["L"] / 1000.0 * n
-            water_uses["全館調湿の加湿（給水式と仮定）"] = water_uses.get("全館調湿の加湿（給水式と仮定）", 0.0) + hum_l / 1000.0 * n
+            water_uses[HUM_WATER_LABEL] = water_uses.get(HUM_WATER_LABEL, 0.0) + hum_l / 1000.0 * n
             if tot_l > peak["water_day"]["l"]:
                 peak["water_day"] = dict(l=tot_l, month=m, daytype=day)
             qd = hot_water_heat(m, hd, dict(p, guests_now=(day == "guest")), _supply(p)[m - 1])
@@ -740,7 +825,7 @@ def _water_table(ctx, p) -> list:
     rows = {}
     for m in range(1, 13):
         cnt = day_counts(m, p)
-        hum = humidifier_l(ctx, m, p)
+        hum = humidifier_water_l(ctx, m, p)
         for day, n in cnt.items():
             if n <= 0:
                 continue
@@ -751,7 +836,7 @@ def _water_table(ctx, p) -> list:
                 x["nwd" if hd == "weekday" else "nhd"] += n
                 x["m3"] += r["L"] * n / 1000.0
                 x["hot"] += r["hot"] * n / 1000.0
-            x = rows.setdefault("全館調湿の加湿（給水式と仮定）", dict(use="全館調湿の加湿（給水式と仮定）", wd=0.0, nwd=0.0, hd=0.0, nhd=0.0, m3=0.0, hot=0.0))
+            x = rows.setdefault(HUM_WATER_LABEL, dict(use=HUM_WATER_LABEL, wd=0.0, nwd=0.0, hd=0.0, nhd=0.0, m3=0.0, hot=0.0))
             for hd, nn in (("weekday", cnt["weekday"]), ("holiday", cnt["holiday"] + cnt["guest"])):
                 x["wd" if hd == "weekday" else "hd"] += hum * nn
                 x["nwd" if hd == "weekday" else "nhd"] += nn
@@ -811,14 +896,52 @@ def outage(ctx, res=None) -> dict:
     if ann_day:
         cases["life"] = ann_day
     hours = {k: avail / v * 24 for k, v in cases.items()}
-    return dict(avail_kwh=avail, kwh_day=cases, hours=hours, hours_bs=dict(D=bs["hours_no_sun"][("D", "eol_cold")], C=bs["hours_no_sun"][("C", "eol_cold")]),
+    req_h = dict(OUTAGE["req_h"])
+    cloudy_days = (avail / (l_dp - pv_cloudy) if l_dp > pv_cloudy else None)
+    cloudy_h = cloudy_days * 24 if cloudy_days else float("inf")
+    return dict(req_h=req_h, ok={k: hours[k] >= req_h[k] for k in req_h}, margin_h={k: hours[k] - req_h[k] for k in req_h},
+                dpp_ok=hours["Dpp"] >= req_h["Dp"], cloudy_h=cloudy_h, cloudy_ok=cloudy_h >= req_h["Dp"], sunny_ok=(pv_avg - l_dp) > 0,
+                avail_kwh=avail, kwh_day=cases, hours=hours, hours_bs=dict(D=bs["hours_no_sun"][("D", "eol_cold")], C=bs["hours_no_sun"][("C", "eol_cold")]),
                 net_kw=dict(standard=std, degraded=deg), pv_avg=pv_avg, pv_cloudy=pv_cloudy,
                 sunny_balance=pv_avg - l_dp, cloudy_days=(avail / (l_dp - pv_cloudy) if l_dp > pv_cloudy else None), d_items=d_items, rest=rest, sec_kwh=sec * 24)
+
+
+def ups_sizing(ctx) -> dict:
+    """2.5 通信の停電時継続 2 時間: UPS 容量（通信の最小構成・縮退構成全体・標準構成）と既存 UPS の評価。"""
+    c = NETWORK["degraded"]
+    misc = dict(zip(NETWORK_MISC_NAMES, c["misc"]))
+    ap_w = c["ap_n"] * c["ap_w"] / POE_EFF
+    parts = [(n, float(misc[n])) for n in UPS["comm_misc"]] + [("PoE スイッチ本体", float(c["poe_sw"])), (f"AP {c['ap_n']} 台", ap_w)]
+    comm_w = sum(w for _, w in parts)
+    out = {}
+    for key, w in (("comm", comm_w), ("degraded", network_kw("degraded", ctx) * 1000), ("standard", network_kw("standard", ctx) * 1000)):
+        ac = w * UPS["hours"]
+        dc = ac / UPS["inv_eff"]
+        out[key] = dict(w=w, ac_wh=ac, dc_wh=dc, nominal_wh=dc / (UPS["dod"] * UPS["soh_eol"]))
+    ex = UPS["existing"]
+    ex_dc = ex["load_kw"] * 1000 * ex["min"] / 60 / UPS["inv_eff"]
+    h_new = ex_dc * UPS["inv_eff"] / comm_w
+    h_eol = ex_dc * 0.8 * UPS["inv_eff"] / comm_w
+    return dict(parts=parts, cases=out, required_wh=out["comm"]["nominal_wh"], recommended_wh=out["degraded"]["nominal_wh"],
+                existing_dc_wh=ex_dc, existing_h_new=h_new, existing_h_eol=h_eol, existing_ok=h_eol >= UPS["hours"] and h_new >= UPS["hours"])
 
 
 def _existing_utility() -> float:
     txt = (ROOT / "finance" / "land_option.py").read_text(encoding="utf-8")
     return float(re.search(r"^UTILITY\s*=\s*([0-9.]+)", txt, re.M).group(1))
+
+
+BUFFER_MONTHS = 13      # 12 か月＋1 か月のバッファ
+
+
+def per13_yen(d0_man: float, total_yen: float) -> float:
+    """(D − ライフライン年額) ÷ 13（円/月相当）。D は生活費（万円/年）、ライフラインは電力・上水・下水・通信（消耗品は別扱い）。"""
+    return (d0_man * 1e4 - total_yen) / BUFFER_MONTHS
+
+
+def _existing_d0() -> float:
+    txt = (ROOT / "finance" / "land_option.py").read_text(encoding="utf-8")
+    return float(re.search(r"^D0\s*=\s*([0-9.]+)", txt, re.M).group(1))
 
 
 def compare_existing(ctx, res) -> dict:
@@ -830,6 +953,10 @@ def compare_existing(ctx, res) -> dict:
     ut = _existing_utility()
     elec_man = cs["annual"]["elec_yen"] / 1e4
     life_man = cs["total"] / 1e4
+    d0 = _existing_d0()
+    ws_man = (cs["annual"]["water_yen"] + cs["annual"]["sewer_yen"]) / 1e4
+    comm_man = cs["annual"]["comm_yen"] / 1e4
+    in_d0_man = ws_man + comm_man
     rows = [
         ("年間電力需要 kWh", en["total"], a["demand"], "ネットワーク常時 +3,530（既存は防犯 100W のみ）、日中在宅の家電・照明・給湯・空調（熱橋込み）の増、ジム（既存はトレッドミル 2 台×毎日）の減"),
         ("買電 kWh（新品）", sc0["grid"], a["grid"], "需要増と夜間のネットワーク"),
@@ -839,12 +966,13 @@ def compare_existing(ctx, res) -> dict:
         ("停電時 D kWh/日", bs["rows"]["D"]["kwh"], res["outage"]["kwh_day"]["Dp"], "D′（通信を実機構成の縮退に置換）"),
         ("給湯（電力）kWh", 1300.0, res["items"]["hot_water"], "既存は「4 人」で 1,300 固定。本書は 3 名の湯量の積み上げ"),
         ("洗濯 kg/日", float(ctx["spec"]["laundry"]["load_kg_per_day"]), 5.0, "世帯人数（5〜6 人分 → 3 名）"),
-        ("光熱 UTILITY 万円/年（電力のみ）", ut, elec_man, "UTILITY の 10.0 は根拠のない仮定値"),
-        ("光熱 UTILITY 万円/年（ライフライン計）", ut, life_man, "上下水・通信を含む"),
-        ("asset_plan「光熱 10【仮定】」万円/年", 10.0, elec_man, "同上"),
+        ("光熱 UTILITY 万円/年（電力のみ）", ut, elec_man, "参考（電力のみの差）。ライフライン全体は D0 に包含。UTILITY の 10.0 は根拠のない仮定値"),
+        ("asset_plan「光熱 10【仮定】」万円/年（電力のみ）", 10.0, elec_man, "参考（電力のみの差）"),
+        ("ライフライン計（電力・上水・下水・通信）万円/年（D0 360 に包含）", d0, life_man, "追加指示: ライフライン費用は D に含む。消耗品は別扱い"),
     ]
-    fin = dict(utility=ut, elec_man=elec_man, life_man=life_man, diff_elec=elec_man - ut, diff_life=life_man - ut,
-               diff_elec_30=(elec_man - ut) * 30, diff_life_30=(life_man - ut) * 30)
+    fin = dict(utility=ut, elec_man=elec_man, life_man=life_man, diff_elec=elec_man - ut, diff_elec_30=(elec_man - ut) * 30,
+               d0=d0, ws_man=ws_man, comm_man=comm_man, in_d0_man=in_d0_man, in_d0_share=in_d0_man / d0,
+               life_in_d0_share=cs["total"] / (d0 * 1e4), rem_yen=d0 * 1e4 - cs["total"], per13_yen=per13_yen(d0, cs["total"]))
     ex = {  # items.csv の existing_kwh_year
         "heat": dict(en["items"])["暖房（ヒートポンプ SCOP 3.5）"], "cool": dict(en["items"])["冷房・除湿（SEER 4.0）"],
         "hum": dict(en["items"])["加湿（ヒートポンプ式 COP 3.0）"], "vent": dict(en["items"])["全熱交換換気 2系統（120W×2・常時）"],
@@ -908,7 +1036,8 @@ def scenario_rows(ctx, results=None) -> list:
         rows.append(dict(scenario=k, demand_kwh=_r(r["annual"]["demand"], 1), grid_kwh=_r(r["annual"]["grid"], 1), curtail_kwh=_r(r["annual"]["curtail"], 1),
                          water_m3=_r(r["annual"]["water_m3"], 2), elec_yen=_r(c["annual"]["elec_yen"], 0),
                          water_sewer_yen=_r(c["annual"]["water_yen"] + c["annual"]["sewer_yen"], 0), comm_yen=_r(c["annual"]["comm_yen"], 0),
-                         total_yen=_r(c["total"], 0), delta_total_yen=_r(c["total"] - base, 0)))
+                         total_yen=_r(c["total"], 0), delta_total_yen=_r(c["total"] - base, 0),
+                         per13_yen=_r(per13_yen(_existing_d0(), c["total"]), 0)))
     return rows
 
 
@@ -920,7 +1049,7 @@ CSV_FILES = dict(
     items=("v61_items.csv", ["item", "kwh_year", "existing_kwh_year"]),
     water=("v61_water.csv", ["use", "l_day_weekday", "l_day_holiday", "m3_year", "hot_share"]),
     scenarios=("v61_scenarios.csv", ["scenario", "demand_kwh", "grid_kwh", "curtail_kwh", "water_m3", "elec_yen", "water_sewer_yen", "comm_yen",
-                                     "total_yen", "delta_total_yen"]))
+                                     "total_yen", "delta_total_yen", "per13_yen"]))
 
 
 def write_csv(path: Path, cols, rows):
@@ -951,24 +1080,27 @@ def prediction_table(res, ctx) -> list:
     for key, (name, pred, lo, hi) in PREDICT.items():
         v = meas[key]
         ulo, uhi = BAND_UPDATED.get(key, (lo, hi))
-        out.append(dict(key=key, name=name, pred=pred, lo=ulo, hi=uhi, spec_lo=lo, spec_hi=hi, in_spec=lo <= v <= hi, updated=key in BAND_UPDATED,
+        out.append(dict(key=key, name=name, pred=pred, lo=ulo, hi=uhi, spec_lo=lo, spec_hi=hi, in_spec=lo <= v <= hi, updated=key in BAND_UPDATED, v63=key in BAND_V63,
                         meas=v, diff=(v / pred - 1) * 100, ok=ulo <= v <= uhi))
     return out
 
 
-def build_md(ctx, res, results, cmp) -> str:
+def build_md(ctx, res, results, cmp, decomp=None) -> str:
     a, c = res["annual"], res["costs"]
     L = []
     w = L.append
-    w("# ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化）\n")
-    w("> `python3 src/lifeline_sim.py --write` で生成（手書きなし）。数字は `docs/lifeline/*.csv` と一致。単価・生活パターン・機器の消費電力は【仮定】（所在不定の標準仮定値。要確認 Q1〜Q12）。\n")
+    w("# ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・v6.3 更新）\n")
+    w("> `python3 src/lifeline_sim.py --write` で生成（手書きなし）。数字は `docs/lifeline/*.csv` と一致。単価・生活パターン・機器の消費電力は【仮定】（所在不定の標準仮定値）。要確認は 13 章（Q1〜Q6・Q8 は回答済み）。\n")
     w("## 1 前提\n")
     w("3 名の標準世帯（**大人 A・B はともに仕事なし＝平日も日中在宅（通勤・在宅勤務なし）**、子 C＝学齢）。ユーザー指示「大人二人は仕事してない想定」で仕様書 v6.2 の世帯（A 在宅勤務・B 通勤）を上書きした。"
-      "ガスなし（オール電化）、上水（公共）・公共下水、EV なし、売電なし（逆潮流なし）。"
+      "ガスなし（オール電化）、上水（公共）・公共下水、**車なし（EV・洗車なし。カーポートは PV 架台を兼ねる）**、売電なし（逆潮流なし）。"
       f"時間分解能は 30 分 × 代表日 48 日（12 か月 × 平日／休日 × 晴天／曇天）。平日／休日の区分は子 C の在不在: 平日＝学期中の登校日（年 {365-HOLIDAYS} 日、C は 8〜16 時不在）、"
       f"休日＝C が在宅の日（土日 104＋祝日 16＋長期休暇 約 45＝年 {HOLIDAYS} 日【仮定】、月ごとは日数×{HOLIDAYS}/365）。大人は平日も日中在宅で、昼食・洗濯・清掃ロボ・PC・TV・動画・ジム（A 朝・B 夕、毎日）・シアター（平日 14〜15 時と夜）を使う。"
       "在宅勤務の機器・オンライン会議は持たない。晴天率 0.45（`sightshade.SUNSHINE`）、"
-      "気象は地域区分 6（`performance.CLIMATE`・`spec.yaml pv_self.t_month`）。\n")
+      "気象は地域区分 6（`performance.CLIMATE`・`spec.yaml pv_self.t_month`）。"
+      "外部水栓・散水栓は設備のみ（標準に入れない。任意シナリオ O。位置は実施設計で決める）。"
+      f"空調の内部発熱は実効 {occupancy_eff({}):.2f} 人（在宅時間）で補正（既存モデルの 6 人との差分）。"
+      "加湿は全館調湿 MC-2 の無給水デシカント（上水 0・実効 COP 2.0【仮定】）。\n")
     w(_table(["人", "平日 起床-就寝", "平日 不在", "休日 起床-就寝", "休日 不在"],
              [[p["label"], f"{p['weekday']['wake']:g}-{p['weekday']['sleep']:g} 時", "、".join(f"{x:g}-{y:g}" for x, y in p["weekday"]["away"]) or "なし",
                f"{p['holiday']['wake']:g}-{p['holiday']['sleep']:g} 時", "、".join(f"{x:g}-{y:g}" for x, y in p["holiday"]["away"]) or "なし"] for p in PERSONS.values()]))
@@ -982,14 +1114,21 @@ def build_md(ctx, res, results, cmp) -> str:
     for r in prediction_table(res, ctx):
         nd = 1 if r["key"] in ("peak_kw", "sc_rate", "ss_rate") else 0
         rows.append([r["name"], _fmt(r["pred"], nd), f"{_fmt(r['spec_lo'], nd)}〜{_fmt(r['spec_hi'], nd)}", _fmt(r["meas"], nd), f"{r['diff']:+.1f}%",
-                     "仕様の幅内" if r["in_spec"] else f"仕様の幅外（幅を {_fmt(r['lo'], nd)}〜{_fmt(r['hi'], nd)} に更新）"])
+                     "仕様の幅内" if r["in_spec"] else (f"仕様の幅外（v6.3 の補正で幅を {_fmt(r['lo'], nd)}〜{_fmt(r['hi'], nd)} に更新）" if r["v63"] else f"仕様の幅外（幅を {_fmt(r['lo'], nd)}〜{_fmt(r['hi'], nd)} に更新）")])
     w(_table(["項目", "仕様書の予測（在宅勤務 1・通勤 1 の世帯）", "仕様の幅", "実測（大人 2 名とも日中在宅）", "差", "判定"], rows))
     o0 = OLD_HOUSEHOLD
     w("\n参考: 仕様書の世帯（A 在宅勤務・B 通勤）を同じモデルで回した初回の実測（世帯の上書き前）と、大人 2 名が日中在宅になったことによる差:\n")
     now = dict(demand=a["demand"], grid=a["grid"], self=a["self"], curtail=a["curtail"], water=a["water_m3"], hw_heat=a["hw_heat"], hot_water=res["items"]["hot_water"],
                light=res["items"]["light"], appliance=res["items"]["appliance"], gym=res["items"]["gym"], theater=res["items"]["theater"],
                data_gb=res["data"]["total"], total_yen=c["total"])
-    w(_table(["項目", "上書き前（仕様の世帯）", "現在の標準", "差"], [[nm, _fmt(o0[k]), _fmt(now[k]), f"{now[k]-o0[k]:+,.0f}（{(now[k]/o0[k]-1)*100:+.1f}%）"] for k, nm in OLD_NAMES]))
+    w(_table(["項目", "上書き前（仕様の世帯）", "現在の標準（v6.3）", "差"], [[nm, _fmt(o0[k]), _fmt(now[k]), f"{now[k]-o0[k]:+,.0f}（{(now[k]/o0[k]-1)*100:+.1f}%）"] for k, nm in OLD_NAMES]))
+    if decomp:
+        w("\nv6.2→v6.3 の差の分解（v6.2 の行は補正を切った再現）:\n")
+        dr = []
+        for nm, r in decomp:
+            x, it = r["annual"], r["items"]
+            dr.append([nm, _fmt(x["demand"]), _fmt(x["grid"]), _fmt(it["heat"]), _fmt(it["cool"]), _fmt(it["hum"]), _fmt(x["water_m3"], 2), _fmt(r["costs"]["total"])])
+        w(_table(["段階", "需要 kWh", "買電 kWh", "暖房 kWh", "冷房 kWh", "加湿 kWh", "上水 m³", "ライフライン計 円/年"], dr))
     w(f"\n電力: 需要 {_fmt(a['demand'])}kWh、PV {_fmt(a['pv'])}kWh、自家消費 {_fmt(a['self'])}kWh（直接 {_fmt(a['direct'])}＋蓄電経由 {_fmt(a['batt'])}）、"
       f"出力抑制 {_fmt(a['curtail'])}kWh、買電 {_fmt(a['grid'])}kWh。\n")
     w("## 3 月別（標準）\n")
@@ -1012,6 +1151,11 @@ def build_md(ctx, res, results, cmp) -> str:
     wr.append(["計", _fmt(sum(r["l_day_weekday"] for r in res["water_table"]), 0), _fmt(sum(r["l_day_holiday"] for r in res["water_table"]), 0), _fmt(a["water_m3"], 1), ""])
     w(_table(["用途", "L/日（平日）", "L/日（休日）", "m³/年", "温水割合"], wr))
     pk = res["peak"]
+    hc = humidifier_check(ctx)
+    hum_kwh = ctx["hl"]["hum_kwh"]
+    w(f"\n全館調湿 MC-2 はデシカントの無給水加湿（給水配管なし: SF-2 の給水立上りは浄水器まで）。必要な加湿量（年 {hum_kwh/WATER['hum_kwh_per_l']/1000:.2f}m³ 相当）は外気から回収。"
+      f"参考: 無給水で設計ピーク {hc['peak_l_day']:.1f}L/日を満たす吸着側の外気 約 {hc['air_m3h']:.0f}m³/h（換気 {hc['vent_m3h']:.0f}m³/h の {hc['ratio']:.2f} 倍。要確認 Q14）。"
+      f"給水式なら上水 +{hum_kwh/WATER['hum_kwh_per_l']/1000:.2f}m³/年。加湿電力の感度: 実効 COP 2.0 で {_fmt(hum_kwh/2.0)}kWh、COP 2.5 で {_fmt(hum_kwh/2.5)}kWh、COP 3.0 で {_fmt(hum_kwh/3.0)}kWh。")
     w(f"\n上水＝下水の料金水量 {_fmt(a['water_m3'], 1)}m³/年（{a['water_m3']/12:.1f}m³/月、{a['water_m3']*1000/365:.0f}L/日）。ピーク日 {pk['water_day']['l']:.0f}L"
       f"（{pk['water_day']['month']} 月）。給湯熱量 {_fmt(a['hw_heat'])}kWh_th/年、湯量 {res['hot_water']['l_day']:.0f}L/日、"
       f"ピーク日 {pk['hw_day']['kwh_th']:.1f}kWh_th（{pk['hw_day']['month']} 月）。給湯の電力 {_fmt(a['hw_elec'])}kWh（COP は月平均気温で補正、10〜15 時沸き上げ）。\n")
@@ -1032,7 +1176,7 @@ def build_md(ctx, res, results, cmp) -> str:
     w(_table(["機器", "設備容量 kW", "冬の夕方 18:30 の同時使用 kW"], [[n, f"{cp:.1f}", f"{s:.1f}"] for n, cp, s in ct["rows"]] + [["合計", f"{ct['capacity_kw']:.1f}", f"{ct['simultaneous_kw']:.1f}"]]))
     w(f"\n契約: 同時使用 {ct['simultaneous_kw']:.1f}kVA に {int(round((ct['margin']-1)*100))}% の余裕【仮定】を見て 1kVA 単位に切り上げ → 従量電灯 C **{ct['kva']}kVA**（200V {ct['amp_200v']:.0f}A）。"
       f"基本料金 {ct['kva']}kVA×312 円×12 = {_fmt(c['base_year'])} 円/年。蓄電 PCS のピークカットは数えない（安全側）。"
-      f"`pv_self.grid` の「電灯＋動力の 2 契約」にした場合の基本料金は {_fmt(c['two_contract_base'])} 円/年（差 {c['two_contract_diff']:+,.0f} 円/年、参考。要確認 Q1）。\n")
+      f"却下した 2 契約案の基本料金は {_fmt(c['two_contract_base'])} 円/年（差 {c['two_contract_diff']:+,.0f} 円/年、参考）。**Q1 の回答で従量電灯 C 1 契約に確定**。`pv_self.grid` の「電灯＋動力の 2 契約」案は**却下**。\n")
     w("## 8 PV・蓄電の収支\n")
     w(_table(["項目", "kWh/年", "備考"], [
         ["PV 発電（カーポート 10.2kWp）", _fmt(a["pv"]), "`energy()['cp_gen']` に一致"],
@@ -1042,16 +1186,39 @@ def build_md(ctx, res, results, cmp) -> str:
     w(f"\n蓄電の日常使用帯は 42×0.9−21 = {res['band']:.1f}kWh（停電予約 21kWh より上だけ）。既存の `self_consumption`（新品）は買電 {_fmt(cmp['sc_existing']['grid'])}kWh・自家消費 {_fmt(cmp['sc_existing']['self'])}kWh。\n")
     w("## 9 停電時の自立への影響\n")
     o = res["outage"]
-    w(_table(["ケース", "kWh/日", "自立 h（日射ゼロ・寿命末期・低温、初日固定 6.1 控除）"], [
-        ["D（spec の現行・`battery_sizing`）", f"{o['kwh_day']['D']:.1f}", f"{o['hours']['D']:.1f}（`battery_sizing` {o['hours_bs']['D']:.1f}）"],
-        ["D′（通信を縮退構成 0.161kW＋防犯 0.012kW に置換）", f"{o['kwh_day']['Dp']:.1f}", f"{o['hours']['Dp']:.1f}"],
-        ["D″（通信を標準構成 約 0.40kW のまま）", f"{o['kwh_day']['Dpp']:.1f}", f"{o['hours']['Dpp']:.1f}"],
-        ["C（防災モード・`battery_sizing`）", f"{o['kwh_day']['C']:.1f}", f"{o['hours']['C']:.1f}（`battery_sizing` {o['hours_bs']['C']:.1f}）"],
-        ["標準生活の日平均（参考）", f"{o['kwh_day']['life']:.1f}", f"{o['hours']['life']:.1f}"]]))
+    rq = o["req_h"]
+
+    def jd(k, ngmsg=""):
+        return f"{rq[k]:g}h／" + ("適合" if o["ok"][k] else "未達" + ngmsg)
+    w(_table(["ケース", "kWh/日", "自立 h（日射ゼロ・寿命末期・低温、初日固定 6.1 控除）", "要求 h／判定"], [
+        ["D（spec の現行・`battery_sizing`）", f"{o['kwh_day']['D']:.1f}", f"{o['hours']['D']:.1f}（`battery_sizing` {o['hours_bs']['D']:.1f}）", jd("D")],
+        ["D′（通信を縮退構成 0.161kW＋防犯 0.012kW に置換）", f"{o['kwh_day']['Dp']:.1f}", f"{o['hours']['Dp']:.1f}", jd("Dp") + f"（{o['margin_h']['Dp']:+.1f}h）"],
+        ["D″（通信を標準構成 約 0.40kW のまま）", f"{o['kwh_day']['Dpp']:.1f}", f"{o['hours']['Dpp']:.1f}", f"{rq['Dp']:g}h／" + ("適合" if o["dpp_ok"] else "未達（縮退への切替が前提）")],
+        ["C（防災モード・`battery_sizing`）", f"{o['kwh_day']['C']:.1f}", f"{o['hours']['C']:.1f}（`battery_sizing` {o['hours_bs']['C']:.1f}）", "—"],
+        ["標準生活の日平均（参考）", f"{o['kwh_day']['life']:.1f}", f"{o['hours']['life']:.1f}", "—"]]))
     cd = f"{o['cloudy_days']:.1f} 日" if o["cloudy_days"] else "無期限"
-    w(f"\nD モードの「通信・警備・サーバー 3.0kWh/日（0.125kW）」は AP 15 台・カメラ 8 台の実機構成では足りず、縮退運転でも {o['net_kw']['degraded']:.3f}kW 必要。"
-      f"末期・低温の自立は約 {o['hours']['Dp']:.0f}h（48h に {48-o['hours']['Dp']:.0f}h 不足）。晴れの日（12 月平均 PV {o['pv_avg']:.1f}kWh/日）は D′ でも収支 {o['sunny_balance']:+.1f}kWh/日で継続、"
-      f"12 月の曇天続きは約 {cd}。対策の候補: (a) 停電時は AP を各階 1 台・カメラ 4 台・NVR 停止で 0.12kW 以下、(b) 停電予約を引き上げ、(c) 現状のまま受け入れる。spec は変えない（要確認 Q2）。\n")
+    w(f"\nQ2 の回答で通信込み D′ の基準は {rq['Dp']:g}h（D は spec の {rq['D']:g}h のまま）。D モードの「通信・警備・サーバー 3.0kWh/日（0.125kW）」は AP 15 台・カメラ 8 台の実機構成では足りず、"
+      f"縮退運転でも {o['net_kw']['degraded']:.3f}kW 必要。末期・低温・日射ゼロで D′ は {o['hours']['Dp']:.1f}h（余裕 {o['margin_h']['Dp']:+.1f}h）。"
+      f"晴れの日（12 月平均 PV {o['pv_avg']:.1f}kWh/日）は収支 {o['sunny_balance']:+.1f}kWh/日で継続、12 月の曇天続きは約 {cd}（{o['cloudy_h']:.1f}h）で {rq['Dp']:g}h 以上。"
+      f"通信を標準構成のままにする D″ は {o['hours']['Dpp']:.1f}h で {rq['Dp']:g}h 未達のため、停電時は縮退構成への切替が前提。spec は変えない。\n")
+    u = ups_sizing(ctx)
+    w("\n**通信の停電時継続（2h）**（回答 7: 光回線の ONU／ルーター／AP の縮退と 5G/LTE 予備回線を最低 2 時間）。UPS の必要容量:\n")
+    w(_table(["ケース", "W", "AC Wh（2h）", "DC Wh（÷0.90）", "必要公称 Wh（÷DoD 0.9÷SOH 0.8）"],
+             [[nm, f"{u['cases'][k]['w']:.1f}", f"{u['cases'][k]['ac_wh']:.1f}", f"{u['cases'][k]['dc_wh']:.1f}", f"{u['cases'][k]['nominal_wh']:.1f}"]
+              for k, nm in (("comm", "通信の最小構成（ONU・ルーター・5G/LTE ルーター・PoE SW・AP 4 台）"), ("degraded", "D′ の縮退構成全体（カメラ 4・NVR・インターホン・KNX GW を含む）"),
+                            ("standard", "標準構成（参考）"))]))
+    w("\n最小構成の内訳: " + "、".join(f"{n} {wv:.1f}W" for n, wv in u["parts"]) + "。")
+    ex = UPS["existing"]
+    w(f"既存 UPS（`wifi.rack.ups` {ex['kva']}kVA・{ex['load_kw']}kW で {ex['min']} 分）の評価（推定）: 使用可能量 新品 {u['existing_dc_wh']:.1f}Wh・寿命末期 {u['existing_dc_wh']*0.8:.1f}Wh。"
+      f"最小構成の負荷での時間は新品 {u['existing_h_new']:.2f}h・末期 {u['existing_h_eol']:.2f}h で、2h に**不足**。")
+    w(f"結論: **必要 {u['required_wh']:.0f}Wh 以上（通信の最小構成）、推奨 {math.ceil(u['recommended_wh']/100)*100:.0f}Wh 級（D′ の縮退構成全体 {u['cases']['degraded']['w']:.0f}W を 2h）**。"
+      "既存 UPS 1.5kVA に外部バッテリーを足すか、LiFePO4 内蔵の UPS に替える。OB-1 が使えないときは、UPS のアウトレット群／PoE ポートの制御で通信の最小構成以外（有線 SW・カメラ・NVR 等）を切る。\n")
+    w("OB-1・既存系統との関係:\n")
+    w("1. 平常: UPS は特定負荷分電盤 MC-5（`lifeline.power.essential_loads`「ネットワーク・警備」）から常時給電。UPS の待機損失は既にネットワーク負荷の「UPS 損失」（標準 15W・縮退 10W）に入っている。")
+    w(f"2. 停電の瞬間: UPS が OB-1（ハイブリッド PCS 9.9kVA）の自立切替の数秒を橋渡しし、以後は OB-1 が D′（通信込み）を {o['hours']['Dp']:.1f}h（末期・低温・日射ゼロ）給電。UPS の放電は切替の数秒だけで、OB-1 への再充電は無視できる（D′ の {o['kwh_day']['Dp']:.1f}kWh/日に入れない）。")
+    w(f"3. OB-1 が使えない（故障・点検・枯渇）とき: UPS 単独で通信の最小構成を 2h 以上。OB-1 の枯渇後も 2h 延びる（日射ゼロでの通信の継続は {o['hours']['Dp']:.1f}＋2＝{o['hours']['Dp']+2:.1f}h）。")
+    w("4. 宅外の依存: 光回線の局側設備・5G/LTE 基地局の非常用電源は事業者側で、本計画では保証できない（2h 保証は宅内機器の範囲。Q8 の残り）。")
+    w("\n`spec.yaml wifi.rack.ups`（`min_runtime_min: 15`、「切替時の瞬断用」）は変更しない。spec への反映候補はブリーフ 70.9。\n")
     w("## 10 感度（標準との比較）\n")
     base = results["S"]
     sr = []
@@ -1060,19 +1227,18 @@ def build_md(ctx, res, results, cmp) -> str:
         d_dem = (r["annual"]["demand"] / base["annual"]["demand"] - 1) * 100
         d_gr = (r["annual"]["grid"] / base["annual"]["grid"] - 1) * 100
         sr.append([k, SCENARIOS[k]["label"], _fmt(r["annual"]["demand"]), f"{d_dem:+.1f}%", _fmt(r["annual"]["grid"]), f"{d_gr:+.1f}%", _fmt(r["annual"]["water_m3"], 1),
-                   _fmt(r["costs"]["total"]), f"{(r['costs']['total']-base['costs']['total'])/1e4:+.2f}"])
-    w(_table(["ID", "シナリオ", "需要 kWh", "差", "買電 kWh", "差", "上水 m³", "ライフライン計 円/年", "差 万円/年"], sr))
+                   _fmt(r["costs"]["total"]), f"{(r['costs']['total']-base['costs']['total'])/1e4:+.2f}", _fmt(per13_yen(cmp["finance"]["d0"], r["costs"]["total"]))])
+    w(_table(["ID", "シナリオ", "需要 kWh", "差", "買電 kWh", "差", "上水 m³", "ライフライン計 円/年", "差 万円/年", "(D−計)÷13 円/月"], sr))
+    w(f"\n(D−計)÷13＝(D {cmp['finance']['d0']:.0f} 万円/年 − ライフライン年額［電力・上水・下水・通信。消耗品は別扱い］)÷13（12 か月＋1 か月のバッファ）。標準 {_fmt(cmp['finance']['per13_yen'])} 円/月相当。\n")
+    w("\nO は任意（標準に入れない）。N は Q4 の文字どおりの解釈（内部発熱を常時 2 名のみで補正）。\n")
     w(f"\n電力単価の感度: 30 円なら電力費 {_fmt(c['elec_30'])} 円/年、40 円なら {_fmt(c['elec_40'])} 円/年（標準 35 円 {_fmt(c['annual']['elec_yen'])} 円/年）。\n")
     w("## 11 既存モデルと finance（報告のみ）\n")
     w(_table(["比較", "既存", "本シミュレーション", "差の主因"], [[n, _fmt(e, 1), _fmt(s, 1), why] for n, e, s, why in cmp["rows"]]))
     f = cmp["finance"]
-    w(f"\n**finance への反映はしない**（`finance/land_option.py`・結果ファイルは変更しない）。反映した場合: 電力のみなら UTILITY {f['utility']:.1f}→{f['elec_man']:.1f}（{f['diff_elec']:+.1f} 万円/年、30 年の単純差 {f['diff_elec_30']:+,.0f} 万円）、"
-      f"ライフライン計なら {f['life_man']:.1f}（{f['diff_life']:+.1f} 万円/年、{f['diff_life_30']:+,.0f} 万円）。上水・下水・通信が `D0`（生活費 360）に含まれているかは不明（要確認 Q3）。\n")
-    w("**資産計画との整合**: `docs/asset_plan_review.md` は施主の無職（収入なし・取り崩し型）を前提とし、生活費は手持ち D＝360 万円（削れる）＋国保・年金 130 万円、住宅の光熱は「10【仮定】」（削れない項目）としている。"
-      "標準世帯を「大人 2 名とも仕事なし」に置き直したことで、本シミュレーションの世帯モデルは資産計画の無職前提と一致した（日中在宅の電力・水・給湯・空調・通信が計上される）。"
-      f"その電力費 {f['elec_man']:.1f} 万円/年（ライフライン計 {f['life_man']:.1f} 万円/年）は、`UTILITY` 11.8・asset_plan の光熱 10 のいずれよりも大きい。"
-      "光熱が資産の取り崩しに与える影響（30 年の単純差は上記）は、土地オプションのモンテカルロには入れていない（報告のみ。反映は別途の指示で）。"
-      "また D0＝360 万円（生活費）が上下水・通信を含むかは未確認（Q3）。年金・国保は収入なし前提と別項目。\n")
+    w(f"\nQ3 の回答と追加指示: 資産計画の生活費 D0＝{f['d0']:.0f} 万円には、ライフラインに要する費用（電力・上水・下水・通信）がすべて含まれるものと考える（消耗品は別扱い）。"
+      f"標準のライフライン年額 {f['life_man']:.1f} 万円（電力 {f['elec_man']:.1f}・上下水 {f['ws_man']:.1f}・通信 {f['comm_man']:.1f}）は D0 の {f['life_in_d0_share']*100:.1f}%。"
+      f"**(D − ライフライン年額) ÷ 13 ＝ ({f['d0']:.0f} 万円 − {f['life_man']:.1f} 万円) ÷ 13 ＝ {_fmt(f['per13_yen'])} 円/月相当**（13＝12 か月＋1 か月のバッファ。感度シナリオごとの値は 10 章）。"
+      f"参考: 電力のみを `UTILITY` {f['utility']:.1f} と比べると {f['diff_elec']:+.1f} 万円/年（30 年の単純差 {f['diff_elec_30']:+,.0f} 万円）。finance・モンテカルロは変更しない（報告のみ）。\n")
     w("既存 `energy()` の項目との対応: 既存の「排水ポンプ待機・防犯設備（常時 100W）」はネットワーク（約 0.40kW）と防犯・待機（0.04kW）に分解し直した。"
       "`v61_items.csv` の existing は、ネットワーク行を空、防犯・待機行に 876kWh（既存の合算）を置いた。\n")
     w("## 12 消耗品\n")
@@ -1089,16 +1255,28 @@ def build_md(ctx, res, results, cmp) -> str:
                                      ["参考: PV・蓄電なしの電力費", _fmt(c["no_pv_elec"] / 12), _fmt(c["no_pv_elec"])],
                                      ["参考: 生活消耗品（合計に入れない）", _fmt(c["consumables_life"] / 12), _fmt(c["consumables_life"])]]))
     w("\n## 13 要確認\n")
-    qs = [("Q1", "電力契約（従量電灯 C 12kVA 単一か、電灯＋動力の 2 契約か、時間帯別料金か）", "従量電灯 C 12kVA・35 円均一"),
-          ("Q2", "停電時の通信負荷（D モード 3.0kWh/日は実機構成で不足）と 48h の再確認", "spec は不変。D′ を報告"),
-          ("Q3", "finance の光熱 UTILITY（電力のみか、上下水・通信を含むか、D0 360 との区分）", "反映しない（報告のみ）"),
-          ("Q4", "空調負荷の内部発熱は既存モデル（6 人・ジム運動時）のまま", "補正しない"), ("Q5", "全館調湿の加湿が給水式か無給水式か", "給水式"),
-          ("Q6", "外部水栓・散水・洗車の有無", "なし"), ("Q7", "`wifi.rack.poe_loads`・`services.CONTROL` の旧表記（AP 18・カメラ 4）", "実数（AP 15・カメラ 8）で計算"),
-          ("Q8", "光回線の停電時の継続、5G/LTE の基地局電源", "予備 SIM で切替"), ("Q9", "消耗品と MP-13 点検費の重複", "別掲・finance に入れない"),
-          ("Q10", "世帯構成と生活パターン・ジム／シアターの頻度", "1 章の表"),
-          ("Q11", "単価（電力 35 円・基本 312 円/kVA・上下水の段階料金・光 5,720 円）は標準仮定値", "実敷地で置換"),
-          ("Q12", "給水温度・湯はり率・シャワー時間・機器の消費電力は推定", "推定のまま")]
-    w(_table(["#", "内容", "既定"], [list(q) for q in qs]))
+    done = "回答済み（v6.3 で反映）"
+    und = "未回答（既定）"
+    qs = [("Q1", "電力契約（従量電灯 C 12kVA 単一か、2 契約か）", "従量電灯 C 1 契約（12kVA）に確定。2 契約案は却下", done),
+          ("Q2", "停電時の通信込みの継続時間", "通信込み D′ で最低 36 時間。D は spec の 48h のまま", done),
+          ("Q3", "資産計画の生活費 D0 の範囲", "D0 360 万円は上下水・通信を含む。比較は電力のみ", done),
+          ("Q4", "空調の内部発熱の人数", "「2 名」。大人 2 名＋子の在宅時間の実効 2.59 人で補正（感度 N＝常時 2 名）", done),
+          ("Q5", "全館調湿の加湿が給水式か無給水式か", "全館調湿の構成に依存。現設計 MC-2 のデシカント（無給水）と判断", done),
+          ("Q6", "外部水栓・散水・洗車", "設備のみ有り。標準に入れない（任意シナリオ O）。標準は車なし", done),
+          ("Q7", "`wifi.rack.poe_loads`・`services.CONTROL` の旧表記（AP 18・カメラ 4）", "実数（AP 15・カメラ 8）で計算", und),
+          ("Q8", "光回線の停電時の継続、5G/LTE の基地局電源", "光回線（ONU・ルーター・AP の縮退）と 5G/LTE 予備回線を最低 2 時間。UPS 必要 307Wh・推奨 500Wh 級", done),
+          ("Q9", "消耗品と MP-13 点検費の重複", "別掲・finance に入れない", und),
+          ("Q10", "世帯構成と生活パターン・ジム／シアターの頻度", "1 章の表", und),
+          ("Q11", "単価（電力 35 円・基本 312 円/kVA・上下水の段階料金・光 5,720 円）は標準仮定値", "実敷地で置換", und),
+          ("Q12", "給水温度・湯はり率・シャワー時間・機器の消費電力は推定", "推定のまま", und),
+          ("Q13", "`performance.heat_load` の人体潜熱 `lat_people` が式の単位で約 1/3,600（6 人＋ジム 2 人で 0.0049kg/h。物理的には約 1.4kg/h）。冷房の潜熱に人体がほぼ入っていない",
+           "既存は直さない。v6.3 の補正も同じ式で差分を取る", "新規（既定）"),
+          ("Q14", "無給水デシカントの加湿能力（設計ピーク 29.5L/日に吸着側外気 約 705m³/h＝換気の 1.5 倍）と実効 COP 2.0",
+           "機種選定で確認。足りなければ給水式の補助加湿（上水 +4.42m³/年・COP 3.0 相当）を検討", "新規（既定）"),
+          ("Q15", "通信 UPS の 2h の対象（最小構成 99W か、カメラ・NVR を含む縮退全体 160W か）と方式（外部バッテリー増設／LiFePO4 UPS）",
+           "必要 307Wh・推奨 500Wh 級。spec は不変", "新規（既定）"),
+          ("Q16", "「2 名」の解釈（在宅時間による実効 2.59 人 vs 常時 2 名）", "実効 2.59 人（感度 N で常時 2 名）", "新規（既定）")]
+    w(_table(["#", "内容", "回答／既定", "状態"], [list(q) for q in qs]))
     return "\n".join(L) + "\n"
 
 
@@ -1108,13 +1286,17 @@ def write_outputs(root=None, ctx=None, results=None):
     results = results or {k: simulate(k, ctx) for k in SCENARIOS}
     res = results["S"]
     cmp = compare_existing(ctx, res)
+    decomp = [("v6.2（補正を切った再現: occ_n=6・給水式）", simulate(dict(occ_n=6.0, hum_mode="water"), ctx)),
+              ("＋内部発熱の補正のみ", simulate(dict(hum_mode="water"), ctx)),
+              ("＋加湿の無給水化のみ（occ_n=6）", simulate(dict(occ_n=6.0), ctx)),
+              ("v6.3 標準", res)]
     d = root / "docs" / "lifeline"
     d.mkdir(parents=True, exist_ok=True)
     data = dict(monthly=monthly_rows(res), hourly=hourly_rows(res), items=item_rows(ctx, res, cmp), water=water_rows(res), scenarios=scenario_rows(ctx, results))
     for key, (fn, cols) in CSV_FILES.items():
         write_csv(d / fn, cols, data[key])
     md = root / "docs" / "lifeline_consumption_v61.md"
-    md.write_text(build_md(ctx, res, results, cmp), encoding="utf-8", newline="\n")
+    md.write_text(build_md(ctx, res, results, cmp, decomp), encoding="utf-8", newline="\n")
     return [d / fn for fn, _ in CSV_FILES.values()] + [md]
 
 
