@@ -54,6 +54,38 @@ U_WALL = 0.18    # RC200＋外断熱125（フェノールフォーム λ0.024）
 U_WIN = 0.90     # 樹脂枠・Low-E トリプル（Ar）FIX
 U_DOOR = 1.50    # 断熱ドア
 
+# v6.6 図書室の書架の実況荷重（令85条は実況。構造設計者の確認）
+LIB_BOOK_KG_M = 40.0     # 【仮定】本 40kg/m·段
+LIB_SHELF_PITCH = 300    # 【仮定】棚の段ピッチ mm（段数＝2F 天井高 ÷ 300）
+LIB_CASE_KG_M = 40.0     # 【仮定】書架本体 40kg/m
+LIB_DESIGN_N_M2 = 2900.0   # 参考: 設計用 2.9kN/m²（事務室相当・提案）での床版厚
+
+
+def library_load(h):
+    """v6.6 図書室（統合後 18.85m²）の床荷重の実況試算。書架（furniture の kind=="bookcase"・室 図書室）の本・本体から
+    室平均 N/m²・線荷重 kN/m・WS 区画の必要厚（設計用 2,900N/m²）・本の荷重を 1F 層の重心に足した偏心率 ecc_1fx を返す。"""
+    import furniture as FN
+    import performance as PF
+    its = [i for i in FN.items(h) if i.kind == "bookcase" and i.room == "図書室" and i.floor == "2F"]
+    area = [r for r in h.rooms if r.floor == "2F" and r.name == "図書室"][0].area
+    levels = int(h.ch["2F"] // LIB_SHELF_PITCH)
+    lens = [max(i.w, i.d) / 1000 for i in its]
+    total = sum(lens)
+    books_kg = total * levels * LIB_BOOK_KG_M
+    case_kg = total * LIB_CASE_KG_M
+    avg = (books_kg + case_kg) * 9.8 / area
+    line_kn_m = max(((L * levels * LIB_BOOK_KG_M + L * LIB_CASE_KG_M) * 9.8 / 1000 / L) for L in lens) if lens else 0.0
+    ws = [sl for sl in PF.seismic(h)["slabs"] if sl["cell"].startswith("WS")][0]
+    lam = ws["ly"] / ws["lx"]
+    t_req = 0.02 * (lam - 0.7) / (lam - 0.6) * (1 + (LIB_DESIGN_N_M2 / 1000 + 1.0) / 10 + ws["lx"] / 10000) * ws["lx"]
+    pts = []
+    for i, L in zip(its, lens):
+        kn = L * (levels * LIB_BOOK_KG_M + LIB_CASE_KG_M) * 9.8 / 1000
+        pts.append((kn, (i.rect[0] + i.rect[2]) / 2000, (i.rect[1] + i.rect[3]) / 2000))
+    ecc = PF.seismic(h, extra={"1F": pts})["stories"][("1F", "X方向")]["ecc"]
+    return dict(n=len(its), levels=levels, total_m=total, books_kg=books_kg, case_kg=case_kg, avg_n_m2=avg, line_kn_m=line_kn_m,
+                t_req_2900=t_req, slab_t=h.slab_t, ecc_1fx=ecc, area=area)
+
 
 def smoke_systems(h):
     """排煙計画: 防煙区画（居室ごと）と排煙機の系統。令126条の3。"""
@@ -161,9 +193,9 @@ def stair_walk(h):
     out["機械室"] = P([(x0, y0), (md, y0 - 50), (md, yW)] + trunk)
     win = [w for w in L.WINDOWS if w[0] == "2F" and "避難" in w[6]][0]
     wpt = ((win[2] + win[3]) / 2, 100)
-    door = (spare_d, 3775)                                         # 図書室・多目的｜廊下（西）の多目的側の扉
+    door = (spare_d, 3775)                                         # 図書室｜廊下（西）の東側の扉（v6.6: 統合後も残す。避難窓 AW-12 への最短経路）
     tail = [(spare_d, yW), door, wpt]
-    back = [(xC, yN), (xC, yW), (spare_d, yW)]                     # 廊下（北）→廊下（中央）→ホール（2F）→廊下（西）→多目的の扉
+    back = [(xC, yN), (xC, yW), (spare_d, yW)]                     # 廊下（北）→廊下（中央）→ホール（2F）→廊下（西）→図書室の東の扉
     esc = {}
     x0, y0, x1, y1 = rooms["図書室"]; esc["図書室"] = P([(x0, y0), (lib_d, 3825), (lib_d, yW)] + tail)
     x0, y0, x1, y1 = rooms["居室A"]; esc["居室A"] = P([(x0, y0), (a_d, y1 + 50), (a_d, yW)] + tail)
@@ -227,9 +259,9 @@ def _v50_rows(h, add, se, ecc):
         f"シアター {th:.2f}m²（{th / TM:.2f}畳 ≧13.5 畳。v5.0 は 33.14m²・20.46 畳）・前室 {fr:.2f}m²（Ts-40→前室→Ts-50）。シアターは 1F ジムの真上（浮き床・独立遮音天井）。北は LGS（y5,375）＋前室", judge(th_t["range_m2"][0] <= th <= th_t["range_m2"][1] and 3.5 <= fr <= 5.0))
     mr = A("2F", "機械室")
     sp_ = h.surplus_report()
-    add("ブリーフ", "機械室（余剰のある階）10.0〜11.0m²・全館空調・全館調湿", "施主要件（v5.0）", "余剰面積の最も大きい階に 1 室",
+    add("ブリーフ", "機械室（余剰のある階）10.0〜11.0m²・全館空調・全館調湿", "施主要件（v5.0）", "余剰面積の最も大きい階に 1 室（v6.6: 余剰 0 は 2F のまま）",
         f"{mr:.2f}m²（2F 西列中央）。余剰 2F {sp_['2F']['area']:.2f}m²・1F {sp_['1F']['area']:.2f}m²。機器 {len([e for e in s['mech_rooms']['equipment'] if e[1] == '機械室'])} 点（全館空調・全熱交換 MC-1、全館調湿 MC-2、排煙機、浄水器、ラック、分電盤）",
-        judge(10.0 <= mr <= 11.0 and s["mech_rooms"]["floor"] == "2F" and sp_["2F"]["area"] > sp_["1F"]["area"] and not [k for k in R if k[0] == "1F" and k[1] == "機械室"]))
+        judge(10.0 <= mr <= 11.0 and s["mech_rooms"]["floor"] == "2F" and sp_["2F"]["area"] >= sp_["1F"]["area"] and not [k for k in R if k[0] == "1F" and k[1] == "機械室"]))
     nb = [k for k in R if k[0] == "2F" and any(w in k[1] for w in ("浴室", "シャワー", "脱衣", "書庫"))]
     add("ブリーフ", "2F に浴室・シャワー・脱衣所・書庫を設けない", "施主要件（v5.0）", "なし", "なし（2F の水回りはトイレのみ）" if not nb else "あり: " + "・".join(k[1] for k in nb), judge(not nb))
     bedsl = [("1F", "主寝室"), ("2F", "居室A"), ("2F", "居室B"), ("2F", "居室C"), ("2F", "居室D")]
@@ -244,8 +276,8 @@ def _v50_rows(h, add, se, ecc):
     gaps = [(k, sk, _rect_gap(R[k][0], R[sk][0])) for k in bedsl + [("2F", "図書室")] for sk in srcs if k[0] == sk[0]]
     mn_b = min(p[2] for p in pairs)
     mn_s = min(g[2] for g in gaps)
-    add("遮音", "隣室の防音: 寝室どうし・音源と寝室・図書室が直接接しない", "施主要件（v5.0）・仕様 §7", "寝室どうしが LGS 1 枚で接しない（図書室↔居室A のみ D-50＋壁面書架）、音源（ジム・シアター・機械室・水回り）と寝室・図書室は別室を挟む",
-        f"寝室どうしの最小距離 {mn_b:,.0f}mm（RC または収納・階段・未割当を挟む）、音源との最小距離 {mn_s:,.0f}mm（{min(gaps, key=lambda g: g[2])[0][1]}↔{min(gaps, key=lambda g: g[2])[1][1]}）。上下は寝室か非居室（主寝室↔居室D、ジム↔シアター、ランドリー↔居室B・C は防振架台・22 時まで）。D-50 以上の LGS・RC t200 (Rw55)・二重壁 D-55/D-60",
+    add("遮音", "隣室の防音: 寝室どうし・音源と寝室・図書室が直接接しない", "施主要件（v5.0）・仕様 §7", "寝室どうしが LGS 1 枚で接しない（図書室↔居室A は X2 の RC t200（Rw55）＋壁面書架 LB-S1）、音源（ジム・シアター・機械室・水回り）と寝室・図書室は別室を挟む",
+        f"寝室どうしの最小距離 {mn_b:,.0f}mm（RC または収納・階段を挟む）、音源との最小距離 {mn_s:,.0f}mm（{min(gaps, key=lambda g: g[2])[0][1]}↔{min(gaps, key=lambda g: g[2])[1][1]}）。上下は寝室か非居室（主寝室↔居室D、ジム↔シアター、ランドリー↔居室B・C は防振架台・22 時まで）。D-50 以上の LGS・RC t200 (Rw55)・二重壁 D-55/D-60",
         judge(mn_b > 150 and mn_s > 250))
     add("ブリーフ", "偏心率 各階各方向 ≦0.13", "施主要件（v5.0）", "0.13 以下", "・".join(f"{f[0]}{n[0]} {v['ecc']:.3f}" for (f, n), v in se["stories"].items()) + f"（最大 {ecc:.3f}）", judge(ecc <= 0.13))
     tb_ = PF_.envelope_tb(h)
@@ -518,7 +550,7 @@ def checks(h):
     add("単体規定", "排煙（1階）", "令126条の2・3", "FIX窓の居室は「排煙上の無窓居室」→ 排煙設備",
         "LDK・ジム: 機械排煙（排煙機 2 台は 2F 機械室（2F 西）に天吊り、吐出は屋上フード SR1・SR2。v4.47: 1F の吸込みは SL14（西）・SL9（東）→スラブ開口 SO-1）", OK)
     srows, cap = smoke_systems(h)
-    add("単体規定", "排煙（2階）", "令126条の2・3", "2階居室も FIX 窓 → 排煙上の無窓居室", "居室A〜D・図書室: 機械排煙（1階と同じ方式。1F 主寝室も同じ。未割当（2F 南西）と 2F 機械室は非居室で天井の排煙口なし）", OK)
+    add("単体規定", "排煙（2階）", "令126条の2・3", "2階居室も FIX 窓 → 排煙上の無窓居室", "居室A〜D・図書室: 機械排煙（1階と同じ方式。1F 主寝室も同じ。2F 機械室は非居室で天井の排煙口なし（v6.6 で未割当（2F 南西）は図書室に統合））", OK)
     for k_, c in sorted(cap.items()):
         add("単体規定", f"排煙機 能力（{k_}）", "令126条の3第1項9号",
             f"120m³/分以上かつ 最大区画 {c['max_area']:.1f}m²×2 = {2 * c['max_area']:.0f}m³/分以上（{c['rooms']}区画）",
@@ -602,8 +634,12 @@ def checks(h):
     eqh = sum(e[6] for e in h.spec["mech_rooms"]["equipment"] if e[1] == "機械室" and e[5] >= 2200)
     add("構造", "2F 機械室の床・吊り荷重（実況）", "令85条・構造設計者の確認（要確認 Q7）", "2F スラブは実況荷重で設計（局部は 1,800N/m² を超える）。スラブ開口 SO-1・PS-M は開口補強",
         f"床置き 約 {eqk / 1000:.2f}t（ラック局部 約 5.4kN/m²（防振架台で分散）、全体平均 約 1.1kN/m²）、RF スラブの吊り 約 {eqh / 1000:.2f}t（インサート・防振吊り）。2F スラブ開口 SO-1 400×550・PS-M 550×650・RF の屋上フード 4 か所は開口補強（構造設計者に要確認）。3D のスラブは切らず図と表で示す", CHK)
+    _ll = library_load(h)
+    add("構造", "図書室の床の積載荷重（v6.6 統合）", "令85条（実況による）・構造設計者の確認", "住宅の居室（床 1,800・架構 1,300・地震 600N/m²）。書架は RC 壁沿いに限り、室の平均が床用 1,800N/m² 以下",
+        f"書架 {_ll['n']} 台（計 {_ll['total_m']:.2f}m）・{_ll['levels']} 段【仮定 本 {LIB_BOOK_KG_M:.0f}kg/m·段・本体 {LIB_CASE_KG_M:.0f}kg/m】: 本 {_ll['books_kg']:,.0f}kg・書架 {_ll['case_kg']:,.0f}kg → 室平均 {_ll['avg_n_m2']:,.0f}N/m²（≦1,800）、最大の線荷重 {_ll['line_kn_m']:.1f}kN/m（RC 壁沿い）。WS 区画の必要厚 設計用 {LIB_DESIGN_N_M2:,.0f}N/m² で {_ll['t_req_2900']:.0f}mm（≦t{_ll['slab_t']}）。本の荷重を足した 1F X 偏心率 {_ll['ecc_1fx']:.4f}（≦0.13）",
+        CHK)
     add("関連法令", "機械室（2F）の遮音・防振", "建築基準法の遮音規定なし・施主要望（推定・要確認）", "寝室・シアター・図書室に機械音・振動を伝えない（機械室 D-50 目標）",
-        "東＝X2 RC→DS・ホール（機械室前）、西＝外壁 RC、南＝LGS D-55（MD-1）→廊下（西）→図書室・多目的（廊下 1,000 を挟む）、北＝Y3 RC→廊下（北西）→居室B・C（廊下 1,000 を挟む）。寝室・シアター・図書室とは壁一枚で接しない（廊下を挟む）。天吊りは防振吊り、床置きは防振架台、扉 MD-1 Ts-35、X2 のスリーブは防振ブーツ。下階はキッチン（非寝室）", CHK)
+        "東＝X2 RC→DS・ホール（機械室前）、西＝外壁 RC、南＝LGS D-55（MD-1）→廊下（西）→図書室（廊下 1,000 を挟む）、北＝Y3 RC→廊下（北西）→居室B・C（廊下 1,000 を挟む）。寝室・シアター・図書室とは壁一枚で接しない（廊下を挟む）。天吊りは防振吊り、床置きは防振架台、扉 MD-1 Ts-35、X2 のスリーブは防振ブーツ。下階はキッチン（非寝室）", CHK)
     add("構造", "偏心率", "令82条の6（参考）・施主目標", "0.15以下（施主目標 各階各方向 0.13 以下）",
         f"最大 {ecc:.3f}（1階X {se['stories'][('1F', 'X方向')]['ecc']:.4f}・1階Y {se['stories'][('1F', 'Y方向')]['ecc']:.4f}・2階X {se['stories'][('2F', 'X方向')]['ecc']:.4f}・2階Y {se['stories'][('2F', 'Y方向')]['ecc']:.4f}）。重心＝荷重の図心（RC・均等荷重・2F 機械室の機器。連続庇を含む）1F ({gc['1F'][0]:.3f}, {gc['1F'][1]:.3f})・2F ({gc['2F'][0]:.3f}, {gc['2F'][1]:.3f})m、剛心 1階X {se['stories'][('1F', 'X方向')]['rc']:.3f}・1階Y {se['stories'][('1F', 'Y方向')]['rc']:.3f}・2階X {se['stories'][('2F', 'X方向')]['rc']:.3f}・2階Y {se['stories'][('2F', 'Y方向')]['rc']:.3f}m。壁の長さ×厚さを剛性とみなす簡易法。増し打ちなし（v5.0）", judge(ecc <= 0.13))
     _v50_rows(h, add, se, ecc)
@@ -619,7 +655,7 @@ def checks(h):
     bad_b = [x for x in beds if not (_tr(x)[0] * TM - 0.005 <= x.area <= _tr(x)[1] * TM + 0.005)]
     lib = [x for x in h.rooms if x.name == "図書室"][0]
     beds = [x for x in h.rooms if x.habitable and (x.name.startswith("居室") or x.name == "主寝室")]
-    add("ブリーフ", "寝室の広さ（1F 6 畳・2F 5.5〜6.5畳）・図書室 5〜6.5畳", "施主指示（v5.2）・施主要件（v5.0）", f"1F 主寝室（v6.1 は 6 畳＝9.75m²。居室1 は廃止）（{tat['1F'][0]}〜{tat['1F'][1]}畳（{tat['1F'][0] * TM:.2f}〜{tat['1F'][1] * TM:.2f}m²）、2F 居室 {tat['2F'][0]}〜{tat['2F'][1]}畳、図書室 {tat['library'][0]}〜{tat['library'][1]}畳（1 畳＝{TM}m²）",
+    add("ブリーフ", f"寝室の広さ（1F 6 畳・2F 5.5〜6.5畳）・図書室 {tat['library'][0]}〜{tat['library'][1]}畳（v6.6 統合）", "施主指示（v5.2・v6.6）・施主要件（v5.0）", f"1F 主寝室（v6.1 は 6 畳＝9.75m²。居室1 は廃止）（{tat['1F'][0]}〜{tat['1F'][1]}畳（{tat['1F'][0] * TM:.2f}〜{tat['1F'][1] * TM:.2f}m²）、2F 居室 {tat['2F'][0]}〜{tat['2F'][1]}畳、図書室 {tat['library'][0]}〜{tat['library'][1]}畳（1 畳＝{TM}m²）",
         f"寝室 {len(beds)} 室（1F {sum(1 for x in beds if x.floor == '1F')}・2F {sum(1 for x in beds if x.floor == '2F')}）: " + "・".join(f"{x.floor} {x.name} {x.area:.2f}m²（{x.area / TM:.2f}畳）" for x in beds) + f"。図書室 {lib.area:.2f}m²（{lib.area / TM:.2f}畳）",
         OK if (not bad_b and tat["library"][0] * TM <= lib.area <= tat["library"][1] * TM and len(beds) == 5) else NG)
     hall_names = [(x.floor, x.name, min(x.rect[2] - x.rect[0], x.rect[3] - x.rect[1])) for x in h.rooms if x.name.startswith("廊下")]
@@ -666,11 +702,15 @@ def checks(h):
         judge(max(wk["walk"].values()) <= 30 and sm["total"] <= 1000))
     esc = wk["escape"]
     add("単体規定", "2 方向避難の代替（避難用開閉窓・避難はしご・庇）", "安全上の自主設定（法的義務なし・要確認 Q6・Q8）", "階段が 1 か所になるため、2F の居室・シアターに階段が使えないときの避難路を別に確保（全窓 FIX の例外 1 か所）",
-        f"2F 南西の多目的（未割当（2F 南西））の窓 AW-12 1 か所（u3,350〜4,550）を避難用開閉窓（内開き内倒し・有効 W1,000×H1,100・防犯合わせ＋補助錠）、窓下に金属製つり下げ式避難はしご（認定品・5m 級）、真下は南の連続庇（RC、出 2.0m）が一時避難の足場。最遠点→窓: "
+        f"2F 図書室（南西。v6.6 で多目的と統合）の東寄りの窓 AW-12 1 か所（u3,350〜4,550）を避難用開閉窓（内開き内倒し・有効 W1,000×H1,100・防犯合わせ＋補助錠）、窓下に金属製つり下げ式避難はしご（認定品・5m 級）、真下は南の連続庇（RC、出 2.0m）が一時避難の足場。最遠点→窓: "
         + "・".join(f"{k} {v:.1f}m" for k, v in esc.items() if not k.startswith("1F")) + f"。1F 玄関ドア→階段の昇り口 {esc['1F 玄関ドア→昇り口']:.1f}m", CHK)
     aw12 = [op for op in h.openings(floor="2F", exterior=True) if "AW-12" in op.name or getattr(op, "pref_label", "") == "AW-12"]
-    add("単体規定", "2F 多目的室の避難用開閉窓（AW-12・参考）", "令120条・121条（参考）・施主指示（v6.1）", "多目的室（2F 南西、非居室）の窓を避難用開閉窓とし、有効 W1,000×H1,100 を確保（避難はしご格納）",
-        f"AW-12: {'・'.join(f'W{op.width:,}×H{op.height:,}' for op in aw12) or '未検出'}（有効 W1,000×H1,100 の内開き内倒し）。多目的は未割当（2F 南西）9.79m²（非居室・予備）", OK if aw12 and all(op.width >= 1000 and op.height >= 1100 for op in aw12) else NG)
+    import furniture as FN_
+    _lib = [x for x in h.rooms if x.floor == "2F" and x.name == "図書室"][0]
+    _front = sbox(3350, 100, 4550, 1100)       # AW-12 の窓前 W1,200×奥行 1,000
+    _fn_ok = not [i for i in FN_.items(h) if i.floor == "2F" and i.poly().intersects(_front) and not i.poly().touches(_front)]
+    add("単体規定", "2F 図書室の避難用開閉窓（AW-12・参考）", "令120条・121条（参考）・施主指示（v6.1・v6.6）", "図書室（2F 南西、居室）の窓 AW-12 を避難用開閉窓とし、有効 W1,000×H1,100 を確保（避難はしご格納・窓前 1,000 に家具を置かない）",
+        f"AW-12: {'・'.join(f'W{op.width:,}×H{op.height:,}' for op in aw12) or '未検出'}（有効 W1,000×H1,100 の内開き内倒し）。図書室 {_lib.area:.2f}m²（居室。v6.5 は 多目的（未割当）9.79m²）。窓前 W1,200×奥行 1,000 に家具なし", OK if aw12 and _fn_ok and all(op.width >= 1000 and op.height >= 1100 for op in aw12) else NG)
     qmin = min(v["qu_ratio"] for v in se["stories"].values())
     add("構造", "保有水平耐力（目安）", "令82条の3（参考）", f"Qu ≧ Qun（Ds={se['Ds']}）", f"最小 Qu/Qun = {qmin:.1f}", judge(qmin >= 1.0))
     add("構造", "地盤の接地圧（長期）", "令93条", "長期許容支持力度 150kN/m²（要地盤調査）", f"{se['bearing']:.1f}kN/m²", judge(se["bearing"] <= 150))

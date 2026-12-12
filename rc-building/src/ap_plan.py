@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""v6.5 AP 配置図（1 階 E-08・2 階 E-09 の案。図面セット src/build.py・dist/ には入れない）。
+"""v6.6 AP 配置図（1 階 E-08・2 階 E-09 の案。図面セット src/build.py・dist/ には入れない）。
 
-spec.yaml の wifi.aps（15 台）・security.cameras（8 台）を、A-03／A-04 と同じ平面・縮尺 1:100・A3 の流儀の図面に重ねる。
+spec.yaml の wifi.aps（v6.6 は 14 台。v6.5 の 15 台は src/history_v65.py）・security.cameras（8 台）を、A-03／A-04 と同じ平面・縮尺 1:100・A3 の流儀の図面に重ねる。
 カバー半径は自由空間の目安（壁・家具・人体の損失なし）。壁越しの受信強度は src/wifi.py の簡易モデルで計算する（読むだけ）。
 
   python3 src/ap_plan.py            # 要約を表示
-  python3 src/ap_plan.py --write    # docs/network/ap_plan_v65_{1F,2F}.png・ap_list_v65.csv・ap_wall_check_v65.csv・docs/network_ap_plan_v65.md を生成
+  python3 src/ap_plan.py --write [--tag v65|v66]   # 既定 v66: docs/network/ap_plan_v66_{1F,2F}.png・ap_list_v66.csv・ap_wall_check_v66.csv・docs/network_ap_plan_v66.md を生成（v65 は凍結の記録）
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ import wifi as WF  # noqa: E402
 import wiring as WR  # noqa: E402
 from cadlib import Sheet, render  # noqa: E402
 from house import House  # noqa: E402
+import history_v65 as H65  # noqa: E402
 from house_sheets import frame, grid, legend, plan_projection, room_labels, stair_marks  # noqa: E402
 from sheetlib import T, door_symbol, emit, side_panel, window_symbol  # noqa: E402
 
@@ -60,11 +61,22 @@ def _fmt_hours(wins) -> str:
     return "・".join(f"{a:g}〜{b:g}" for a, b in wins) + " 時停止"
 
 
-def ai_rules_by_ap() -> dict:
-    """AP id → 「R1（0〜6 時停止）」の形の文字列（複数は「、」でつなぐ）。無ければ「常時」。"""
+TAGS = {
+    "v65": dict(files="v65", md="network_ap_plan_v65.md", house=lambda: H65.house(), rules="v65"),
+    "v66": dict(files="v66", md="network_ap_plan_v66.md", house=lambda: House(ROOT), rules="v66"),
+}
+
+
+def rules_for(h):
+    """h.hist == "v6.5"（history_v65.house）なら v6.5 の停止規則、そうでなければ v6.6 の規則。"""
     import lifeline_sim as LS
+    return LS.AI_AP_RULES if getattr(h, "hist", None) == "v6.5" else LS.AI_AP_RULES_V66
+
+
+def ai_rules_by_ap(h) -> dict:
+    """AP id → 「R1（0〜6 時停止）」の形の文字列（複数は「、」でつなぐ）。無ければ「常時」。"""
     out: dict[str, list] = {}
-    for name, ids, wins, _lmin, _ in LS.AI_AP_RULES:
+    for name, ids, wins, _lmin, _ in rules_for(h):
         for i in ids:
             out.setdefault(i, []).append(f"{name}（{_fmt_hours(wins)}）")
     return {i: "、".join(v) for i, v in out.items()}
@@ -83,7 +95,7 @@ def ap_rows(h) -> list:
     w = h.spec["wifi"]
     f = w["freq_mhz"]
     routes = {r["id"]: r for r in WR.routes(h)}
-    rules = ai_rules_by_ap()
+    rules = ai_rules_by_ap(h)
     rows = []
     for a in w["aps"]:
         r = _room_of(h, a)
@@ -157,13 +169,12 @@ def attenuation_guide(h) -> list:
 # ------------------------------------------------------------------ AI 管理モードの AP 停止状態
 def wifi_states(h) -> list:
     """4.5 の 4 状態。稼働中の AP だけで room_stats を取り、使用中の上質室・水回り・一般部の被覆を集計する。"""
-    import lifeline_sim as LS
     w = h.spec["wifi"]
     M = WF.Model(h)
     out = []
     for key, label, rules, used, quiet_used in STATES:
         stopped = []
-        for name, ids, _wins, _lmin, _ in LS.AI_AP_RULES:
+        for name, ids, _wins, _lmin, _ in rules_for(h):
             if name in rules:
                 stopped += [i for i in ids if i not in stopped]
         active = [a for a in w["aps"] if a["id"] not in stopped]
@@ -327,6 +338,10 @@ def _legend(sh, x, y):
     return cy
 
 
+def _is65(h) -> bool:
+    return getattr(h, "hist", None) == "v6.5"
+
+
 def _side(h, sh, floor, rows, stats):
     w = h.spec["wifi"]
     cy = side_panel(sh, 284, 282, [("h", "凡例")])
@@ -354,12 +369,14 @@ def _side(h, sh, floor, rows, stats):
     notes = [
         "機器: Wi-Fi 7 天井埋込・PoE＋・Cat6A 2 本/AP・90m 以内。2F MC-6 に集約し、1F へは SL-C2、各室と DS・機械室の間の RC 壁は SL-C スリーブ（打設前）。水回りの天井内は通さない。",
         "カバー半径は自由空間の目安（家具・人体・ガラスの損失なし）。RC t200 は 1 枚で約 25dB 落ちるため RC 区画ごとに AP を置く。静音帯は LEGAL Q11 要確認（竣工時に実測して出力調整）。",
-        "v6.5: 停電時は AP・ルーター・ONU を切る（通信継続なし。防犯構成のみ OB-1 から）。AI 管理モードの AP 停止規則 R1〜R4（ブリーフ 72 章）。台数の正は AP 15・カメラ 8（旧表記 18・4 は Q7）。",
+        ("v6.5: 停電時は AP・ルーター・ONU を切る（通信継続なし。防犯構成のみ OB-1 から）。AI 管理モードの AP 停止規則 R1〜R4（ブリーフ 72 章）。台数の正は AP 15・カメラ 8（旧表記 18・4 は Q7）。"
+         if _is65(h) else
+         "v6.6: 標準はルール運用 AR（PoE スケジュール R1〜R3）。AP 14 台（AP2-2 は図書室の AP2-1 に統合・欠番）。旧表記 18・4 は Q7。"),
     ]
     if floor == "1F":
         notes.append("敷地内のカメラ 4 台（門・カーポート）は A-02X 参照。")
     else:
-        notes.append("壁越しの減衰の目安の全 EIRP は docs/network_ap_plan_v65.md の 6 章。")
+        notes.append(f"壁越しの減衰の目安の全 EIRP は docs/network_ap_plan_{'v65' if _is65(h) else 'v66'}.md の 6 章。")
     cy = side_panel(sh, 284, cy - 3, [("t", n) for n in notes], width=118)
     sh.last_panel_bottom = cy
 
@@ -386,7 +403,13 @@ def _table(head, rows) -> str:
     return "\n".join(out)
 
 
-def build_md(h) -> str:
+def build_md(h, tag="v66") -> str:
+    if tag == "v65":
+        return _build_md_v65(h)
+    return _build_md_v66(h)
+
+
+def _build_md_v65(h) -> str:
     w = h.spec["wifi"]
     rows = ap_rows(h)
     chk = wall_check(h)
@@ -453,28 +476,104 @@ def build_md(h) -> str:
     return "\n".join(L) + "\n"
 
 
-def write_outputs(root=None) -> dict:
-    """入力は常にリポジトリの spec。root は出力先だけ。"""
+def _build_md_v66(h) -> str:
+    w = h.spec["wifi"]
+    rows = ap_rows(h)
+    chk = wall_check(h)
+    att = attenuation_guide(h)
+    states = wifi_states(h)
+    cams = h.spec["security"]["cameras"]
+    L = []
+    a = L.append
+    a("# AP 配置図（v6.6・案）\n")
+    a("> `python3 src/ap_plan.py --write` で生成（手書きなし）。図面セット（`src/build.py`・`dist/`）には入れていない案。\n")
+    a("## 1 依頼と前提\n")
+    n_ap, n1, n2 = len(rows), sum(r["floor"] == "1F" for r in rows), sum(r["floor"] == "2F" for r in rows)
+    a("v6.6: 図書室と未割当（2F 南西）を統合し AP2-1・AP2-2 を AP2-1 の 1 台に統合（AP2-2 は欠番）。"
+      f"AP {n_ap} 台（1F {n1}・2F {n2}）。v6.5 の AP 15 台の図・表は `docs/network_ap_plan_v65.md`（凍結の記録）。\n")
+    a(f"ユーザー原文「アクセスポイントの配置図をください」。`spec.yaml wifi.aps` の AP {n_ap} 台（1F {n1} 台・2F {n2} 台）と `security.cameras` の {len(cams)} 台を、A-03（1 階平面図）・A-04（2 階平面図）と同じ平面・縮尺 1:100・A3 の図面に重ねた。"
+      f"台数の正は AP {n_ap}・カメラ {len(cams)}（`wifi.rack.poe_loads` の AP 18・カメラ 4 と `services.CONTROL` は旧表記で未修正。E-01 見出しは v6.6 で spec の台数から生成。要確認 Q7）。"
+      "図番は E-08（1 階）・E-09（2 階）の案で、`src/build.py` と dist のベースライン試験は変えていない（反映候補はブリーフ 72.7）。\n")
+    a("## 2 配置図\n")
+    a("![1階 AP 配置図](network/ap_plan_v66_1F.png)\n")
+    a("![2階 AP 配置図](network/ap_plan_v66_2F.png)\n")
+    a(f"## 3 AP 一覧（{n_ap} 台）\n")
+    a(_table(["AP", "階", "室", "役割", "種別", "EIRP dBm", "x, y mm", "r−55 m", "r−67 m", "配線 m", "経由 SL-C", "AI 停止規則"],
+             [[r["id"], r["floor"], r["room"], r["role"], r["kind"], r["eirp"], f"{r['xy'][0]:,}, {r['xy'][1]:,}", f"{r['r55_m']:.2f}", f"{r['r67_m']:.2f}", f"{r['cable_m']:.1f}",
+               "・".join(r["via"]) or "直接", r["ai_rule"]] for r in rows]))
+    a("\nr−55・r−67 は自由空間で受信強度が −55・−67dBm になる水平半径（AP と受信点の高さの差 1.6m を引く。壁なし）。\n")
+    a("## 4 カメラ 8 台・ラック・ONU・ルーター・PoE SW の位置\n")
+    names = ["南西の角", "南東の角", "北西の角", "北東の角"]
+    crow = [[f"CAM-{k}", f"建物{names[k - 1]}（1F 平面に図示）", f"{c[0]:,}, {c[1]:,}", "PoE・VLAN 30（有線のみ）・停電時も稼働"] for k, c in enumerate(cams[:4], 1)]
+    crow += [[f"CAM-{k}", "門・カーポート（敷地内。A-02X 参照）", f"{c[0]:,}, {c[1]:,}", "PoE・VLAN 30（有線のみ）・停電時も稼働"] for k, c in enumerate(cams[4:], 5)]
+    a(_table(["符号", "位置", "x, y mm", "備考"], crow))
+    rk = w["rack"]
+    a(f"\nラック {rk['id']}: 2F 機械室 x, y＝{rk['xy'][0]:,}, {rk['xy'][1]:,}（ONU・ルーター・PoE スイッチ 24 口（802.3bt・給電 {rk['poe_budget_w']}W 以上）・有線スイッチ・KNX/Matter GW・NVR・UPS 1.5kVA）。"
+      f"縦配線 SL-C2 x, y＝{w['riser']['xy'][0]:,}, {w['riser']['xy'][1]:,}（1F の PS・DS の天井⇔2F 機械室）、光引込 SL-C1 x, y＝{w['entry']['sleeve_xy'][0]:,}, {w['entry']['sleeve_xy'][1]:,}（ONU は 2F ラック内）。"
+      "v6.5 で予備回線（5G/LTE）はオプションとし、停電時は AP・ルーター・ONU を切る（`docs/lifeline_v65_ai_power.md`・`docs/lifeline_v66_rule_standard.md`）。\n")
+    a("## 5 配線方針\n")
+    a("各 AP へは Cat6A U/FTP 2 本（90m 以内）を 2F 機械室のラック MC-6 から引く。2F の AP はラックから天井内を直接、1F の AP は SL-C2 で 1F の PS・DS の天井内へ下ろして引く。"
+      "各室と DS・機械室の間の RC 壁は、打設前に入れる RC スリーブ SL-C（各 φ100×2・1 本は予備）を通し、後から穴をあけない。LGS は天井内で越え、水回りの天井内は通さない。\n")
+    a("## 6 壁越しの減衰の目安\n")
+    a(f"受信強度＝EIRP − 自由空間損失（3 次元距離。同階の上下差 {HEIGHT_DIFF_M:.1f}m、スラブ越しは階高差＋{HEIGHT_DIFF_M:.1f}m）− 減衰（`wifi.loss`: RC 壁 {w['loss']['wall']:g}dB・LGS {w['loss']['partition']:g}dB・スラブ {w['loss']['slab']:g}dB、5.5GHz）。\n")
+    a(_table(["経路"] + [f"EIRP {e}dBm" for e in (6, 14, 20)],
+             [[p] + [f"{next(x for x in att if x['eirp'] == e and x['path'] == p)['rssi']:.1f}" for e in (6, 14, 20)] for p in dict.fromkeys(x["path"] for x in att)]))
+    a("\n単位は dBm。RC 1 枚で約 25dB、同じ距離の同室との差は 25dB。\n")
+    a("## 7 室ごとの妥当性チェック（上質 10 室・水回り 5 室）\n")
+    a(_table(["階", "室", "区分", "主 AP", "RC", "LGS", "扉", "ガラス", "スラブ", "壁減衰 dB", "最小", "中央値", "上位10%", "判定"],
+             [[c["floor"], c["room"], "上質" if c["cls"] == "premium" else "水回り", c["main_ap"], c["n_rc"], c["n_lgs"], c["n_door"], c["n_glass"], c["slab"], f"{c['loss_db']:.0f}",
+               f"{c['min']:.1f}", f"{c['med']:.1f}", f"{c['p90']:.1f}", c["verdict"]] for c in chk]))
+    a("\n目標: 上質＝最小 −55dBm 以上、水回り（Wi-Fi 静音帯）＝中央値 −70〜−65・上位 10% ≦ −62・最小 ≧ −75（LEGAL「Wi-Fi 水回りの受信強度」は要確認 Q11）。主 AP は室の中心で受信強度が最大の AP、RC/LGS 枚数はその AP から室の中心への線分が横切る数。\n")
+    a("## 8 AI 管理モードの AP 停止状態の確認\n")
+    a("`docs/lifeline_v66_rule_standard.md` の停止規則（v6.6 の表。標準はルール運用 AR の R1〜R3、R4 は将来オプションの AI 管理・高）で AP を止めた状態の Wi-Fi（稼働中の AP だけで計算）。使用中の上質室は最小 −55dBm 以上、水回りは最小 −90dBm 以上（既存 `test_quiet_rooms_suppressed` と同じ下限）で判定する。一般部の −67dBm 被覆率は表示のみ（合否なし）。\n")
+    import lifeline_sim as LS
+    a(_table(["規則", "対象 AP", "停止", "最小水準", "説明"],
+             [[nm, "・".join(i[2:] for i in ids), _fmt_hours(wins), {1: "低", 2: "中", 3: "高"}[lm], ds] for nm, ids, wins, lm, ds in LS.AI_AP_RULES_V66]))
+    a("")
+    srows = []
+    for s in states:
+        qmin = min(v for _, v in s["quiet_used"])
+        qall = min(v for _, v in s["quiet"])
+        srows.append([s["label"], f"{len(s['stopped'])} 台（{'・'.join(i[2:] for i in s['stopped'])}）", len(s["active"]),
+                      "、".join(f"{k.split(' ', 1)[1]} {v:.1f}" for k, v in s["premium"]), f"{qmin:.1f}" + ("" if len(s["quiet_used"]) == len(s["quiet"]) else f"（トイレ 2 室。5 室では {qall:.1f}）"),
+                      f"{s['cover']['1F']:.3f}／{s['cover']['2F']:.3f}",
+                      "適合" if s["premium_ok"] and s["quiet_ok"] else "要確認"])
+    a(_table(["状態", "停止する AP", "稼働", "使用中の上質室の最小 dBm", "水回りの最小 dBm", "一般部の被覆（1F／2F）", "判定"], srows))
+    a("\n夜・中／高は 1F の浴室・洗面・ランドリーの近くに稼働 AP がなく電波が届かない（−130dBm 台。0〜6 時は使わない時間帯）。そのため水回りの判定は使用中のトイレ 2 室（1F・2F）に限る。\n")
+    a("\n昼・高（12〜16 時）は 2F が無人の時間帯の割り切り（2F 一般部の被覆が下がる）。夜・中／高は稼働 AP1-6（主寝室）・AP2-3（居室A）・AP2-5（シアター）の 3 台。\n")
+    a("## 9 仮定と要確認\n")
+    a("- カバー半径は自由空間の目安（家具・人体・ガラスの損失なし）。実際の範囲は壁・扉・家具で狭くなる。\n"
+      "- RC 壁 25dB は ±5dB の誤差（竣工時に実測して AP の出力を合わせる）。\n"
+      f"- Q7: `wifi.rack.poe_loads`・`services.CONTROL` の旧表記（AP 18・カメラ 4）が未修正（E-01 見出しは v6.6 で解消）。正は AP {n_ap}・カメラ {len(cams)}。\n"
+      "- Q11: 水回りの受信強度（LEGAL）。現状の W1 で帯に入る水回りは 洗面・脱衣 の 1 室。\n"
+      "- 本図は案で、図面セット（E-08・E-09 の追加は `build.py` とベースライン試験の更新を伴う）には入れていない。")
+    return "\n".join(L) + "\n"
+
+
+def write_outputs(root=None, tag="v66") -> dict:
+    """入力は常にリポジトリの spec（v65 は history_v65 の凍結文脈）。root は出力先だけ。"""
+    conf = TAGS[tag]
+    fs = conf["files"]
     root = Path(root) if root else ROOT
-    h = House(ROOT)
+    h = conf["house"]()
     d = root / "docs" / "network"
     d.mkdir(parents=True, exist_ok=True)
     out = {}
     for f in ("1F", "2F"):
-        p = d / f"ap_plan_v65_{f}.png"
+        p = d / f"ap_plan_{fs}_{f}.png"
         random.seed(0)                       # ezdxf のハッチ描画は線の原点を乱数でずらす。PNG を決定的にするため固定
         render(ap_plan_sheet(h, f), p)
         out[f"png_{f}"] = p
     ap = [dict(id=r["id"], floor=r["floor"], x_mm=r["xy"][0], y_mm=r["xy"][1], eirp_dbm=r["eirp"], role=r["role"], room=r["room"], **{"class": r["cls"]}, kind=r["kind"],
                r55_m=_r(r["r55_m"], 2), r67_m=_r(r["r67_m"], 2), cable_m=_r(r["cable_m"], 1), via="|".join(r["via"]), ai_rule=r["ai_rule"]) for r in ap_rows(h)]
-    _write_csv(d / "ap_list_v65.csv", AP_COLS, ap)
+    _write_csv(d / f"ap_list_{fs}.csv", AP_COLS, ap)
     wc = [dict(floor=c["floor"], room=c["room"], **{"class": c["cls"]}, main_ap=c["main_ap"], rc=c["n_rc"], lgs=c["n_lgs"], door=c["n_door"], glass=c["n_glass"], stair=c["n_stair"],
                slab=c["slab"], wall_loss_db=_r(c["loss_db"], 1), min_dbm=_r(c["min"], 1), median_dbm=_r(c["med"], 1), p90_dbm=_r(c["p90"], 1), target=c["target"], verdict=c["verdict"])
           for c in wall_check(h)]
-    _write_csv(d / "ap_wall_check_v65.csv", WALL_COLS, wc)
-    out["csv_ap"], out["csv_wall"] = d / "ap_list_v65.csv", d / "ap_wall_check_v65.csv"
-    md = root / "docs" / "network_ap_plan_v65.md"
-    md.write_text(build_md(h), encoding="utf-8", newline="\n")
+    _write_csv(d / f"ap_wall_check_{fs}.csv", WALL_COLS, wc)
+    out["csv_ap"], out["csv_wall"] = d / f"ap_list_{fs}.csv", d / f"ap_wall_check_{fs}.csv"
+    md = root / "docs" / conf["md"]
+    md.write_text(build_md(h, tag), encoding="utf-8", newline="\n")
     out["md"] = md
     return out
 
@@ -490,10 +589,11 @@ def summary(h) -> str:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--write", action="store_true", help="docs/network/*・docs/network_ap_plan_v65.md を生成")
+    ap.add_argument("--write", action="store_true", help="docs/network/*・docs/network_ap_plan_{tag}.md を生成")
+    ap.add_argument("--tag", choices=sorted(TAGS), default="v66", help="--tag v65|v66（既定 v66）")
     args = ap.parse_args(argv)
     if args.write:
-        for k, p in write_outputs(ROOT).items():
+        for k, p in write_outputs(ROOT, args.tag).items():
             print("wrote", p.relative_to(ROOT))
     else:
         print(summary(House(ROOT)))

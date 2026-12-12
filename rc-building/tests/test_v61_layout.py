@@ -62,7 +62,7 @@ def test_room_areas(h, rm):
     """要件の室面積（spec_v61 §3）。"""
     tg = {("1F", "リビング・ダイニング"): 15.86, ("1F", "キッチン"): 20.02, ("1F", "浴室"): 8.09, ("1F", "ジム"): 27.63,
           ("1F", "洗面・脱衣"): 6.39, ("1F", "ランドリー"): 7.02, ("2F", "シアター"): 22.47, ("2F", "機械室"): 10.79,
-          ("2F", "図書室"): 8.70, ("2F", "居室A"): 9.06, ("2F", "居室B"): 9.55, ("2F", "居室C"): 9.55, ("2F", "居室D"): 9.36}
+          ("2F", "図書室"): 18.85, ("2F", "居室A"): 9.06, ("2F", "居室B"): 9.55, ("2F", "居室C"): 9.55, ("2F", "居室D"): 9.36}
     for k, v in tg.items():
         assert abs(A(rm, *k) - v) <= 0.05, (k, A(rm, *k), v)
     assert abs(A(rm, "1F", "主寝室") - 9.75) <= 0.05
@@ -173,12 +173,12 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) == 155
+    assert len(rows) == 156      # v6.6: N1（図書室の床の積載荷重）を追加（155→156）
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
-    assert sum(1 for x in rows if x["result"] == "要確認") == 43
+    assert sum(1 for x in rows if x["result"] == "要確認") == 44      # v6.6: N1 が要確認（43→44）
     items = [x["item"] for x in rows]
-    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "2F 多目的室の避難用開閉窓（AW-12・参考）"):
+    for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "2F 図書室の避難用開閉窓（AW-12・参考）"):
         assert k in items, k
     assert abs(sm["total"] - 312.42) < 0.05
 
@@ -186,8 +186,8 @@ def test_legal_no_ng(h):
 def test_surplus_table(h):
     sp = h.surplus_report()
     assert sp["1F"]["area"] == 0 and sp["1F"]["units"] == 0
-    assert abs(sp["2F"]["area"] - 9.79) < 0.05 and sp["2F"]["units"] == 0 and abs(sp["2F"]["rem"] - 9.79) < 0.05
-    assert sp["計"]["units"] == 0 and abs(sp["計"]["area"] - 9.79) < 0.05
+    assert abs(sp["2F"]["area"]) < 0.05 and sp["2F"]["units"] == 0 and abs(sp["2F"]["rem"]) < 0.05      # v6.6: 未割当（2F 南西）を図書室に統合（余剰 0）
+    assert sp["計"]["units"] == 0 and abs(sp["計"]["area"]) < 0.05
 
 
 def test_history_saved():

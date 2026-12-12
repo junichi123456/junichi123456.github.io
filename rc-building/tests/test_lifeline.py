@@ -72,8 +72,8 @@ def test_legal_rows():
     k = "電気工作物の区分・系統連系（逆潮流なし）"
     assert items[k]["result"] == house_legal.CHK and "RPR" in items[k]["planned"]
     assert items["太陽光の全量自家消費（逆潮流なし）"]["result"] == house_legal.OK
-    assert len(c["rows"]) == 155      # v5.6: 167→155（寄付地・パーゴラ・貯留槽・透水舗装・目隠し壁・RZ などの行を廃止、門まわり等を差し替え）
-    assert sum(r["result"] == house_legal.CHK for r in c["rows"]) == 43    # v6.1: 要確認 43（v5.6 は 42。廊下の有効幅が 1,100 未満の廊下（1,000）を含むため 要確認 に）
+    assert len(c["rows"]) == 156      # v5.6: 167→155（寄付地・パーゴラ・貯留槽・透水舗装・目隠し壁・RZ などの行を廃止、門まわり等を差し替え）
+    assert sum(r["result"] == house_legal.CHK for r in c["rows"]) == 44    # v6.1: 要確認 43（v5.6 は 42。廊下の有効幅が 1,100 未満の廊下（1,000）を含むため 要確認 に）
 
 
 def test_self_consumption():

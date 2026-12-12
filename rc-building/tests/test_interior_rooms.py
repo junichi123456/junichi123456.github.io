@@ -29,7 +29,7 @@ if not BPY.exists():
 needs_bpy = pytest.mark.skipif(not BPY.exists() or not BM.MASTER.exists(), reason="bpy の入った python かマスターが無い")
 _C = {}
 # R1-03 は玄関土間 8.0㎡＋式台 1.7㎡（仕様書の 8.0 は土間のみ）
-AREAS = {'R1-01_ld': 15.9, 'R1-02_kitchen': 20.0, 'R1-03_doma': 5.3, 'R1-04_hall': 5.9, 'R1-05_gym': 27.6, 'R1-06_stair': 9.8, 'R1-11_laundry': 7.0, 'R1-13_wash': 6.4, 'R1-14_bath': 8.1, 'R1-15_corr1': 2.9, 'R1-17_master1': 9.8, 'R2-01_roomB': 9.6, 'R2-02_roomC': 9.6, 'R2-04_roomD': 9.4, 'R2-05_roomA': 9.1, 'R2-07_theater': 22.5, 'R2-08_ante': 3.6, 'R2-10_library': 8.7, 'R2-15_corr2n': 2.9, 'R2-20_mech': 10.8, 'R2-21_sparesouth': 9.8}   # v6.1 W1
+AREAS = {'R1-01_ld': 15.9, 'R1-02_kitchen': 20.0, 'R1-03_doma': 5.3, 'R1-04_hall': 5.9, 'R1-05_gym': 27.6, 'R1-06_stair': 9.8, 'R1-11_laundry': 7.0, 'R1-13_wash': 6.4, 'R1-14_bath': 8.1, 'R1-15_corr1': 2.9, 'R1-17_master1': 9.8, 'R2-01_roomB': 9.6, 'R2-02_roomC': 9.6, 'R2-04_roomD': 9.4, 'R2-05_roomA': 9.1, 'R2-07_theater': 22.5, 'R2-08_ante': 3.6, 'R2-10_library': 18.9, 'R2-15_corr2n': 2.9, 'R2-20_mech': 10.8}   # v6.1 W1。v6.6: 図書室 18.9（未割当（2F 南西）と統合）・R2-21_sparesouth を削除
 
 
 def ctx():
@@ -52,8 +52,8 @@ def test_counts_and_ids():
     c = ctx()
     R = [k for k, d in c["defs"].items() if d["kind"] == "R"]
     T = [k for k, d in c["defs"].items() if d["kind"] == "T"]
-    assert len(R) == 21 and sorted(T) == ["T1_plan_1F", "T2_plan_2F"]
-    assert sum(1 for k in R if k.startswith("R1-")) == 11 and sum(1 for k in R if k.startswith("R2-")) == 10      # v6.1: 居室1・廊下（西）のカットを除く（23→21）
+    assert len(R) == 20 and sorted(T) == ["T1_plan_1F", "T2_plan_2F"]
+    assert sum(1 for k in R if k.startswith("R1-")) == 11 and sum(1 for k in R if k.startswith("R2-")) == 9      # v6.6: R2-21_sparesouth を図書室に統合（21→20）。v6.1: 居室1・廊下（西）のカットを除く（23→21）
     assert all(re.fullmatch(r"R[12]-\d\d_[A-Za-z0-9]+", k) for k in R)
     assert set(R) == set(AREAS)
     assert len(c["Y"]["excluded"]) == 19          # v4.45: 22→29（廊下（西）・未割当 5 室・廊下（北）・廊下（北・接続）の除外を追加し、削除した室の対象を引く）。v4.43: 13→10（居室A・WIC・FC・収納の廃止、トイレ（手洗い付）2 室を追加）。v4.42: 14→13（収納（居室E）は書庫に統合）。v4.41: 7→14
@@ -138,7 +138,7 @@ def test_existing_cut_defs_untouched():
     import render_zones as RZ
     fam = BM.cut_families(h, RZ.load())
     base = json.loads((ROOT / "tests" / "baseline_cam_hashes.json").read_text(encoding="utf-8"))
-    assert len(base) == 80                 # v6.1: R1-16_room1・R2-03_corr2w を削除（82→80。R カットの hash は W1 の間取りで更新）。v5.4: R1-10_battery を削除（83→82）
+    assert len(base) == 79                 # v6.6: R2-21_sparesouth を削除（80→79）。v6.1: R1-16_room1・R2-03_corr2w を削除（82→80。R カットの hash は W1 の間取りで更新）。v5.4: R1-10_battery を削除（83→82）
     for k, v in base.items():
         assert fam[k]["hash"] == v, k
 

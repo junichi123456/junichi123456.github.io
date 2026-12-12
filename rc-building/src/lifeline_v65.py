@@ -18,6 +18,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import lifeline_sim as LS  # noqa: E402
 import ap_plan as AP  # noqa: E402
+import history_v65 as H65  # noqa: E402
 
 KEYS = ("S", "S65", "AR", "AL", "AM", "AH")
 LABELS = {"S": "標準 S（v6.3）", "S65": "S65（予備回線なし）", "AR": "ルール運用 AR", "AL": "AI 管理 低 AL", "AM": "AI 管理 中 AM", "AH": "AI 管理 高 AH"}
@@ -37,7 +38,7 @@ def lever_level(params) -> dict:
 
 
 def compute() -> dict:
-    ctx = LS.context()
+    ctx = H65.context()      # v6.6: v6.5 の記録は凍結文脈（間取り v6.1・AP 15 台）
     R = {k: LS.simulate(k, ctx) for k in KEYS}
     base = R["S65"]
     lev = []

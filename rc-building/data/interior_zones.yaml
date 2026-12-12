@@ -55,8 +55,8 @@ cuts:
   Z1-33b: {slug: master1, zone: Z1-33, floor: 1F, room: 主寝室, x: 11950, y: 11850, dir: S, look: "チェスト・戸（v6.1 W1 で位置を再計画・未撮影）"}
   Z2-11a: {slug: library, zone: Z2-11, floor: 2F, room: 図書室, x: 1600, y: 800, dir: W, look: "本棚・窓下ベンチ（v5.0 新間取り・未撮影）"}
   Z2-11b: {slug: library, zone: Z2-11, floor: 2F, room: 図書室, x: 1300, y: 1500, dir: N, look: "閲覧台・書架・居室A との壁（v5.0 新間取り・未撮影）"}
-  Z2-21a: {slug: unassigned, zone: Z2-21, floor: 2F, room: 未割当（2F 南西）, x: 3600, y: 1300, dir: N, look: "南窓・戸（v5.0 新間取り・未撮影）"}
-  Z2-21b: {slug: unassigned, zone: Z2-21, floor: 2F, room: 未割当（2F 南西）, x: 3200, y: 1300, dir: E, look: "遮音壁・X3（v5.0 新間取り・未撮影）"}
+  Z2-21a: {slug: library_e, zone: Z2-21, floor: 2F, room: 図書室, x: 3600, y: 1300, dir: N, look: "図書室 東側・戸（v6.6 統合・未撮影）"}
+  Z2-21b: {slug: library_e, zone: Z2-21, floor: 2F, room: 図書室, x: 3200, y: 1300, dir: E, look: "東の壁面書架・X2（v6.6 統合・未撮影）"}
   Z2-31a: {slug: theater, zone: Z2-31, floor: 2F, room: シアター, x: 11700, y: 4300, dir: S, look: "スクリーン（v5.0 新間取り・未撮影）"}
   Z2-31b: {slug: theater, zone: Z2-31, floor: 2F, room: シアター, x: 11600, y: 1350, dir: N, look: "ソファ・後壁（v5.0 新間取り・未撮影）"}
   Z2-12a: {slug: mech, zone: Z2-12, floor: 2F, room: 機械室, x: 4300, y: 6575, dir: S, look: "天吊りの空調・排煙機・調湿ユニット（v6.1 W1 で位置を再計画・未撮影）"}
@@ -72,6 +72,6 @@ cuts:
   Z2-33a: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 3800, y: 11200, dir: E, look: "ベッド・戸（v6.1 W1 で位置を再計画・未撮影）"}
   Z2-33b: {slug: roomC, zone: Z2-33, floor: 2F, room: 居室C, x: 4900, y: 11800, dir: S, look: "北窓（v6.1 W1 で位置を再計画・未撮影）"}
 # 範囲外の室（施主が希望すれば c カットを足す）
-out_of_scope: [階段1・階段2, 玄関収納・収納・PS・DS, 廊下（北東・北西・南西）, トイレ（手洗い付）, 未割当（2F 南西）・廊下（西）・居室A・居室D]   # v5.0 新間取りの範囲外（施主が希望すれば c カットを足す）
+out_of_scope: [階段1・階段2, 玄関収納・収納・PS・DS, 廊下（北東・北西・南西）, トイレ（手洗い付）, 廊下（西）・居室A・居室D]   # v5.0 新間取りの範囲外（施主が希望すれば c カットを足す）
 # 設計上の問題（レンダー後に追記）。kind: 設計 / CG。confirm: 要施主確認
 findings: []   # v5.0 間取りの作り直しで撮り直していない（全カット stale）。v4.47 以前の findings は git 履歴（392cdeb）

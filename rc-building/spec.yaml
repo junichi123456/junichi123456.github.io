@@ -55,7 +55,7 @@ requirements:
 building:
   frame_mm: [12700, 12300]    # v6.1: 壁芯 12.70×12.30m（外装面 13.19×12.79m）。敷地は建物外周基準（v5.6 は 14,100×13,650）。旧 18,250 角は docs/history/site_v55.json
   orientation: south_road     # 南側道路の道路境界線に平行・直交させる（north: 真北に合わせる）
-  layout: v6.1                 # v6.0 スタディ W1 の本番化（src/layout_v61.py。v5.6 の間取りは docs/history/layout_v56.json、v5.5 以前は layout_v54.json ほか）。屋外蓄電池 OB-1 42kWh・停電 2 日は v5.5 のまま
+  layout: v6.6                 # v6.6: 図書室と未割当（2F 南西）を統合（src/layout_v66.py。v6.1〜v6.5 は layout_v61）。v6.0 スタディ W1 の本番化（src/layout_v61.py。v5.6 の間取りは docs/history/layout_v56.json、v5.5 以前は layout_v54.json ほか）。屋外蓄電池 OB-1 42kWh・停電 2 日は v5.5 のまま
   grid_x: [5400, 2800, 4500]   # v6.1 壁芯 12.70×12.30m（外寸 13.19×12.79m）。東西 5.40／2.80／4.50（v5.6 は 4.80／3.70／5.60＝14.10m）
   grid_y: [4925, 2175, 5200]   # v6.1 南北 4.925／2.175／5.20。Y2（4,925）は X2〜X3 の間だけの半列（RC_LINES）。v5.6 は 4.80／4.05／4.80＝13.65m
   fl_1f: 1500                  # GL 基準
@@ -162,7 +162,7 @@ wifi:         # 館内 Wi-Fi（v4.32）: 室ごとの品質。上質な室は -5
     dbm: -67
     cover: 0.90
     min: -75
-  aps:               # 固定配置（建物座標 mm、天井）。v6.1 で W1 の間取りに再配置（tools/wifi_search.py --iters 30000 --qw 30。水回りは帯に入らず LEGAL の要確認 Q11 のまま）
+  aps:               # v6.6: AP2-2 は AP2-1 に統合（欠番）。v6.5 の 15 台は src/history_v65.py。固定配置（建物座標 mm、天井）。v6.1 で W1 の間取りに再配置（tools/wifi_search.py --iters 30000 --qw 30。水回りは帯に入らず LEGAL の要確認 Q11 のまま）
     - {id: AP1-1, floor: 1F, xy: [4750, 2750], eirp: 6, role: リビング・ダイニング, via: [C3]}
     - {id: AP1-2, floor: 1F, xy: [3750, 6750], eirp: 19, role: キッチン, via: [C3]}
     - {id: AP1-3, floor: 1F, xy: [7250, 7750], eirp: 6, role: 廊下（北）, via: [C3, C5]}
@@ -170,8 +170,7 @@ wifi:         # 館内 Wi-Fi（v4.32）: 室ごとの品質。上質な室は -5
     - {id: AP1-5, floor: 1F, xy: [8750, 1750], eirp: 20, role: ジム, via: [C3, C4]}
     - {id: AP1-6, floor: 1F, xy: [12250, 11750], eirp: 6, role: 主寝室, via: [C3, C4, C7]}
     - {id: AP1-7, floor: 1F, xy: [12250, 7750], eirp: 6, role: 廊下（東）, via: [C3, C4, C7]}
-    - {id: AP2-1, floor: 2F, xy: [1250, 1750], eirp: 18, role: 図書室, via: []}
-    - {id: AP2-2, floor: 2F, xy: [3250, 2250], eirp: 20, role: 未割当（2F 南西）, via: []}
+    - {id: AP2-1, floor: 2F, xy: [2700, 1900], eirp: 14, role: 図書室, via: []}   # v6.6: 図書室と未割当（2F 南西）の統合で AP2-1 に 1 台化（AP2-2 は欠番）
     - {id: AP2-3, floor: 2F, xy: [7750, 3250], eirp: 14, role: 居室A, via: [C8, C13]}
     - {id: AP2-4, floor: 2F, xy: [6250, 4250], eirp: 19, role: ホール（2F）, via: [C8, C13]}
     - {id: AP2-5, floor: 2F, xy: [10250, 3250], eirp: 9, role: シアター, via: [C8, C9]}
@@ -718,7 +717,7 @@ lifeline:
 theater_sound: {source_db: 100, rc_rw: 55, furring_add_db: 8, target_db: 35}   # v5.2 シアター↔隣接の非居室（RC t200 は Rw55。内側に独立間柱の遮音層。北は LGS（y5,375）＋前室＋扉 Ts-40/Ts-50。居室A との間は X3 の RC＋居室A 側 LGS ふかし 100）。数値は推定
 
 rooms_v50:                                # v5.0 居室の畳数の範囲（畳。1 畳＝1.62m²）。座標は src/layout_v61.py（v5.2 で 1F の寝室は rooms_v52 の 5 畳に置換。v6.1 は rooms_v61 が正）
-  tatami: {1F: [5.9, 6.1], 2F: [5.5, 6.5], library: [5.0, 6.5]}   # v6.1: 1F 主寝室は 6 畳（rooms_v61.targets_m2 が正）
+  tatami: {1F: [5.9, 6.1], 2F: [5.5, 6.5], library: [11.5, 11.7]}   # v6.6: 図書室 18.85m²＝11.64 畳（未割当（2F 南西）と統合）。   # v6.1: 1F 主寝室は 6 畳（rooms_v61.targets_m2 が正）
   tatami_m2: 1.62
   genkan_ratio: null                      # v5.2 で撤廃（玄関ホール 4 畳の指示にあわせ、玄関まわり／1F 有効面積 7.77% は参考表示）
   ldk_tatami: null                        # v5.2: LD・キッチン個別の目標（rooms_v52）。LDK 27〜29 畳は撤廃（参考表示 23.99 畳）
@@ -822,7 +821,7 @@ mech_rooms:
     - [SX-1, X2 RC, [5400, 5300], 300, 2950, 空調 給気（東系統、DS 経由）, 2F]
     - [SX-2, X2 RC, [5400, 5800], 300, 2950, 空調 還気（東系統）, 2F]
     - [SX-3, X2 RC, [5400, 6400], 400, 2700, 排煙 吸込み（東系統）, 2F]
-    - [SX-4, LGS（機械室南 y4875）, [2500, 4875], 250, 2950, 給気（2F 南の室：図書室・多目的）, 2F]
+    - [SX-4, LGS（機械室南 y4875）, [2500, 4875], 250, 2950, 給気（2F 南の室：図書室（v6.6 統合））, 2F]
     - [SX-5, Y3 RC, [2500, 7100], 250, 2950, 給気（2F 北の室：居室B・C）, 2F]
     - [SX-6, X3 RC, [8200, 6100], 250, 2950, 給気（ジム、DS→廊下（中央）天井→）]
     - [SX-7, X3 RC, [8200, 5700], 250, 2950, 還気（ジム）]

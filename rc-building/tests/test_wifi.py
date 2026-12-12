@@ -68,9 +68,9 @@ def test_general_rooms(h, stats):
 def test_eirp_range_and_counts(h):
     aps = h.spec["wifi"]["aps"]
     lo, hi = h.spec["wifi"]["eirp_range"]
-    assert (lo, hi) == (6, 20) and len(aps) == 15
+    assert (lo, hi) == (6, 20) and len(aps) == 14      # v6.6: AP2-2 を AP2-1 に統合（15→14）
     assert all(lo <= a["eirp"] <= hi and float(a["eirp"]).is_integer() for a in aps)
-    assert sum(a["floor"] == "1F" for a in aps) == 7 and sum(a["floor"] == "2F" for a in aps) == 8
+    assert sum(a["floor"] == "1F" for a in aps) == 7 and sum(a["floor"] == "2F" for a in aps) == 7
 
 
 def test_no_ap_in_wet_areas(h):
@@ -175,6 +175,6 @@ def test_network_table_matches_spec(h):
     from export import tables
     rows = tables.sheet_network(h)
     kinds = [r[0] for r in rows]
-    assert kinds.count("AP") == 15 and kinds.count("LAN口") == 8 and kinds.count("ラック機器") == 8 and kinds.count("スリーブ") == 12
+    assert kinds.count("AP") == 14 and kinds.count("LAN口") == 8 and kinds.count("ラック機器") == 8 and kinds.count("スリーブ") == 12
     assert sum(r[8] for r in rows if r[0] == "LAN口") == 19
     assert all(len(r) == len(tables.HEADERS["ネットワーク"]) for r in rows)

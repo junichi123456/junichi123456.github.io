@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 import ap_plan as AP  # noqa: E402
+import history_v65 as H65  # noqa: E402
 import lifeline_sim as LS  # noqa: E402
 import lifeline_v65 as V65  # noqa: E402
 import wifi as WF  # noqa: E402
@@ -24,7 +25,7 @@ from house import House  # noqa: E402
 
 @pytest.fixture(scope="module")
 def ctx():
-    return LS.context()
+    return H65.context()   # v6.6: v6.5 の状態（間取り v6.1・AP 15 台）の凍結文脈
 
 
 @pytest.fixture(scope="module")
@@ -34,7 +35,7 @@ def R(ctx):
 
 @pytest.fixture(scope="module")
 def h():
-    return House(ROOT)
+    return H65.house()
 
 
 def _rel(a, b):
@@ -166,8 +167,8 @@ def _same_tree(a: Path, b: Path):
 
 def test_ap_plan_png(tmp_path):
     from PIL import Image
-    o1 = AP.write_outputs(tmp_path / "a")
-    o2 = AP.write_outputs(tmp_path / "b")
+    o1 = AP.write_outputs(tmp_path / "a", tag="v65")
+    o2 = AP.write_outputs(tmp_path / "b", tag="v65")
     for k, p in o1.items():
         _same_tree(p, o2[k])
         rp = ROOT / p.relative_to(tmp_path / "a")

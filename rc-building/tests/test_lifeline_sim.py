@@ -14,6 +14,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
+import history_v65 as H65  # noqa: E402
 import lifeline_sim as LS  # noqa: E402
 import performance as PF  # noqa: E402
 
@@ -23,7 +24,7 @@ _C = {}
 
 def _get():
     if not _C:
-        ctx = LS.context()
+        ctx = H65.context()   # v6.6: v6.3 標準 S の受入試験は v6.5 の状態（間取り v6.1・AP 15 台）の凍結文脈
         _C.update(ctx=ctx, S=LS.simulate("S", ctx))
     return _C
 

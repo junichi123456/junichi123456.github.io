@@ -208,6 +208,14 @@ AI_AP_RULES = [  # (規則, AP id, 停止する時間帯, 適用の最小水準 
     ("R4", ["AP2-1"], [(12, 24)], 3, "図書室は 12〜24 時も停止（使用は 9〜11 時）"),
     ("R4", ["AP2-2"], [(6, 24)], 3, "未割当（2F 南西）は終日停止"),
 ]
+# v6.6 ルール運用（標準 S66）の停止規則: AP2-2 は欠番（AP2-1 に統合）、図書室の AP2-1 は統合後の 1 台
+AI_AP_RULES_V66 = [  # (規則, AP id, 停止する時間帯, 適用の最小水準 1=低 2=中 3=高, 説明)
+    ("R1", ["AP1-1", "AP1-2", "AP1-3", "AP1-4", "AP1-7", "AP2-4"], [(0, 6)], 1, "LDK・共用部は就寝中 0〜6 時に停止"),
+    ("R2", ["AP2-6", "AP2-7", "AP2-8"], [(0, 24)], 2, "未使用の居室 B・C・D は終日停止（来客日は B・C を入れる）"),
+    ("R3", ["AP1-5", "AP2-1"], [(0, 6)], 2, "ジム・図書室は 0〜6 時に停止"),
+    ("R4", ["AP1-5"], [(10, 16), (20, 24)], 3, "ジムは 6〜10・16〜20 時以外も停止"),
+    ("R4", ["AP2-1"], [(12, 24)], 3, "図書室は 12〜24 時も停止（使用は 9〜11 時）"),
+]
 AI_GUEST_KEEP = ["AP2-6", "AP2-7"]       # 来客日（day=="guest"）は R2 から外す（GUEST_ROOMS 居室B・C）
 AI_SHIFT_NAMES = ("食洗機", "端末の充電")  # 晴天予報の日に 10〜15 時へ移す家電（洗濯乾燥・掃除ロボ・HP 給湯は v6.3 で既に昼）
 AI_LEVELS = {
@@ -224,6 +232,13 @@ V65_SCENARIOS = {
     "AL": dict(label="AI 管理 低", merge=["S65"], ai="low"),
     "AM": dict(label="AI 管理 中", merge=["S65"], ai="mid"),
     "AH": dict(label="AI 管理 高", merge=["S65"], ai="high"),
+}
+V66_SCENARIOS = {
+    "S66":  dict(label="v6.6 標準（ルール運用 AR・AP 14 台・図書室統合）", merge=["S65"], ai="rule", ap_rules="v66"),
+    "P66":  dict(label="参考: 常時稼働（S65 の運用。v6.6 の間取り・AP 14 台）", merge=["S65"]),
+    "AL66": dict(label="参考（将来オプション）: AI 管理 低", merge=["S65"], ai="low", ap_rules="v66"),
+    "AM66": dict(label="参考（将来オプション）: AI 管理 中", merge=["S65"], ai="mid", ap_rules="v66"),
+    "AH66": dict(label="参考（将来オプション）: AI 管理 高", merge=["S65"], ai="high", ap_rules="v66"),
 }
 # v6.5 停電時の通信継続の撤廃: D′（通信込み 36h）と通信 UPS 2h は取り下げ。判定は D（spec 48h）に戻す
 OUTAGE_V65 = dict(req_h=dict(D=48.0),
@@ -301,9 +316,9 @@ SHAPES = _shapes()
 
 
 # ------------------------------------------------------------------ 文脈（1 回だけ計算）
-def context(root=None) -> dict:
+def context(root=None, house=None) -> dict:
     root = Path(root) if root else ROOT
-    h = House(root)
+    h = house or House(root)
     hl = PF.heat_load(h)
     en = PF.energy(h, hl)
     bei = PF.bei_estimate(h, hl, en)
@@ -441,7 +456,7 @@ def scenario_params(sc="S") -> dict:
     if isinstance(sc, dict):
         base = dict(sc)
     else:
-        base = dict(SCENARIOS[sc] if sc in SCENARIOS else V65_SCENARIOS[sc])
+        base = dict(SCENARIOS[sc] if sc in SCENARIOS else V65_SCENARIOS[sc] if sc in V65_SCENARIOS else V66_SCENARIOS[sc])
     merged: dict = {}
     for k in base.get("merge", []):
         sub = scenario_params(k)
@@ -735,7 +750,7 @@ def load_profile(ctx, m: int, day: str, sc=None) -> dict:
         items["cool"] = items["cool"] * (1 - lv["hvac_save"])
         items["hum"] = items["hum"] * (1 - lv["hum_save"])
         ap_w = NETWORK[p.get("network", "standard")]["ap_w"]
-        items["network"] = items["network"] - ai_ap_off_kw(lv["ap_level"], bool(p.get("guests_now")), ap_w) - lv["nvr_save_w"] / 1000 + lv["standby_w"] / 1000
+        items["network"] = items["network"] - ai_ap_off_kw(lv["ap_level"], bool(p.get("guests_now")), ap_w, AI_AP_RULES_V66 if p.get("ap_rules") == "v66" else None) - lv["nvr_save_w"] / 1000 + lv["standby_w"] / 1000
     return items
 
 
@@ -990,10 +1005,10 @@ def ai_level(p: dict):
     return AI_LEVELS[a] if isinstance(a, str) else a
 
 
-def ai_ap_off_kw(level: int, guests: bool = False, ap_w: float = 12.0) -> np.ndarray:
+def ai_ap_off_kw(level: int, guests: bool = False, ap_w: float = 12.0, rules=None) -> np.ndarray:
     """AI／ルール運用で止める AP の電力 kW（48 コマ）。最小水準 ≦ level の規則だけ。guests なら R2 から AI_GUEST_KEEP を除く。"""
     out = np.zeros(N)
-    for name, ids, wins, lmin, _ in AI_AP_RULES:
+    for name, ids, wins, lmin, _ in (rules or AI_AP_RULES):
         if lmin > level:
             continue
         n = len(ids)
@@ -1026,6 +1041,13 @@ def ai_weather_adjust(items: dict, day: str, p: dict, clear: bool) -> dict:
 def ai_failsafe(p: dict) -> dict:
     """AI 停止時の運転＝p から "ai" を除いたもの（S65 の標準運転に戻る）。"""
     return {k: v for k, v in p.items() if k != "ai"}
+
+
+def ai_failsafe_v66(p: dict) -> dict:
+    """v6.6: AI オプション停止時の戻り先は標準 S66（ルール運用）＝p から "ai" を除き ai="rule" にしたもの。"""
+    q = {k: v for k, v in p.items() if k != "ai"}
+    q["ai"] = "rule"
+    return q
 
 
 def outage_v65(ctx) -> dict:
@@ -1230,6 +1252,7 @@ def build_md(ctx, res, results, cmp, decomp=None) -> str:
     w("# ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・v6.3 更新）\n")
     w("> `python3 src/lifeline_sim.py --write` で生成（手書きなし）。数字は `docs/lifeline/*.csv` と一致。単価・生活パターン・機器の消費電力は【仮定】（所在不定の標準仮定値）。要確認は 13 章（Q1〜Q6・Q8 は回答済み）。\n")
     w("> v6.5 注記: 9 章の D′（通信込み 36h）・通信 UPS 2h・予備回線は取り下げ（停電時の通信継続の撤廃）。現行の判定と AI 管理モードは docs/lifeline_v65_ai_power.md（ブリーフ 72 章）。\n")
+    w("> v6.6 注記: 図書室と未割当（2F 南西）の統合・AP 14 台・ルール運用 AR を標準とした新しい標準 S66 は `docs/lifeline_v66_rule_standard.md`。本書（v6.3 標準 S）は v6.5 の間取り・AP 15 台の記録として値を変えない。\n")
     w("## 1 前提\n")
     w("3 名の標準世帯（**大人 A・B はともに仕事なし＝平日も日中在宅（通勤・在宅勤務なし）**、子 C＝学齢）。ユーザー指示「大人二人は仕事してない想定」で仕様書 v6.2 の世帯（A 在宅勤務・B 通勤）を上書きした。"
       "ガスなし（オール電化）、上水（公共）・公共下水、**車なし（EV・洗車なし。カーポートは PV 架台を兼ねる）**、売電なし（逆潮流なし）。"
@@ -1421,7 +1444,9 @@ def build_md(ctx, res, results, cmp, decomp=None) -> str:
 
 def write_outputs(root=None, ctx=None, results=None):
     root = Path(root) if root else ROOT
-    ctx = ctx or context(root)
+    if ctx is None:   # v6.6: v6.3 標準 S の生成物は v6.5 の間取り・AP 15 台の記録（凍結）
+        import history_v65
+        ctx = history_v65.context()
     results = results or {k: simulate(k, ctx) for k in SCENARIOS}
     res = results["S"]
     cmp = compare_existing(ctx, res)
@@ -1455,11 +1480,11 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--write", action="store_true", help="docs/lifeline/*.csv と docs/lifeline_consumption_v61.md を生成")
     args = ap.parse_args(argv)
-    ctx = context()
     if args.write:
-        for p in write_outputs(ROOT, ctx):
+        for p in write_outputs(ROOT):      # v6.6: 既定は凍結文脈（v6.5 の間取り・AP 15 台）
             print("wrote", p.relative_to(ROOT))
     else:
+        ctx = context()
         print(summary(simulate("S", ctx), ctx))
 
 

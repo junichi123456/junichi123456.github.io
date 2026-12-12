@@ -327,9 +327,9 @@
     "status": "stale",
     "issues": [],
     "def_hash": "6fc5e82f0599",
-    "stale_since": "v5.4",
-    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
-    "prev_stale_since": "v4.43"
+    "stale_since": "v6.6",
+    "note": "v6.6 図書室の統合（未撮影）",
+    "prev_stale_since": "v5.4"
    },
    "R1-01_ld": {
     "id": "R1-01_ld",
@@ -1381,9 +1381,9 @@
     "front_mm": 7117,
     "wall_angle": 44.2,
     "alt": null,
-    "stale_since": "v5.4",
-    "note": "v5.4 蓄電室の撤廃・未割当（1F 東）の統合（未撮影）",
-    "prev_stale_since": "v4.43"
+    "stale_since": "v6.6",
+    "note": "v6.6 図書室の統合（未撮影）",
+    "prev_stale_since": "v5.4"
    },
    "R2-11_stair1": {
     "id": "R2-11_stair1",
@@ -1720,5 +1720,7 @@
   "material_colors_checked": 124
  },
  "texture_missing": [],
- "stale_since": "v5.6"
+ "stale_since": "v6.6",
+ "prev_stale_since": "v5.6",
+ "stale_note_v66": "v6.6 図書室と未割当（2F 南西）の統合（LGS D-50 x2,550 撤去・書架 LB-S1 の移設・照明）。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない（v6.1 の間取り変更も未反映）"
 }

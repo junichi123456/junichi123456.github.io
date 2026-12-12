@@ -2,7 +2,8 @@
 """v6.4 ライフラインの使用用途別グラフと資産計画への位置づけ（v6.3 の生成物を読むだけ。再計算・乱数なし）。
 
   python3 src/lifeline_graphs.py            # 要約を表示
-  python3 src/lifeline_graphs.py --write    # docs/lifeline/graphs/*.png・docs/lifeline/v64_*.csv・docs/lifeline_graphs_v64.md を生成
+  python3 src/lifeline_graphs.py --write    # docs/lifeline/graphs/v64_*.png・docs/lifeline/v64_*.csv・docs/lifeline_graphs_v64.md を生成
+  python3 src/lifeline_graphs.py --write --tag v66   # v6.6: docs/lifeline/v66_*.csv（src/lifeline_v66.py が生成）を読み graphs/v66_*.png・v66_use_cost.csv・v66_asset_path.csv を生成
 """
 from __future__ import annotations
 
@@ -67,6 +68,25 @@ FIG_FILES = ["v64_1_use_annual_cost.png", "v64_2_monthly_kwh_by_use.png", "v64_3
              "v64_4_water_by_use.png", "v64_5_living_cost_D0.png", "v64_6_asset_30_50y.png"]
 
 
+# v6.6: 版の設定（v64 の出力はバイト不変。v66 は src/lifeline_v66.py の生成物を読み、標準は S66）
+V66_LABELS = {"S66": "標準（v6.6 ルール運用）", "P66": "参考: 常時稼働", "AL66": "参考: AI 低", "AM66": "参考: AI 中", "AH66": "参考: AI 高"}
+TAGS = {
+    "v64": dict(src="v61", std="S", figs=FIG_FILES, use_cost="v64_use_cost.csv", asset_path="v64_asset_path.csv", md="lifeline_graphs_v64.md",
+                labels=SCENARIO_LABELS, source_note=SOURCE_NOTE, comm_name=OTHER_NAMES["comm"]),
+    "v66": dict(src="v66", std="S66", figs=[n.replace("v64_", "v66_") for n in FIG_FILES], use_cost="v66_use_cost.csv", asset_path="v66_asset_path.csv", md=None,
+                labels=V66_LABELS,
+                source_note="出典: docs/lifeline/v66_*.csv（src/lifeline_v66.py v6.6、標準 S66＝ルール運用 AR・AP 14 台）。【仮定】単価 35 円/kWh ほか",
+                comm_name="通信（光回線）"),
+}
+_CONF = dict(TAGS["v64"])        # 現在の版の設定（compute・write_outputs が切り替える）
+
+
+def set_tag(tag: str) -> dict:
+    _CONF.clear()
+    _CONF.update(TAGS[tag])
+    return _CONF
+
+
 # ---- フォント・スタイル ----------------------------------------------------------------------------------------------
 def setup_font() -> str:
     cands = ["/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf", "/usr/share/fonts/opentype/ipafont-gothic/ipag.ttf",
@@ -123,7 +143,7 @@ def _frame(fig: Figure, title: str, sub: str, legend_in: float = 0.0, note: str 
     top_in = 0.50 + 0.22 * nlines + 0.15 + legend_in
     foot = _wrap(note, 74) if note else ""
     nf = foot.count("\n") + 1 if foot else 0
-    fig.text(0.015, 0.12 / h, SOURCE_NOTE if not foot else SOURCE_NOTE + "\n" + foot, fontsize=9, color=MUTED, ha="left", va="bottom", linespacing=1.4)
+    fig.text(0.015, 0.12 / h, _CONF["source_note"] if not foot else _CONF["source_note"] + "\n" + foot, fontsize=9, color=MUTED, ha="left", va="bottom", linespacing=1.4)
     bot = bottom_in + 0.18 * nf
     return 1 - top_in / h, bot / h
 
@@ -148,12 +168,13 @@ def _read(path: Path) -> list:
     return out
 
 
-def load_inputs(root=None) -> dict:
+def load_inputs(root=None, tag="v64") -> dict:
     root = Path(root) if root else ROOT
+    src = TAGS[tag]["src"]
     base = root / "docs" / "lifeline"
-    monthly = _read(base / "v61_monthly.csv")
-    scen = {r["scenario"]: r for r in _read(base / "v61_scenarios.csv")}
-    water = _read(base / "v61_water.csv")
+    monthly = _read(base / f"{src}_monthly.csv")
+    scen = {r["scenario"]: r for r in _read(base / f"{src}_scenarios.csv")}
+    water = _read(base / f"{src}_water.csv")
     return dict(monthly=monthly, scenarios=scen, water=water, root=root)
 
 
@@ -165,15 +186,16 @@ def use_costs(inp) -> list:
         tot = sum(m[k] for k in ITEM_KEYS)
         for k in ITEM_KEYS:
             yen[k] += m["elec_yen"] * m[k] / tot
-    m3 = inp["scenarios"]["S"]["water_m3"]
+    std = _CONF["std"]
+    m3 = inp["scenarios"][std]["water_m3"]
     yen["water"] = sum(m["water_yen"] for m in mon)
     yen["sewer"] = sum(m["sewer_yen"] for m in mon)
     yen["comm"] = sum(m["comm_yen"] for m in mon)
-    total = inp["scenarios"]["S"]["total_yen"]
+    total = inp["scenarios"][std]["total_yen"]
     d0 = _d0_yen()
     rows = []
     for k in USE_ROWS:
-        rows.append(dict(key=k, name=ITEM_NAMES.get(k) or OTHER_NAMES[k], utility="電力" if k in ITEM_NAMES else OTHER_UTILITY[k],
+        rows.append(dict(key=k, name=ITEM_NAMES.get(k) or (_CONF["comm_name"] if k == "comm" else OTHER_NAMES[k]), utility="電力" if k in ITEM_NAMES else OTHER_UTILITY[k],
                          kwh_year=kwh.get(k, ""), m3_year=m3 if k in ("water", "sewer") else "", yen_year=yen[k],
                          man_year=yen[k] / 1e4, share_of_lifeline=yen[k] / total, share_of_d0=yen[k] / d0))
     return rows
@@ -182,7 +204,7 @@ def use_costs(inp) -> list:
 def monthly_groups(inp) -> dict:
     mon = inp["monthly"]
     g = {name: [sum(m[k] for k in keys) for m in mon] for name, keys, _ in GROUPS}
-    S = inp["scenarios"]["S"]
+    S = inp["scenarios"][_CONF["std"]]
     return dict(groups=g, annual=S["demand_kwh"], annual_grid=S["grid_kwh"], demand=[m["demand_kwh"] for m in mon], grid=[m["grid_kwh"] for m in mon],
                 pv_self=[m["self_kwh"] for m in mon])
 
@@ -193,7 +215,7 @@ def _d0_yen() -> float:
 
 
 def living_cost(inp) -> dict:
-    mon, S = inp["monthly"], inp["scenarios"]["S"]
+    mon, S = inp["monthly"], inp["scenarios"][_CONF["std"]]
     elec = sum(m["elec_yen"] for m in mon)
     ws = sum(m["water_yen"] + m["sewer_yen"] for m in mon)
     comm = sum(m["comm_yen"] for m in mon)
@@ -202,13 +224,13 @@ def living_cost(inp) -> dict:
     rest = d0 - total
     scen = []
     for k, r in inp["scenarios"].items():
-        scen.append(dict(id=k, label=SCENARIO_LABELS[k], total_yen=r["total_yen"], per13_yen=r["per13_yen"],
+        scen.append(dict(id=k, label=_CONF["labels"][k], total_yen=r["total_yen"], per13_yen=r["per13_yen"],
                          per13_calc=(d0 - r["total_yen"]) / 13))
     return dict(d0_yen=d0, elec_yen=elec, water_sewer_yen=ws, comm_yen=comm, total_yen=total, rest_yen=rest, per13_yen=S["per13_yen"],
                 per13_calc=rest / 13, scenarios=scen, share=total / d0)
 
 
-def finance_inputs() -> dict:
+def finance_inputs(tag="v64") -> dict:
     import land_option as L
     t = L.totals("中", "中", "S0")
     ap = t["ap"]
@@ -218,7 +240,8 @@ def finance_inputs() -> dict:
             if (r["グリッド"], r["敷地"], r["建物ケース"], r["地価ケース"], r["構成"]) == ("LAND", "S0", "中", "中", "推奨・R3"):
                 mc[float(r["μ"])] = dict(median=float(r["終価中央値"]), p10=float(r["終価10%点"]), dep50=float(r["枯渇50年"]),
                                         dep30=float(r["枯渇30年"]))
-    S = next(r for r in _read(ROOT / "docs" / "lifeline" / "v61_scenarios.csv") if r["scenario"] == "S")
+    conf = TAGS[tag]
+    S = next(r for r in _read(ROOT / "docs" / "lifeline" / f"{conf['src']}_scenarios.csv") if r["scenario"] == conf["std"])
     return dict(D0=float(L.D0), KOKUHO=float(L.KOKUHO), W0=float(t["W0"]), total_need=float(t["総所要額"]),
                 ap=dict(tax=[float(x) for x in ap["tax"]], repair=float(ap["repair"]), insurance=float(ap["insurance"]),
                         utility=float(ap["utility"])), mc=mc, lifeline_man=S["total_yen"] / 1e4)
@@ -292,7 +315,7 @@ def _patches(colors):
 def fig_use_annual_cost(rows, living) -> Figure:
     fig = _fig(10, 7.5)
     rs = sorted(rows, key=lambda r: -r["yen_year"])
-    top, bot = _frame(fig, "使用用途別の年間費用", f"標準 S・年計 {living['total_yen'] / 1e4:.1f} 万円（電力 {living['elec_yen'] / 1e4:.1f}／上水 "
+    top, bot = _frame(fig, "使用用途別の年間費用", f"標準 {_CONF['std']}・年計 {living['total_yen'] / 1e4:.1f} 万円（電力 {living['elec_yen'] / 1e4:.1f}／上水 "
                       f"{next(r for r in rows if r['key'] == 'water')['man_year']:.1f}／下水 {next(r for r in rows if r['key'] == 'sewer')['man_year']:.1f}"
                       f"／通信 {living['comm_yen'] / 1e4:.1f}）。電力は月ごとに電気代を用途の kWh 比で按分（基本料金込み・PV 自家消費の効果も比例配分）",
                       legend_in=0.3)
@@ -442,7 +465,7 @@ def fig_living_cost(living) -> Figure:
     for x, y, s in zip(xs, ys, sc):
         ax2.text(x + 0.9, y, f"{x:.1f} 万円 → {s['per13_yen']:,.0f} 円/月", va="center", ha="left", fontsize=9.5, color=INK,
                  bbox=dict(facecolor=WHITE, edgecolor="none", pad=0.8), zorder=4)
-    ax2.set_xlabel("ライフライン年額（万円）　破線は標準 S")
+    ax2.set_xlabel(f"ライフライン年額（万円）　破線は標準 {_CONF['std']}")
     ax2.set_title("シナリオ別のライフライン年額と (D0−年額)÷13", loc="left", fontsize=11, color=INK)
     return fig
 
@@ -589,56 +612,61 @@ def _rd(x, nd):
     return x if x == "" else round(float(x), nd)
 
 
-def compute(root=None) -> dict:
-    inp = load_inputs()
-    fin = finance_inputs()
+def compute(root=None, tag="v64") -> dict:
+    set_tag(tag)
+    inp = load_inputs(root, tag)
+    fin = finance_inputs(tag)
     r_med = solve_rate(fin, fin["mc"][4.0]["median"])
     r_p10 = solve_rate(fin, fin["mc"][4.0]["p10"])
     fin2 = dict(fin, r_med=r_med, r_p10=r_p10)
     return dict(inp=inp, fin=fin, rows=use_costs(inp), mg=monthly_groups(inp), living=living_cost(inp), path=asset_path(fin2), r_med=r_med, r_p10=r_p10)
 
 
-def write_outputs(root=None) -> dict:
-    """root 配下の docs/ に出力（入力は常にリポジトリの CSV・finance）。"""
+def write_outputs(root=None, tag="v64") -> dict:
+    """root 配下の docs/ に出力。入力は常にリポジトリの CSV・finance（v66 は root に v66 の CSV があればそれ。lifeline_v66 が同じ root に先に書く）。"""
     root = Path(root) if root else ROOT
+    conf = set_tag(tag)
     setup_font()
-    d = compute()
+    src_root = root if (root / "docs" / "lifeline" / f"{conf['src']}_monthly.csv").exists() and tag != "v64" else ROOT
+    d = compute(src_root, tag)
     gdir = root / "docs" / "lifeline" / "graphs"
     gdir.mkdir(parents=True, exist_ok=True)
     figs = [fig_use_annual_cost(d["rows"], d["living"]), fig_monthly_kwh(d["mg"]), fig_monthly_cost(d["inp"], d["living"]), fig_water(d["inp"]),
             fig_living_cost(d["living"]), fig_asset(d["fin"], d["path"], d["r_med"], d["r_p10"])]
     out = {}
-    for name, fig in zip(FIG_FILES, figs):
+    for name, fig in zip(conf["figs"], figs):
         p = gdir / name
         fig.savefig(p, dpi=200, facecolor=WHITE, bbox_inches="tight", pad_inches=0.15, metadata={"Software": None})
         out[name] = p
     uc = [dict(key=r["key"], name=r["name"], utility=r["utility"], kwh_year=_rd(r["kwh_year"], 1), m3_year=_rd(r["m3_year"], 2),
                yen_year=int(round(r["yen_year"])), man_year=round(r["man_year"], 2), share_of_lifeline=round(r["share_of_lifeline"], 4),
                share_of_d0=round(r["share_of_d0"], 4)) for r in d["rows"]]
-    p = root / "docs" / "lifeline" / "v64_use_cost.csv"
+    p = root / "docs" / "lifeline" / conf["use_cost"]
     _write_csv(p, ["key", "name", "utility", "kwh_year", "m3_year", "yen_year", "man_year", "share_of_lifeline", "share_of_d0"], uc)
     out["use_cost"] = p
     cols = ["year", "lifeline", "d0_rest", "kokuho", "tax", "repair", "insurance", "utility", "spend", "cum_spend", "w_r0", "w_rmed", "w_rp10"]
     ap = [{k: (r[k] if k == "year" else _rd(r[k], 2)) for k in cols} for r in d["path"]]
-    p = root / "docs" / "lifeline" / "v64_asset_path.csv"
+    p = root / "docs" / "lifeline" / conf["asset_path"]
     _write_csv(p, cols, ap)
     out["asset_path"] = p
-    p = root / "docs" / "lifeline_graphs_v64.md"
-    p.write_text(build_md(d["inp"], d["rows"], d["living"], d["fin"], d["path"], d["r_med"], d["r_p10"]), encoding="utf-8")
-    out["md"] = p
+    if conf["md"]:
+        p = root / "docs" / conf["md"]
+        p.write_text(build_md(d["inp"], d["rows"], d["living"], d["fin"], d["path"], d["r_med"], d["r_p10"]), encoding="utf-8")
+        out["md"] = p
     return out
 
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    d = compute()
+    tag = argv[argv.index("--tag") + 1] if "--tag" in argv else "v64"
+    d = compute(None, tag)
     lv = d["living"]
     print(f"ライフライン年額 {lv['total_yen']:,.0f} 円（D0 の {lv['share'] * 100:.1f}%）、(D0−年額)÷13 = {lv['per13_yen']:,.0f} 円/月")
     for r in sorted(d["rows"], key=lambda r: -r["yen_year"])[:3]:
         print(f"  上位: {r['name']} {r['yen_year']:,.0f} 円")
     print(f"r_med = {d['r_med'] * 100:.2f}%、r_p10 = {d['r_p10'] * 100:.2f}%、30 年累計 {d['path'][30]['cum_spend']:,.1f} 万円")
     if "--write" in argv:
-        for k, p in write_outputs().items():
+        for k, p in write_outputs(None, tag).items():
             print("wrote", p.relative_to(ROOT))
 
 

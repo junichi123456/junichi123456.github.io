@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461385.5058680554
+2461387.276689815
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461385.5062037036
+2461387.277037037
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{FC4F5F44-4D2E-4CBD-AF49-BFE6148144E3}
+{523BB950-0634-494F-BA59-B3D46EC5E8F3}
   9
 $VERSIONGUID
   2
-{B9A89146-58D6-4266-A182-04A814A6B485}
+{FF211B5B-DC9E-458B-B4D3-6838EC7547CB}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -11817,7 +11817,7 @@ AcDbText
  40
 2.1
   1
-床面積 8.7m² × 15.29% = 1.33m²（法定 1/7 = 1.24）
+床面積 18.9m² × 15.29% = 2.88m²（法定 1/7 = 2.69）
   7
 JP
  11
@@ -11849,7 +11849,7 @@ AcDbText
  40
 2.1
   1
-ガラス 1.76m² × K3.0 = 5.28m²
+ガラス 3.08m² × K3.0 = 9.24m²
   7
 JP
  11
@@ -14593,7 +14593,7 @@ AcDbText
  40
 2.1
   1
-居室A〜D・図書室: 機械排煙（1階と同じ方式。1F 主寝室も同じ。未割当（2F 南西）と 2F 機械室は非居室で天井の排
+居室A〜D・図書室: 機械排煙（1階と同じ方式。1F 主寝室も同じ。2F 機械室は非居室で天井の排煙口なし（v6.6 で未
   7
 JP
  11
@@ -14625,7 +14625,7 @@ AcDbText
  40
 2.1
   1
-煙口なし）
+割当（2F 南西）は図書室に統合））
   7
 JP
  11
@@ -17215,7 +17215,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-10T12:08:27.564932+00:00
+1.4.5 @ 2026-12-12T06:38:26.328632+00:00
   0
 VISUALSTYLE
   5
@@ -23777,7 +23777,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-10T12:08:56.329192+00:00
+1.4.5 @ 2026-12-12T06:38:56.230198+00:00
   0
 ENDSEC
   0

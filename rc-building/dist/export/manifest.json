@@ -1,21 +1,21 @@
 {
  "version": "v4.32",
- "total_bytes": 213683,
+ "total_bytes": 212057,
  "files": [
   {
    "file": "csv/rooms.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13626,
-   "sha256": "198893995a64a8b232da1d6286ed63b6cd1773d586b154379d03fb51591f2d8a",
+   "size": 13136,
+   "sha256": "79bf7e7086cda967dd5d8398a415fe64ed225267b8d90a3c95e68d84eea13fa3",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "42 行"
+   "note": "41 行"
   },
   {
    "file": "csv/openings.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 6849,
-   "sha256": "495c6adb97bd1a06e563a868cb02e09c02b254db3c8b8e4ab96fa5ae0787e359",
+   "size": 6824,
+   "sha256": "3014c054c34d81973bf4ccd3164f172653fd0b15a856d493d755a1fe07780ab0",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "45 行"
@@ -23,8 +23,8 @@
   {
    "file": "csv/fittings_schedule.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1562,
-   "sha256": "3f2c270f7ab699f805cbb3b3e08ec23b6375177eb6ac301fa31bae322f1f4ea6",
+   "size": 1567,
+   "sha256": "e84b9bc6fe3813384a36f1c4aab9d3bc950997a0907245ed0422dec60d839a69",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "27 行"
@@ -32,11 +32,11 @@
   {
    "file": "csv/finishes.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13446,
-   "sha256": "61b9d84dd2b80260ce17fb2420732a7a07dfac485a21bd32ac73fc49f503543d",
+   "size": 13114,
+   "sha256": "7b5f3b79687d6d925912eb8a4f831cb4739703d58875d634f1a7de6075d2f086",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "41 行"
+   "note": "40 行"
   },
   {
    "file": "csv/equipment.csv",
@@ -59,26 +59,26 @@
   {
    "file": "csv/lights.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 21116,
-   "sha256": "e244bfd5ea106fc4b5d921c9eef56383875e5ec2f39d833d27547a0bd4e2add6",
+   "size": 20104,
+   "sha256": "fcfe13d3b6d4c2f92ad293b7e69e2947aa31820eb1835e9b3f88707ae7730f5f",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "146 行"
+   "note": "140 行"
   },
   {
    "file": "csv/illuminance.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1907,
-   "sha256": "97edaab734edb5be52c5e66f1165906ab5d14c15c573cb4c15a6946986912618",
+   "size": 1853,
+   "sha256": "cbe63ca0e22c1e208d59130c84a692114a5417a532ed8dc7bcfaf6d86571d594",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "31 行"
+   "note": "30 行"
   },
   {
    "file": "csv/furniture.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13663,
-   "sha256": "d6958b80c32b3f8425095e21ab3f1b39a6082ea4cdb047a60c9b8358f40dd186",
+   "size": 13667,
+   "sha256": "711c45bece98e790ab7c41eadbe3539064d3f3028f1fd3de1bd007b6c1e528ef",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "59 行"
@@ -95,26 +95,26 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 47352,
-   "sha256": "a93e56ee06627f9c8df3cc731327722f3859941e32c01b1a4e9a31d399eb4296",
+   "size": 48154,
+   "sha256": "c871950dbc1dff2b042be7d28ba16261b537f89f61dc24e7c53ab8b95fd73539",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "155 行"
+   "note": "156 行"
   },
   {
    "file": "csv/network.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 4153,
-   "sha256": "9f4071821939b9891d3a2a46f59de5764add26472410357777846a5deddd53f1",
+   "size": 4070,
+   "sha256": "8adcb6a597f7ae8613a74a29da59384fc4d0d46a4dbe96c3760852c8b2904c3c",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "43 行"
+   "note": "42 行"
   },
   {
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
    "size": 1445,
-   "sha256": "23ba13a8af7da617dac17abc9fa5d47d7938394f16b1c4b27012ef02de7abd6e",
+   "sha256": "7fc76b6cd7a537e3a2eaf5215a9d5db6cf22d5040828f3f8e3449fb360e5fc5b",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -122,8 +122,8 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 83443,
-   "sha256": "45256a464ee2c4aef1f6f8d9856ee7a19f8b94b23e15f57360b3a13a805ff413",
+   "size": 83002,
+   "sha256": "a4b57db4181e903e80a045ec6015e4987c3a2d9196b71a8370825b200176b59d",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
