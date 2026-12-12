@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """v6.3 ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・上水公共下水）。
 
+v6.5: AI 管理モード（追加シナリオ V65_SCENARIOS）・停電時の通信継続の撤廃（outage_v65）・予備回線を標準から外す（S65）。
+
 v6.3: 要確認 Q1〜Q6・Q8 の回答を反映（内部発熱の補正・無給水デシカント加湿・停電 36h 基準・通信 UPS 2h・外部水栓の任意シナリオ）。
 
 30 分 × 代表日 48 日（12 か月 × {平日, 休日} × {晴天, 曇天}）。電力・上水・下水・給湯熱量・通信量・費用・消耗品、
@@ -111,6 +113,8 @@ NETWORK = {
     "eco": dict(ap_w=8, ap_off=4, cam_w=5, cam_off=0, intercom=5, poe_sw=30, wired_sw=15, misc=[15, 7, 8, 15, 8, 10]),
     "degraded": dict(ap_w=10, ap_n=4, cam_w=5, cam_n=4, intercom=5, poe_sw=25, wired_sw=0, misc=[15, 7, 8, 15, 8, 10]),
 }
+# v6.5: 予備回線（5G/LTE SIM）を標準から外した構成。5G/LTE ルーター 8W→0（network_breakdown は上の 3 キー固定）
+NETWORK["standard_nolte"] = dict(NETWORK["standard"], misc=[20, 7, 8, 20, 0, 15])
 POE_EFF = 0.90
 
 # 通信量 GB/月（標準）【仮定】5.3
@@ -194,6 +198,37 @@ SCENARIOS = {
     "N": dict(label="内部発熱 常時 2 名のみ（Q4 の文字どおりの解釈）", occ_n=2.0),
     "O": dict(label="任意: 外部水栓・散水栓を使う（洗車 月 2 回・散水 5〜9 月・外構清掃 年 4 回）", outdoor=True),
 }
+
+# v6.5 AI 管理モード【仮定】。効果率は保守側の低・中・高。rule は AI なし（PoE スケジュールと NVR のイベント録画だけ）
+AI_AP_RULES = [  # (規則, AP id, 停止する時間帯, 適用の最小水準 1=低 2=中 3=高, 説明)
+    ("R1", ["AP1-1", "AP1-2", "AP1-3", "AP1-4", "AP1-7", "AP2-2", "AP2-4"], [(0, 6)], 1, "LDK・共用部は就寝中 0〜6 時に停止"),
+    ("R2", ["AP2-6", "AP2-7", "AP2-8"], [(0, 24)], 2, "未使用の居室 B・C・D は終日停止（来客日は B・C を入れる）"),
+    ("R3", ["AP1-5", "AP2-1"], [(0, 6)], 2, "ジム・図書室は 0〜6 時に停止"),
+    ("R4", ["AP1-5"], [(10, 16), (20, 24)], 3, "ジムは 6〜10・16〜20 時以外も停止"),
+    ("R4", ["AP2-1"], [(12, 24)], 3, "図書室は 12〜24 時も停止（使用は 9〜11 時）"),
+    ("R4", ["AP2-2"], [(6, 24)], 3, "未割当（2F 南西）は終日停止"),
+]
+AI_GUEST_KEEP = ["AP2-6", "AP2-7"]       # 来客日（day=="guest"）は R2 から外す（GUEST_ROOMS 居室B・C）
+AI_SHIFT_NAMES = ("食洗機", "端末の充電")  # 晴天予報の日に 10〜15 時へ移す家電（洗濯乾燥・掃除ロボ・HP 給湯は v6.3 で既に昼）
+AI_LEVELS = {
+    "rule": dict(label="ルール", ap_level=2, shift=0.0, heat_add=0.0, cool_shift=0.0, hvac_save=0.0, hum_save=0.0, nvr_save_w=3.0, release_kwh=0.0, standby_w=0.0, paid=False),
+    "low":  dict(label="低", ap_level=1, shift=0.3, heat_add=0.05, cool_shift=0.05, hvac_save=0.02, hum_save=0.03, nvr_save_w=0.0, release_kwh=0.0, standby_w=10.0, paid=True),
+    "mid":  dict(label="中", ap_level=2, shift=0.5, heat_add=0.10, cool_shift=0.10, hvac_save=0.04, hum_save=0.06, nvr_save_w=3.0, release_kwh=2.1, standby_w=10.0, paid=True),
+    "high": dict(label="高", ap_level=3, shift=0.7, heat_add=0.20, cool_shift=0.15, hvac_save=0.06, hum_save=0.10, nvr_save_w=5.0, release_kwh=4.2, standby_w=10.0, paid=True),
+}
+AI_COST = dict(license_yen_month=1100.0,   # 【仮定】天気予報 API・最適化サービスの月額
+               hw_yen=250000.0, hw_life_y=10)   # 【仮定】エッジ AI コントローラ（HEMS/ECHONET Lite・KNX 連携）＋追加 CT・温湿度/在室センサー・スマートリレー。10 年で更新
+V65_SCENARIOS = {
+    "S65": dict(label="v6.5 標準（予備回線 SIM・5G/LTE ルーターなし）", network="standard_nolte", sim=False),
+    "AR": dict(label="ルール運用（AI なし: AP の PoE スケジュール R1〜R3・NVR イベント録画）", merge=["S65"], ai="rule"),
+    "AL": dict(label="AI 管理 低", merge=["S65"], ai="low"),
+    "AM": dict(label="AI 管理 中", merge=["S65"], ai="mid"),
+    "AH": dict(label="AI 管理 高", merge=["S65"], ai="high"),
+}
+# v6.5 停電時の通信継続の撤廃: D′（通信込み 36h）と通信 UPS 2h は取り下げ。判定は D（spec 48h）に戻す
+OUTAGE_V65 = dict(req_h=dict(D=48.0),
+                  withdrawn=["D′（通信込み 36h、Q2 の回答）", "通信 UPS 2h（必要 307Wh・推奨 500Wh 級、Q8・Q15）"],
+                  comm_budget_item="通信・警備・サーバー")       # battery.minimum_items の行名（3.0kWh/日＝125W）
 
 # 世帯の上書き前（仕様書 v6.2 の世帯・休日 120 日）の初回実測。比較表用の固定値（再現は不要）
 OLD_HOUSEHOLD = dict(demand=18662, grid=10670, self=7992, curtail=2547, water=221.8, hw_heat=5427, hot_water=1804, light=1158, appliance=3222,
@@ -406,7 +441,7 @@ def scenario_params(sc="S") -> dict:
     if isinstance(sc, dict):
         base = dict(sc)
     else:
-        base = dict(SCENARIOS[sc])
+        base = dict(SCENARIOS[sc] if sc in SCENARIOS else V65_SCENARIOS[sc])
     merged: dict = {}
     for k in base.get("merge", []):
         sub = scenario_params(k)
@@ -694,6 +729,13 @@ def load_profile(ctx, m: int, day: str, sc=None) -> dict:
     }
     if p.get("ev"):
         items["ev"] = OUTAGE["ev_kwh_day"] * S["midday"]
+    lv = ai_level(p)
+    if lv:
+        items["heat"] = items["heat"] * (1 - lv["hvac_save"])
+        items["cool"] = items["cool"] * (1 - lv["hvac_save"])
+        items["hum"] = items["hum"] * (1 - lv["hum_save"])
+        ap_w = NETWORK[p.get("network", "standard")]["ap_w"]
+        items["network"] = items["network"] - ai_ap_off_kw(lv["ap_level"], bool(p.get("guests_now")), ap_w) - lv["nvr_save_w"] / 1000 + lv["standby_w"] / 1000
     return items
 
 
@@ -761,8 +803,17 @@ def simulate(sc="S", ctx=None, eol=False) -> dict:
             # PV と蓄電池
             for w_clear, P0, wk in ((sunshine[m], pv_profile(ctx, m)[0], "clear"), (1 - sunshine[m], pv_profile(ctx, m)[1], "cloudy")):
                 P = P0 * p.get("pv_mult", 1.0)
-                r = dispatch(P, L, band, b["eff"], ps["pcs_kw"]["battery"], ps["grid_margin_kw"])
                 nn = n * w_clear
+                lv = ai_level(p)
+                if lv:
+                    Lw = sum(ai_weather_adjust(items, day, p, wk == "clear").values())
+                    bw = band + (lv["release_kwh"] if wk == "clear" else 0.0)
+                    hm["demand"] += (Lw - L) * nn                      # 時間帯別の需要を天候別に補正（合計は不変）
+                    if Lw.max() > peak["load"]["kw"]:
+                        peak["load"] = dict(kw=float(Lw.max()), month=m, daytype=day, hour=float(Lw.argmax() * STEP))
+                else:
+                    Lw, bw = L, band
+                r = dispatch(P, Lw, bw, b["eff"], ps["pcs_kw"]["battery"], ps["grid_margin_kw"])
                 for kk in ("direct", "batt", "charge", "curtail", "grid"):
                     mm[kk] += r[kk] * nn
                 mm["pv"] += float(P.sum() * STEP) * nn
@@ -859,7 +910,7 @@ def contract_info() -> dict:
 def costs(res) -> dict:
     pr = PRICES
     base_month = res["contract"]["kva"] * pr["base_kva_yen"]
-    comm_month = pr["optical_yen"] + pr["sim_yen"]
+    comm_month = pr["optical_yen"] + (pr["sim_yen"] if res["params"].get("sim", True) else 0.0)
     months = []
     for x in res["months"]:
         v = x["water_m3"]
@@ -870,7 +921,11 @@ def costs(res) -> dict:
     demand, grid = res["annual"]["demand"], res["annual"]["grid"]
     tc = pr["two_contract"]
     two_base = (tc["power_kw"] * tc["power_yen_kw"] + tc["lighting_kva"] * pr["base_kva_yen"]) * 12
-    return dict(months=months, annual=ann, total=total, base_year=base_month * 12, energy_yen=grid * pr["kwh_yen"],
+    lv = ai_level(res["params"])
+    ai_license_yen = AI_COST["license_yen_month"] * 12 if lv and lv["paid"] else 0.0
+    ai_hw_yen_year = AI_COST["hw_yen"] / AI_COST["hw_life_y"] if lv and lv["paid"] else 0.0
+    return dict(months=months, annual=ann, total=total, ai_license_yen=ai_license_yen, ai_hw_yen_year=ai_hw_yen_year,
+                base_year=base_month * 12, energy_yen=grid * pr["kwh_yen"],
                 no_pv_elec=demand * pr["kwh_yen"] + base_month * 12, two_contract_base=two_base, two_contract_diff=two_base - base_month * 12,
                 elec_30=grid * 30 + base_month * 12, elec_40=grid * 40 + base_month * 12,
                 consumables_facility=sum(c[2] for c in CONSUMABLES["facility"]), consumables_life=sum(c[2] for c in CONSUMABLES["life"]))
@@ -924,6 +979,89 @@ def ups_sizing(ctx) -> dict:
     h_eol = ex_dc * 0.8 * UPS["inv_eff"] / comm_w
     return dict(parts=parts, cases=out, required_wh=out["comm"]["nominal_wh"], recommended_wh=out["degraded"]["nominal_wh"],
                 existing_dc_wh=ex_dc, existing_h_new=h_new, existing_h_eol=h_eol, existing_ok=h_eol >= UPS["hours"] and h_new >= UPS["hours"])
+
+
+# ------------------------------------------------------------------ v6.5 AI 管理モード・停電時の通信継続の撤廃
+def ai_level(p: dict):
+    """p["ai"] が str なら AI_LEVELS の水準、dict ならそのまま（レバー分解用）、無ければ None。"""
+    a = p.get("ai")
+    if a is None:
+        return None
+    return AI_LEVELS[a] if isinstance(a, str) else a
+
+
+def ai_ap_off_kw(level: int, guests: bool = False, ap_w: float = 12.0) -> np.ndarray:
+    """AI／ルール運用で止める AP の電力 kW（48 コマ）。最小水準 ≦ level の規則だけ。guests なら R2 から AI_GUEST_KEEP を除く。"""
+    out = np.zeros(N)
+    for name, ids, wins, lmin, _ in AI_AP_RULES:
+        if lmin > level:
+            continue
+        n = len(ids)
+        if guests and name == "R2":
+            n = len([i for i in ids if i not in AI_GUEST_KEEP])
+        out += n * ap_w / POE_EFF / 1000.0 * mask(wins)
+    return out
+
+
+def ai_weather_adjust(items: dict, day: str, p: dict, clear: bool) -> dict:
+    """晴天予報の日だけ、対象家電・暖房・冷房の一部を 10〜15 時へ移す（日エネルギーは不変）。元の items は書き換えない。"""
+    lv = ai_level(p)
+    if not lv or not clear:
+        return items
+    guests = day == "guest" or bool(p.get("guests_now"))
+    base_day = "holiday" if day == "guest" else day
+    sh = np.zeros(N)
+    for a in APPLIANCES:
+        if a["name"] in AI_SHIFT_NAMES:
+            sh += events_kw(a.get(base_day, [])) * (a["guest"] if guests and a.get("guest") else 1)
+    sh = sh * lv["shift"]
+    mid = SHAPES["midday"]
+    out = dict(items)
+    out["appliance"] = items["appliance"] - sh + sh.sum() * STEP * mid
+    out["heat"] = items["heat"] * (1 - lv["heat_add"]) + items["heat"].sum() * STEP * lv["heat_add"] * mid
+    out["cool"] = items["cool"] * (1 - lv["cool_shift"]) + items["cool"].sum() * STEP * lv["cool_shift"] * mid
+    return out
+
+
+def ai_failsafe(p: dict) -> dict:
+    """AI 停止時の運転＝p から "ai" を除いたもの（S65 の標準運転に戻る）。"""
+    return {k: v for k, v in p.items() if k != "ai"}
+
+
+def outage_v65(ctx) -> dict:
+    """v6.5: 停電時の通信継続を撤廃。判定は D（spec 48h）。停電時はネットワークを切り、防犯構成だけを OB-1 から給電する。"""
+    b = ctx["spec"]["battery"]
+    bs = ctx["bs"]
+    o = outage(ctx)
+    d = NETWORK["degraded"]
+    misc = dict(zip(NETWORK_MISC_NAMES, d["misc"]))
+    n_cam = len(ctx["spec"]["security"]["cameras"])
+    sec_parts = [(f"カメラ {n_cam} 台（PoE）", n_cam * d["cam_w"] / POE_EFF), ("門のインターホン（PoE）", d["intercom"] / POE_EFF),
+                 ("PoE スイッチ本体（カメラ・インターホンのポートのみ）", float(d["poe_sw"])), ("NVR", float(misc["NVR"])),
+                 ("KNX/Matter GW", float(misc["KNX/Matter GW"])), ("UPS 損失（既存 1.5kVA・切替用）", float(misc["UPS 損失"])),
+                 ("警備端末・センサー", STANDBY_KW * OUTAGE["sec_ratio"] * 1000)]
+    sec_w = sum(w for _, w in sec_parts)
+    item = OUTAGE_V65["comm_budget_item"]
+    budget_kwh = sum(v for n, v in b["minimum_items"] if n.startswith(item[:2]))
+    budget_w = budget_kwh / 24 * 1000
+    n_ap = len(ctx["spec"]["wifi"]["aps"])
+    std = NETWORK["standard"]
+    s_misc = dict(zip(NETWORK_MISC_NAMES, std["misc"]))
+    shed = [(f"AP {n_ap} 台（PoE）", n_ap * std["ap_w"] / POE_EFF), ("有線用スイッチ", float(std["wired_sw"])),
+            ("ルーター（WAN1 光・WAN2）", float(s_misc[NETWORK_MISC_NAMES[0]])), ("ONU", float(s_misc["ONU"])),
+            ("5G/LTE ルーター（v6.5 で撤去）", float(s_misc["5G/LTE ルーター"]))]
+    avail = o["avail_kwh"]
+    rest = o["rest"]
+    hours_sec_ref = avail / (rest + sec_w * 24 / 1000) * 24
+    d_kwh = bs["rows"]["D"]["kwh"]
+    reserve_h = {rel: ((b["reserve_kwh"] - rel) * b["eff"] * b["temp_factor"] - b["emergency_fixed_kwh"]) / d_kwh * 24 for rel in (0.0, 2.1, 4.2)}
+    req = dict(OUTAGE_V65["req_h"])
+    hd = o["hours"]["D"]
+    return dict(req_h=req, hours_D=hd, ok=hd >= req["D"], margin_h=hd - req["D"], sec_parts=sec_parts, sec_w=sec_w, sec_kwh_day=sec_w * 24 / 1000,
+                budget_w=budget_w, budget_kwh=budget_kwh, fits=sec_w <= budget_w, shed=shed, shed_w=sum(w for _, w in shed),
+                hours_sec_ref=hours_sec_ref, reserve_h=reserve_h, withdrawn=list(OUTAGE_V65["withdrawn"]), avail_kwh=avail, d_kwh=d_kwh,
+                ups=dict(status="取り下げ", v63_required_wh=ups_sizing(ctx)["required_wh"], v63_recommended_wh=500,
+                         existing="spec wifi.rack.ups 1.5kVA（切替の瞬断用 15 分）は残す"))
 
 
 def _existing_utility() -> float:
@@ -1091,6 +1229,7 @@ def build_md(ctx, res, results, cmp, decomp=None) -> str:
     w = L.append
     w("# ライフラインの標準消費シミュレーション（住人 3 名・v6.1 本番・オール電化・v6.3 更新）\n")
     w("> `python3 src/lifeline_sim.py --write` で生成（手書きなし）。数字は `docs/lifeline/*.csv` と一致。単価・生活パターン・機器の消費電力は【仮定】（所在不定の標準仮定値）。要確認は 13 章（Q1〜Q6・Q8 は回答済み）。\n")
+    w("> v6.5 注記: 9 章の D′（通信込み 36h）・通信 UPS 2h・予備回線は取り下げ（停電時の通信継続の撤廃）。現行の判定と AI 管理モードは docs/lifeline_v65_ai_power.md（ブリーフ 72 章）。\n")
     w("## 1 前提\n")
     w("3 名の標準世帯（**大人 A・B はともに仕事なし＝平日も日中在宅（通勤・在宅勤務なし）**、子 C＝学齢）。ユーザー指示「大人二人は仕事してない想定」で仕様書 v6.2 の世帯（A 在宅勤務・B 通勤）を上書きした。"
       "ガスなし（オール電化）、上水（公共）・公共下水、**車なし（EV・洗車なし。カーポートは PV 架台を兼ねる）**、売電なし（逆潮流なし）。"

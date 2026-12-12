@@ -120,6 +120,8 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - v4.32: 館内 Wi-Fi の再計画（AP 16 台・上質な室は −55dBm 以上、水回りは −67dBm 程度に抑制。簡易モデルで RC の減衰誤差 ±5dB のため竣工時に実測調整）、有線 LAN 21 口・RC スリーブ SL-C・ラック配線、E-01 更新・E-07 新設、export に network 表・IFC の AP/LAN 口（ブリーフ40章。携帯電話の電波は抑えない）。
 - `export/`（v4.31〜）：既製ソフトで操作できるデータ形式。IFC4（`kawazanyo_IFC4.ifc`）、OBJ+MTL（zip）、Blender のマスター（`kawazanyo_master.blend`。CG の撮影用）、FBX、USDZ、`schedules.xlsx`＋`csv/`、`site.geojson`＋`site.kml`、3D DXF（`model_3d.dxf`）、`manifest.json`。開き方・座標・制限は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ39章。図面ではないため表紙の図面リスト・`index.json` には載せない。再生成: `python3 src/build.py --export-only`（`--no-blend` で .blend・FBX・USDZ を省く。マスターだけなら `--blend-only`。bpy が必要）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
+- `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
+- `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
 - docs/lifeline_graphs_v64.md・docs/lifeline/graphs/（PNG 6 枚）・docs/lifeline/v64_*.csv：使用用途別の年間・月別の消費と費用、生活費 D0 の内訳と (D−ライフライン)÷13、30〜50 年の資産計画への位置づけ（v6.4、src/lifeline_graphs.py が生成。ブリーフ 71 章）
 - ビューア: [`index.html`](index.html)。3D表示、断面表示、図面一覧、法規チェック表を見られます
 
@@ -131,6 +133,9 @@ python3 src/build.py --blend-only                 # GLB とマスター .blend�
 python3 src/build.py --export-only                # データ形式だけ再生成（--no-blend で .blend・FBX・USDZ を省く）
 python3 -m pytest tests/test_export.py -q          # 書き出しの読み戻し試験
 python3 src/lifeline_sim.py --write             # ライフラインの標準消費シミュレーション（docs/lifeline_consumption_v61.md と docs/lifeline/*.csv を再生成。決定的）
+python3 src/ap_plan.py --write                  # v6.5 AP 配置図（PNG 2 枚・CSV 2 本・md。決定的）
+python3 src/lifeline_v65.py --write             # v6.5 AI 管理モード・停電時の通信継続の撤廃（CSV 2 本・PNG・md。決定的）
+python3 -m pytest tests/test_v65.py -q          # v6.5 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:
@@ -172,7 +177,9 @@ python3 tests/test_site_generic.py  # v5.6 標準仮定敷地 S0・外構 4 系�
 - `src/shoot.py`（撮影。bpy 側は `src/shoot_blender.py`）・`src/master_build.py`・`src/blend_master.py`（マスター .blend の生成・版管理）・`src/shoot_compat.py`：マスターから CG を撮る（v4.33）
 - `src/render_cg.py`・`src/render_interior.py`・`src/render_zones.py`・`src/cg_blender.py`・`src/cg_interior.py`：CG の定義・材質・照明（旧スクリプトは引数互換のラッパー。`--legacy` が旧経路）
 - `src/render_rooms.py`：各階の天井視点（T1・T2）と各室の斜めカット 37 枚の計画・撮影・検査・シート（v4.34。定義は `data/interior_rooms.yaml`、試験は `tests/test_interior_rooms.py`）
-- `src/lifeline_sim.py`：v6.2〜v6.3 ライフラインの標準消費シミュレーション（v6.3: 内部発熱の補正・無給水デシカント加湿・停電 36h 基準・通信 UPS 2h・外部水栓の任意シナリオ。住人 3 名・30 分×代表日 48 日。電力・上下水・給湯・通信・費用・PV／蓄電の収支・停電への影響・感度。試験は `tests/test_lifeline_sim.py`）
+- `src/lifeline_sim.py`：v6.2〜v6.3 ライフラインの標準消費シミュレーション（v6.3: 内部発熱の補正・無給水デシカント加湿・停電 36h 基準・通信 UPS 2h・外部水栓の任意シナリオ。v6.5: AI 管理モードの追加シナリオ・停電時の通信継続の撤廃・S65。住人 3 名・30 分×代表日 48 日。電力・上下水・給湯・通信・費用・PV／蓄電の収支・停電への影響・感度。試験は `tests/test_lifeline_sim.py`）
+- `src/ap_plan.py`：v6.5 AP 配置図（E-08・E-09 の案。図面セット外）・壁越しの減衰チェック
+- `src/lifeline_v65.py`：v6.5 AI 管理モードの比較・停電時の通信継続の撤廃の文書とグラフ
 - `src/lifeline_graphs.py`：v6.4 ライフラインの使用用途別グラフ（matplotlib・日本語フォント IPA P ゴシック。試験は `tests/test_lifeline_graphs.py`）
 
 ## 注意
