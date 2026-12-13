@@ -62,10 +62,10 @@ def test_room_areas(h, rm):
     """要件の室面積（spec_v61 §3）。"""
     tg = {("1F", "リビング・ダイニング"): 15.86, ("1F", "キッチン"): 20.02, ("1F", "浴室"): 8.09, ("1F", "ジム"): 27.63,
           ("1F", "洗面・脱衣"): 6.39, ("1F", "ランドリー"): 7.02, ("2F", "シアター"): 22.47, ("2F", "機械室"): 10.79,
-          ("2F", "図書室"): 18.85, ("2F", "居室A"): 9.06, ("2F", "居室B"): 9.55, ("2F", "居室C"): 9.55, ("2F", "居室D"): 9.36}
+          ("2F", "図書室"): 18.85, ("2F", "居室A"): 9.06, ("2F", "居室B"): 9.55, ("2F", "居室C"): 9.55, ("2F", "居室D"): 14.405}       # v6.9: 居室D・主寝室は施主の微調整案で 4,300×3,350（9.36→14.405・9.75→14.405）
     for k, v in tg.items():
         assert abs(A(rm, *k) - v) <= 0.05, (k, A(rm, *k), v)
-    assert abs(A(rm, "1F", "主寝室") - 9.75) <= 0.05
+    assert abs(A(rm, "1F", "主寝室") - 14.405) <= 0.05
     assert abs(A(rm, "1F", "玄関ホール") - 6.36) <= 0.05
     assert 13.7 <= A(rm, "2F", "シアター") / 1.62 <= 14.3
     assert 16.8 <= A(rm, "1F", "ジム") / 1.62 <= 17.2        # 17 畳
@@ -93,7 +93,10 @@ def test_corridors_and_single_stair(h, rm):
                 x0, y0, x1, y1 = r.rect
                 w = min(x1 - x0, y1 - y0)
                 want = 1100 if (n == "廊下（北）" or (f == "1F" and n == "廊下（中央）")) else 1000
-                assert w == want, (f, n, w)
+                if n == "廊下（東）":
+                    assert w >= want, (f, n, w)          # v6.9: 廊下（東）は 1,550×1,550 の溜まり（≧1,000）
+                else:
+                    assert w == want, (f, n, w)
     assert len(h.stairs) == 1
     s = h.stairs[0]
     assert s.width == 1200 and s.landing_depth == 1650 and s.landing_depth >= s.width
@@ -173,7 +176,7 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) == 157      # v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）。 v6.6: N1（図書室の床の積載荷重）を追加（155→156）
+    assert len(rows) == 158      # v6.9: 157→158（トイレの位置・寝室の規模・開き戸の軌跡の干渉の 2 行を追加し、v6.8 の行は v6.8 のときだけ）。v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）。 v6.6: N1（図書室の床の積載荷重）を追加（155→156）
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
     assert sum(1 for x in rows if x["result"] == "要確認") == 44      # v6.6: N1 が要確認（43→44）

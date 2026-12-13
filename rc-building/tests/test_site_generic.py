@@ -101,7 +101,7 @@ def test_building_v61_vs_v56_snapshot():
 def test_legal_rows():
     """LEGAL は 156 行・不適合 0・要確認 44（v6.6: N1 を追加。v6.1 は 155 行・要確認 43。v5.6 は 155 行・要確認 42。v6.1 は廊下 1,000 の行が要確認に。v5.5 は 167 行・要確認 44）。"""
     rows = _get()["rows"]
-    assert len(rows) == 157   # v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）
+    assert len(rows) == 158   # v6.9: 新 2 行を追加し v6.8 の行を外す（157→158）。v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）
     assert sum(r["result"] == house_legal.NG for r in rows) == 0
     assert sum(r["result"] == house_legal.CHK for r in rows) == 44
     items = {r["item"]: r for r in rows}

@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461388.6163078705
+2461388.7134375
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461388.616608796
+2461388.713773148
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{7178842B-F0C2-46FF-A053-2E43319752C1}
+{B71C9167-8A98-4E7A-B490-B286287DD815}
   9
 $VERSIONGUID
   2
-{1751316F-8878-4DE6-8293-3EAA20876C0D}
+{FAAAE285-C1FD-4961-9CC7-0396F01D0DF2}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -9105,7 +9105,7 @@ AcDbText
  40
 2.0
   1
-9.8
+14.4
   7
 JP
  11
@@ -9137,7 +9137,7 @@ AcDbText
  40
 2.0
   1
-1.49
+2.20
   7
 JP
  11
@@ -9233,7 +9233,7 @@ AcDbText
  40
 2.0
   1
-3.54倍
+2.40倍
   7
 JP
  11
@@ -10355,7 +10355,7 @@ AcDbText
  40
 2.0
   1
-9.4
+14.4
   7
 JP
  11
@@ -10387,7 +10387,7 @@ AcDbText
  40
 2.0
   1
-1.43
+2.20
   7
 JP
  11
@@ -10483,7 +10483,7 @@ AcDbText
  40
 2.0
   1
-3.69倍
+2.40倍
   7
 JP
  11
@@ -11637,7 +11637,7 @@ AcDbText
  40
 2.0
   1
-9.8
+14.4
   7
 JP
  11
@@ -11733,7 +11733,7 @@ AcDbText
  40
 2.0
   1
-2.3m
+2.7m
   7
 JP
  11
@@ -11765,7 +11765,7 @@ AcDbText
  40
 2.0
   1
-0.20m²
+0.29m²
   7
 JP
  11
@@ -12887,7 +12887,7 @@ AcDbText
  40
 2.0
   1
-9.4
+14.4
   7
 JP
  11
@@ -12983,7 +12983,7 @@ AcDbText
  40
 2.0
   1
-2.3m
+2.7m
   7
 JP
  11
@@ -13015,7 +13015,7 @@ AcDbText
  40
 2.0
   1
-0.19m²
+0.29m²
   7
 JP
  11
@@ -17379,7 +17379,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:47:29.276790+00:00
+1.4.5 @ 2026-12-13T17:07:21.001979+00:00
   0
 VISUALSTYLE
   5
@@ -23941,7 +23941,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:47:55.757760+00:00
+1.4.5 @ 2026-12-13T17:07:50.205135+00:00
   0
 ENDSEC
   0

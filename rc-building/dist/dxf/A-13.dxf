@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461388.6163078705
+2461388.7134375
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461388.6166898147
+2461388.7138657407
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{796811C7-8963-4828-9718-0EDEE622E491}
+{DC1079F0-1678-4EDF-B4F2-734E1F90C328}
   9
 $VERSIONGUID
   2
-{6E5CFF05-E8F5-4E74-9806-FA64EC73B929}
+{0907B1E3-60D9-43C7-80CB-CF25536EC955}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -7717,7 +7717,7 @@ AcDbText
  40
 4.4
   1
-法規チェックリスト（3/6）
+法規チェックリスト（3/7）
   7
 JP
  11
@@ -11567,7 +11567,7 @@ AcDbText
  40
 2.1
   1
-床面積 9.8m² × 15.29% = 1.49m²（法定 1/7 = 1.39）
+床面積 14.4m² × 15.29% = 2.20m²（法定 1/7 = 2.06）
   7
 JP
  11
@@ -11631,7 +11631,7 @@ AcDbText
  40
 2.1
   1
-≧0.88・要確認 Q7）
+≧1.25・要確認 Q7）
   7
 JP
  11
@@ -12689,7 +12689,7 @@ AcDbText
  40
 2.1
   1
-床面積 9.4m² × 15.29% = 1.43m²（法定 1/7 = 1.34）
+床面積 14.4m² × 15.29% = 2.20m²（法定 1/7 = 2.06）
   7
 JP
  11
@@ -12971,7 +12971,7 @@ AcDbText
  40
 2.1
   1
-上限 3.0）。1F 北の窓は d2.0m・h≒6.0m → K≒1.67（主寝室は必要 ≧0.88）。住居系（6d/h−1.4）では 1F 北
+上限 3.0）。1F 北の窓は d2.0m・h≒6.0m → K≒1.67（主寝室は必要 ≧1.25）。住居系（6d/h−1.4）では 1F 北
   7
 JP
  11
@@ -17215,7 +17215,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:47:29.324451+00:00
+1.4.5 @ 2026-12-13T17:07:21.037789+00:00
   0
 VISUALSTYLE
   5
@@ -23777,7 +23777,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:48:02.496981+00:00
+1.4.5 @ 2026-12-13T17:07:58.057770+00:00
   0
 ENDSEC
   0

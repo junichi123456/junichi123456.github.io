@@ -217,7 +217,7 @@ def inspection_plan(h, number):
     rows += [[a, b, "450×450", "額縁なし・目地 3 の埋込型・マグネット式（H-7・H-8）" if a != "CH-3" else "UB 付属の天井点検口"] for a, b, c, d in ll["ceiling_hatches"]]
     y = sh.table(X, 277, [12, 24, 26, 63], rows, row_h=4.2, h=1.6)
     sh.text("PS（パイプスペース）・ヘッダー", (X, y - 4), 2.6, "A-TEXT", paper=True)
-    rows = [["ID", "室", "扉", "通す管"]] + [[a, b, "点検扉 1 枚 FL+60〜2,700・" + {"-x": "西", "+x": "東", "-y": "南", "+y": "北"}[d] + "向き", e] for a, b, c, d, e in ll["ps"]]
+    rows = [["ID", "室", "扉", "通す管"]] + [[a, b, ("点検扉 両開き（300＋300）FL+60〜2,700・" if (a == "DS-1" and h.layout_tag == "v6.9") else "点検扉 1 枚 FL+60〜2,700・") + {"-x": "西", "+x": "東", "-y": "南", "+y": "北"}[d] + "向き", e] for a, b, c, d, e in ll["ps"]]
     rows += [[x[0], "1F 収納（PS 東）" if x[1] == "1F" else "2F 収納（PS 東）", "FL+300〜900", x[3]] for x in ll["headers"]]
     y = sh.table(X, y - 7, [12, 24, 32, 55], rows, row_h=4.2, h=1.6)
     side_panel(sh, X, y - 3, [("t", "PS は LGS＋耐水 PB・EP で、上部の天井内も点検できる高さまで扉を設ける。家具として登録し、すき間・扉の軌跡・照明からの離隔を検査済み。"),

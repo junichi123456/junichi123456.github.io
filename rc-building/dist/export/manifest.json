@@ -1,21 +1,21 @@
 {
  "version": "v4.32",
- "total_bytes": 215891,
+ "total_bytes": 214478,
  "files": [
   {
    "file": "csv/rooms.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13755,
-   "sha256": "44f0366136a4a7204c0b72830ee1ddeeaba5fead405c8cc06ca29d45fa312523",
+   "size": 12484,
+   "sha256": "5f6f396b9f011e9267b3ef912c363436f92b7633f97b594c46e258f33ef1dce5",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "43 行"
+   "note": "39 行"
   },
   {
    "file": "csv/openings.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 6806,
-   "sha256": "5943d7b80c2cd9606b6941f7be0102634ec9f8a032557410290d036c5571f92a",
+   "size": 6828,
+   "sha256": "dd49dc7d146344dff82a8b2072cfa4a130bbaac0c926c2715efdf2f60017c0f2",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "45 行"
@@ -23,8 +23,8 @@
   {
    "file": "csv/fittings_schedule.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1622,
-   "sha256": "2d7e4300201c4fec0be2906c408c99132cbef5912fe8c0c150db298f4702dd06",
+   "size": 1628,
+   "sha256": "bfc2c6f3b2e1d1fac106c38dfda382cf6f0ca492b478b9114a6462b4bfc406c3",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "28 行"
@@ -32,11 +32,11 @@
   {
    "file": "csv/finishes.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13649,
-   "sha256": "c4e4348d59232b2f8e9c8264f55c3d8a1df56584d247eda5adb5cd9afb71431b",
+   "size": 12410,
+   "sha256": "5346842510c23e0a3c3f16e41329f70dbcd804b534115cadbbdc9c114b7b256b",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "42 行"
+   "note": "38 行"
   },
   {
    "file": "csv/equipment.csv",
@@ -59,8 +59,8 @@
   {
    "file": "csv/lights.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 20159,
-   "sha256": "334e0f26c0d131cf3f18d9ddc78f0ab635a309a043d1d58a2c49fbb6fdc0a540",
+   "size": 20092,
+   "sha256": "b5cf645de195b866402b0fd0b2a7cb36e899a7195a10847d38cb4bd2154adb8c",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "140 行"
@@ -68,20 +68,20 @@
   {
    "file": "csv/illuminance.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1971,
-   "sha256": "e99f4b46c0a04ecb73c26cc0f84fe2008f716fddf0b50fb764a04b59e6d64809",
+   "size": 1891,
+   "sha256": "b5aab8a78aa8d5749b5be9b8bb0441f94268f13186650ceb1877b0b9e43c9a5b",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "32 行"
+   "note": "30 行"
   },
   {
    "file": "csv/furniture.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 13901,
-   "sha256": "94615faab65ffe2518d0d706ae9933f5b6b0a7925e2e4ea62f1e8ea80ebeccf4",
+   "size": 14527,
+   "sha256": "4dc2a98140e271406f49e1799c9781c1b853f4e757bf6cd2ceec41c2c6eadf4e",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "59 行"
+   "note": "61 行"
   },
   {
    "file": "csv/wall_quantity.csv",
@@ -95,17 +95,17 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 49162,
-   "sha256": "6be7ced80f0d56fd9626ac109be8beb36b10f3481aa150422d5604bbca6a17ca",
+   "size": 49850,
+   "sha256": "5290a37334a75225dd4e589d10f7437f1496a10c321e08cfcd52405570de68de",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "157 行"
+   "note": "158 行"
   },
   {
    "file": "csv/network.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 4130,
-   "sha256": "beabdde76320443de10978fb16563070b81ef4dd805cda00c51dcd089485f986",
+   "size": 4151,
+   "sha256": "ec4ecfc9ea7a3029d6b52a28bb406bb045d6b83a02626bd88db20bf85bf3a8c7",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "42 行"
@@ -114,7 +114,7 @@
    "file": "csv/legend.csv",
    "format": "CSV(UTF-8 BOM)",
    "size": 1445,
-   "sha256": "f305503c7489ea33b9295568352d408f97071ba1379367c58122dbbeee79e187",
+   "sha256": "b621b00af1860f6b57c1edf1f38b6b2ff953e0b9051a9bfc1d14166590433e42",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "37 行"
@@ -122,8 +122,8 @@
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 84170,
-   "sha256": "65e5654fdb5d1a7f22e669dff74edebf0658e581e8998f101221a165cfc4712a",
+   "size": 84051,
+   "sha256": "42d3894ab64dcb1291849fc73668e70fd9be55f9ac05b48b5538b73610e94cbc",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
    "note": "13 シート"
@@ -145,6 +145,10 @@
   {
    "format": "3D DXF",
    "reason": "失敗: ValueError: No available triangulation engine!"
+  },
+  {
+   "format": "blend/FBX/USDZ",
+   "reason": "bpy の入った python が無い（.venv-bpy または BPY_PYTHON）"
   }
  ]
 }

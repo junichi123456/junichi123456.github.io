@@ -13,6 +13,7 @@ v5.5: 屋外蓄電池 OB-1 を 42kWh（2 台・カーポート東脇・架台 FG
 v6.1: 間取りを v6.0 スタディ W1（族 H1・壁芯 12.70×12.30m・延床 312.42m²）に本番化（src/layout_v61.py。v5.6 は docs/history/layout_v56.json）。
 v6.6: 図書室と未割当（2F 南西）を統合（src/layout_v66.py。v6.1〜v6.5 は layout_v61、House(root, layout="v6.1")）。
 v6.8: トイレを北端へ・通路（トイレ前）・居室のクローゼット（src/layout_v68.py）。
+v6.9: 主寝室・居室D の拡大・トイレを南東の RC 入隅へ・PS と収納の扉の是正（src/layout_v69.py）。
 v5.6: 敷地を標準仮定敷地 S0（所在不定・523.12m²）に置換し、外構を 4 系統（RC 壁 H2.2・3 台用ソーラーカーポート・門と塀・塀の外のゴミ収集庫）に簡素化。
       廃案要素（パーゴラ・菜園・貯留槽・透水舗装・目隠し壁・ボラード・植栽・道路・水路・がけ）は空の属性として残す（旧定義は docs/history/site_v55.json）。建物は v5.5 と同一。
 """
@@ -103,7 +104,7 @@ class House:
         self.floors = ["1F", "2F"]
         import importlib
         self.layout_tag = layout or self.spec["building"].get("layout", "v6.6")
-        LV = importlib.import_module({"v6.1": "layout_v61", "v6.6": "layout_v66", "v6.8": "layout_v68"}[self.layout_tag])   # 室・RC 線・開口・窓・LGS・機器の表（壁の生成より前に読む）
+        LV = importlib.import_module({"v6.1": "layout_v61", "v6.6": "layout_v66", "v6.8": "layout_v68", "v6.9": "layout_v69"}[self.layout_tag])   # 室・RC 線・開口・窓・LGS・機器の表（壁の生成より前に読む）
         self.LV = LV
         self.H = dict(b["story_heights"])
         self.fl = {"1F": b["fl_1f"]}
@@ -336,8 +337,8 @@ class House:
             dn = {}
             for d in doors:
                 u0, u1, kind, sw = d[:4]
-                ds.append((u0, u1, kind, sw if sw else 1, 0))
-                if len(d) > 4:
+                ds.append((u0, u1, kind, sw if sw else 1, d[5] if len(d) > 5 else 0))     # 6 番目＝蝶番（0＝u0、1＝u1。v6.9 の両開き）
+                if len(d) > 4 and d[4]:
                     dn[u0] = d[4]                      # 扉の名前（UB 折戸・点検扉・鋼製遮音・気密扉など）
             w = L(f, ax, c, a, b, ds, t=t)
             w.sound = snd

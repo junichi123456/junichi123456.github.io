@@ -166,7 +166,7 @@ def test_kitchen_open():
     assert {"stainless", "ceramic", "glass_clear"} <= set(props)
 
 
-N_ITEMS = 59
+N_ITEMS = 61      # v6.9: 59→61（ワードローブ 1MB-W1・D-W1 を追加。クローゼットの廃止の代替）
 
 
 def test_storage_v50():

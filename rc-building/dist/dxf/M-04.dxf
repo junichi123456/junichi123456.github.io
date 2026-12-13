@@ -493,7 +493,7 @@ $SKPOLY
   9
 $TDCREATE
  40
-2461388.6163194445
+2461388.713449074
   9
 $TDUCREATE
  40
@@ -501,7 +501,7 @@ $TDUCREATE
   9
 $TDUPDATE
  40
-2461388.617013889
+2461388.714224537
   9
 $TDUUPDATE
  40
@@ -933,11 +933,11 @@ $PSTYLEMODE
   9
 $FINGERPRINTGUID
   2
-{FE5AC54B-50D3-4588-9F4F-1441874EB5AF}
+{ACEDB3C8-C234-4481-8943-DE2049EE52AA}
   9
 $VERSIONGUID
   2
-{BC6B4199-2EF2-491F-AE13-7732BCD38BE0}
+{E85EF27A-D7C8-4CDB-B784-1E758D385054}
   9
 $EXTNAMES
 290
@@ -1327,9 +1327,9 @@ ISM
   0
 CLASS
   1
-LAYOUT
+ACDBPLACEHOLDER
   2
-AcDbLayout
+AcDbPlaceHolder
   3
 ObjectDBX Classes
  90
@@ -1343,9 +1343,9 @@ ObjectDBX Classes
   0
 CLASS
   1
-ACDBPLACEHOLDER
+LAYOUT
   2
-AcDbPlaceHolder
+AcDbLayout
   3
 ObjectDBX Classes
  90
@@ -8605,7 +8605,7 @@ AcDbText
  40
 1.9
   1
-27m³
+40m³
   7
 JP
  11
@@ -8637,7 +8637,7 @@ AcDbText
  40
 1.9
   1
-14m³/h
+20m³/h
   7
 JP
  11
@@ -8669,7 +8669,7 @@ AcDbText
  40
 1.9
   1
-1,446ppm
+1,114ppm
   7
 JP
  11
@@ -8701,7 +8701,7 @@ AcDbText
  40
 1.9
   1
-37m³/h（1.35回/h）
+37m³/h（0.91回/h）
   7
 JP
  11
@@ -9605,7 +9605,7 @@ AcDbText
  40
 1.9
   1
-26m³
+40m³
   7
 JP
  11
@@ -9637,7 +9637,7 @@ AcDbText
  40
 1.9
   1
-13m³/h
+20m³/h
   7
 JP
  11
@@ -9669,7 +9669,7 @@ AcDbText
  40
 1.9
   1
-1,488ppm
+1,114ppm
   7
 JP
  11
@@ -9701,7 +9701,7 @@ AcDbText
  40
 1.9
   1
-37m³/h（1.41回/h）
+37m³/h（0.91回/h）
   7
 JP
  11
@@ -9983,7 +9983,7 @@ AcDbText
  40
 2.1
   1
-寝室ごとに CO2 センサーで換気量を自動で増やす（需要制御）。必要量は1人 約37m³/h。増える換気は合計 約118m³/h で、全熱交換
+寝室ごとに CO2 センサーで換気量を自動で増やす（需要制御）。必要量は1人 約37m³/h。増える換気は合計 約104m³/h で、全熱交換
   7
 JP
  11
@@ -10015,7 +10015,7 @@ AcDbText
  40
 2.1
   1
-で回収するため冷暖房の増加は年 約248kWh
+で回収するため冷暖房の増加は年 約220kWh
   7
 JP
  11
@@ -11933,7 +11933,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:47:30.669403+00:00
+1.4.5 @ 2026-12-13T17:07:22.298383+00:00
   0
 VISUALSTYLE
   5
@@ -18495,7 +18495,7 @@ DictionaryVariables
 280
 0
   1
-1.4.5 @ 2026-12-13T14:48:30.773064+00:00
+1.4.5 @ 2026-12-13T17:08:29.240788+00:00
   0
 ENDSEC
   0

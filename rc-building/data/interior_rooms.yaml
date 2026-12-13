@@ -61,25 +61,21 @@ targets:
   R2-20_mech:    {floor: 2F, rooms: [機械室], anchor: [3000, 6000]}
 # 除外（v6.1 で更新）。理由つき。CG は撮り直さず stale（W1 の間取り。Blender・bpy が無い環境）
 excluded:
-  - {floor: 1F, name: トイレ（手洗い付）, reason: 幅 1,500×奥行 2,350 の小室で正面 1,500 が取れない（v6.8）}
-  - {floor: 2F, name: トイレ（手洗い付）, reason: 幅 1,500×奥行 2,350 の小室で正面 1,500 が取れない（v6.8）}
+  - {floor: 1F, name: トイレ（手洗い付）, reason: "幅 2,650×奥行 1,350 の小室で正面 1,500 が取れない（v6.9）"}
+  - {floor: 2F, name: トイレ（手洗い付）, reason: "幅 2,650×奥行 1,350 の小室で正面 1,500 が取れない（v6.9）"}
   - {floor: 1F, name: PS・DS, reason: パイプスペース（v5.0）}
   - {floor: 2F, name: PS・DS, reason: パイプスペース（v5.0）}
   - {floor: 1F, name: 収納（脱衣）, reason: 物入れ（v6.1 新設・未撮影）}
   - {floor: 1F, name: 収納（ホール）, reason: 物入れ（v6.1 新設・未撮影）}
   - {floor: 1F, name: 収納（PS 東）, reason: 幅 500 の物入れ（v6.1 新設・未撮影）}
   - {floor: 2F, name: 収納（PS 東）（2F）, reason: 幅 500 の物入れ（v6.1 新設・未撮影）}
-  - {floor: 1F, name: 通路（トイレ前）, reason: 幅 900×長さ 1,450 の通路（v6.8 新設・未撮影）}
-  - {floor: 2F, name: 通路（トイレ前）, reason: 幅 900×長さ 1,450 の通路（v6.8 新設・未撮影）}
-  - {floor: 1F, name: 収納（主寝室）, reason: 奥行 700 のクローゼット（v6.8 新設・未撮影）}
-  - {floor: 2F, name: 収納（居室D）, reason: 奥行 800 のクローゼット（v6.8 新設・未撮影）}
   - {floor: 2F, name: 機材収納（シアター）, reason: AV 機材収納（v5.1 新設・未撮影）}
   - {floor: 1F, name: 廊下（中央）, reason: 幅 1,100 の廊下は R1-15 のカットが代表（v5.0）}
-  - {floor: 1F, name: 廊下（東）, reason: 幅 1,000 の廊下（v6.1 新設・未撮影）}
+  - {floor: 1F, name: 廊下（東）, reason: "1,550×1,550 の溜まり（v6.9・未撮影）"}
   - {floor: 2F, name: 廊下（中央）, reason: 幅 1,000 の廊下（v6.1・未撮影）}
   - {floor: 2F, name: 廊下（西）, reason: 幅 1,000×長さ 5,200 の廊下で、離隔 400 と角度 25〜65° のもとでは正面 1,500 が取れない（v6.1）}
   - {floor: 2F, name: 廊下（北西）, reason: 幅 1,000 の廊下（v5.0 新設・未撮影）}
-  - {floor: 2F, name: 廊下（東）, reason: 幅 1,000 の廊下（v5.0 新設・未撮影）}
+  - {floor: 2F, name: 廊下（東）, reason: "1,550×1,550 の溜まり（v6.9・未撮影）"}
   - {floor: 2F, name: ホール（2F）, reason: 小さなホール（v5.0 新設・未撮影）}
   - {floor: 2F, name: 階段, reason: 吹抜けの階段（v5.1・未撮影）}
 # 個別上書き（--plan で保持）。例: R1-01_ld: {x: 3000, y: 3000, yaw: 45, exposure: -1.0, exp_note: "…"}
@@ -95,11 +91,11 @@ cuts:
   R1-11_laundry: {"kind": "R", "floor": "1F", "room": "ランドリー", "area": 7.0, "theater": false, "corner": "SE", "x": 4600, "y": 7875, "yaw": 205.0, "inset": 0, "lens": 24, "front_mm": 1597, "clearance_mm": 700, "nearest": "door", "windows": ["AW-14"], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [100, 7200, 5300, 8550], "slug": "laundry", "same_z": ["Z1-13"]}
   R1-13_wash: {"kind": "R", "floor": "1F", "room": "洗面・脱衣", "area": 6.4, "theater": false, "corner": "SW", "x": 4200, "y": 9350, "yaw": 65.0, "inset": 0, "lens": 24, "front_mm": 2603, "clearance_mm": 700, "nearest": "partition", "windows": [], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [3500, 8650, 5300, 12200], "slug": "wash", "same_z": []}
   R1-14_bath: {"kind": "R", "floor": "1F", "room": "浴室", "area": 8.1, "theater": false, "corner": "SW", "x": 800, "y": 10450, "yaw": 28.9, "inset": 0, "lens": 24, "front_mm": 2971, "clearance_mm": 700, "nearest": "wall", "windows": [], "wall_angle": 28.9, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [100, 9750, 3400, 12200], "slug": "bath", "same_z": []}
-  R1-15_corr1: {"kind": "R", "floor": "1F", "room": "廊下（北）", "area": 2.9, "theater": false, "corner": "戸口", "x": 5850, "y": 7750, "yaw": 335, "inset": 0, "lens": 22, "front_mm": 2483, "clearance_mm": 425, "nearest": "door", "windows": [], "alt": "4 隅（壁から 700 内側）はいずれも離隔 400mm・正面 1,500mm を満たさない（SW・SE・NE・NW）ため、戸口（WD-3@x5400y7750）から室内へ 450mm 入った位置に立ち戸を開け、22mm（水平 79°）を例外として許可。正面の壁まで 2483mm", "open_doors": {"x5400y7750": 1.0}, "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [5500, 7200, 8100, 8300], "slug": "corr1", "same_z": ["Z1-23"]}
-  R1-17_master1: {"kind": "R", "floor": "1F", "room": "主寝室", "area": 9.8, "theater": false, "corner": "SW", "x": 10800, "y": 9000, "yaw": 65.0, "inset": 0, "lens": 24, "front_mm": 3531, "clearance_mm": 725, "nearest": "door", "windows": ["AW-1"], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [10100, 8300, 12600, 12200], "slug": "master1", "same_z": ["Z1-33"]}
+  R1-15_corr1: {"kind": "R", "floor": "1F", "room": "廊下（北）", "area": 2.9, "theater": false, "corner": "戸口", "x": 5850, "y": 7750, "yaw": 335, "inset": 0, "lens": 22, "front_mm": 2483, "clearance_mm": 425, "nearest": "door", "windows": [], "alt": "4 隅（壁から 700 内側）はいずれも離隔 400mm・正面 1,500mm を満たさない（SW・SE・NE・NW）ため、戸口（WD-2@x5400y7750）から室内へ 450mm 入った位置に立ち戸を開け、22mm（水平 79°）を例外として許可。正面の壁まで 2483mm", "open_doors": {"x5400y7750": 1.0}, "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [5500, 7200, 8100, 8300], "slug": "corr1", "same_z": ["Z1-23"]}
+  R1-17_master1: {"kind": "R", "floor": "1F", "room": "主寝室", "area": 14.4, "theater": false, "corner": "SW", "x": 9000, "y": 9550, "yaw": 33.9, "inset": 0, "lens": 26, "front_mm": 4338, "clearance_mm": 461, "nearest": "1MB-W1", "windows": ["AW-1"], "wall_angle": 33.9, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [8300, 8850, 12600, 12200], "slug": "master1", "same_z": ["Z1-33"]}
   R2-01_roomB: {"kind": "R", "floor": "2F", "room": "居室B", "area": 9.6, "theater": false, "corner": "SW", "x": 800, "y": 9000, "yaw": 65.0, "inset": 0, "lens": 24, "front_mm": 3531, "clearance_mm": 700, "nearest": "wall", "windows": ["AW-4"], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [100, 8300, 2550, 12200], "slug": "roomB", "same_z": ["Z2-13"]}
   R2-02_roomC: {"kind": "R", "floor": "2F", "room": "居室C", "area": 9.6, "theater": false, "corner": "SW", "x": 3550, "y": 9000, "yaw": 65.0, "inset": 0, "lens": 24, "front_mm": 3531, "clearance_mm": 700, "nearest": "partition", "windows": ["AW-5"], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [2850, 8300, 5300, 12200], "slug": "roomC", "same_z": ["Z2-33"]}
-  R2-04_roomD: {"kind": "R", "floor": "2F", "room": "居室D", "area": 9.4, "theater": false, "corner": "SW", "x": 10900, "y": 9000, "yaw": 65.0, "inset": 0, "lens": 24, "front_mm": 3531, "clearance_mm": 725, "nearest": "door", "windows": ["AW-6"], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [10200, 8300, 12600, 12200], "slug": "roomD", "same_z": []}
+  R2-04_roomD: {"kind": "R", "floor": "2F", "room": "居室D", "area": 14.4, "theater": false, "corner": "SW", "x": 9000, "y": 9550, "yaw": 33.9, "inset": 0, "lens": 26, "front_mm": 4338, "clearance_mm": 461, "nearest": "D-W1", "windows": ["AW-6"], "wall_angle": 33.9, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [8300, 8850, 12600, 12200], "slug": "roomD", "same_z": []}
   R2-05_roomA: {"kind": "R", "floor": "2F", "room": "居室A", "area": 9.1, "theater": false, "corner": "NE", "x": 7300, "y": 3025, "yaw": 243.7, "inset": 0, "lens": 24, "front_mm": 3263, "clearance_mm": 700, "nearest": "partition", "windows": ["AW-3"], "wall_angle": 26.3, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [5500, 100, 8000, 3725], "slug": "roomA", "same_z": []}
   R2-07_theater: {"kind": "R", "floor": "2F", "room": "シアター", "area": 22.5, "theater": true, "corner": "SW", "x": 9000, "y": 800, "yaw": 52.8, "inset": 0, "lens": 26, "front_mm": 5679, "clearance_mm": 612, "nearest": "TH-S", "windows": [], "wall_angle": 37.2, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [8300, 100, 12600, 5325], "slug": "theater", "exposure": 0.5, "same_z": ["Z2-31"]}
   R2-08_ante: {"kind": "R", "floor": "2F", "room": "前室（音響ロック）", "area": 3.6, "theater": false, "corner": "SW", "x": 9000, "y": 6125, "yaw": 25.0, "inset": 0, "lens": 24, "front_mm": 1765, "clearance_mm": 700, "nearest": "wall", "windows": [], "wall_angle": 25.0, "direct": false, "sun_windows": [], "screens_down": [], "blackout_raised": [], "rect": [8300, 5425, 10600, 7000], "slug": "ante", "same_z": ["Z2-32"]}

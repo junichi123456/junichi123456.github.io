@@ -16,6 +16,8 @@ SL_C10_V66 = {"id": "SL-C10", "floor": "2F", "wall": "X3", "xy": [8200, 11500], 
 
 def restore_v66(spec):
     """spec（deepcopy 済み）の v6.8 で変えた値を v6.6 に戻す。history_v65 も使う。"""
+    from history_v68 import restore_v68
+    spec = restore_v68(spec)                     # v6.9 の変更（AP・SL-C7・LAN-D・CH-3 ほか）を v6.8＝v6.6 の値へ
     ll = spec["long_life"]
     ll["floor_hatches"] = [list(LL_V66["FH-3"]) if x[0] == "FH-3" else x for x in ll["floor_hatches"]]
     ll["ps"] = [list(LL_V66["PS-T"]) if x[0] == "PS-T" else x for x in ll["ps"]]
