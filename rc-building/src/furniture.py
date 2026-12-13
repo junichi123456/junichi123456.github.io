@@ -124,8 +124,10 @@ def items(h):
     add("J-M1", "1F", "ジム", "鏡（突っ張り枠・飛散防止フィルム。北のふかし面・W2,800）", "mirror", tuple(h.spec["gym_layout"]["mirror"]), 2000, "mirror", z0=FL["1F"] + 300, base="frame", stack=True)
     add("J-K1", "1F", "ジム", "測定コーナーのカウンター（体組成計は床、血圧計は天板。東壁・窓 AW-15 の下）", "cabinet", tuple(h.spec["gym_layout"]["counter"]), 900, "case_ash")
     # ---- 水回り・PS・DS
-    add("T1-W", "1F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (9200, 9450, 9700, 9950), 800, "ceramic", base="none")
-    add("T1-H", "1F", "トイレ（手洗い付）", "手洗いカウンター（一体成形・浮かせ）", "counter_float", (9400, 10250, 9700, 10850), 850, "solid_surface", base="float650")
+    _v68 = getattr(h, "layout_tag", "v6.6") == "v6.8"       # v6.8: トイレを北端へ（便器は北の外壁に背、手洗いは西の RC 面）
+    _TW, _TH = ((8950, 11700, 9450, 12200), (8300, 10500, 8600, 11100)) if _v68 else ((9200, 9450, 9700, 9950), (9400, 10250, 9700, 10850))
+    add("T1-W", "1F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", _TW, 800, "ceramic", base="none")
+    add("T1-H", "1F", "トイレ（手洗い付）", "手洗いカウンター（一体成形・浮かせ）", "counter_float", _TH, 850, "solid_surface", base="float650")
     for pid, room, rect, front, note in h.spec["long_life"]["ps"]:
         for fl in (("1F", "2F") if pid in ("DS-1", "PS-T") else ("1F",)):
             if pid == "PS-M":
@@ -172,8 +174,8 @@ def items(h):
         if e[1] == "機械室" and e[5] == 0:
             add(e[0], "2F", "機械室", e[2][:30], "machine", tuple(e[3]), e[4], "machine", base="none", stack=True)
     add("D2-DK", "2F", "ホール（2F）", "掃除ロボットのドック（2階。DS-1 の給排水から直結）", "dock", (6300, 4425, 6750, 4825), 600, "appliance_white", base="none")
-    add("T3-W", "2F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", (9200, 9450, 9700, 9950), 800, "ceramic", base="none")
-    add("T3-H", "2F", "トイレ（手洗い付）", "手洗いカウンター（浮かせ）", "counter_float", (9400, 10250, 9700, 10850), 850, "solid_surface", base="float650")
+    add("T3-W", "2F", "トイレ（手洗い付）", "タンク式便器（フチなし）", "toilet", _TW, 800, "ceramic", base="none")
+    add("T3-H", "2F", "トイレ（手洗い付）", "手洗いカウンター（浮かせ）", "counter_float", _TH, 850, "solid_surface", base="float650")
     # ---- 切替: 座る家具をまとめて外す（シアターのソファ・図書室のベンチ・玄関ベンチ）
     if not sp.get("optional_seating", True):
         out = [i for i in out if not i.seat]

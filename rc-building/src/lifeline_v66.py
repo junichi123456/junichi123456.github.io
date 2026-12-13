@@ -19,6 +19,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import ap_plan as AP  # noqa: E402
 import history_v65 as H65  # noqa: E402
+import history_v66 as H66  # noqa: E402
 import lifeline_sim as LS  # noqa: E402
 
 KEYS = ("P66", "S66", "AL66", "AM66", "AH66")
@@ -30,7 +31,7 @@ HOUSE_V66 = "v6.6 統合・AP 14 台"
 
 
 def compute() -> dict:
-    ctx = LS.context()                      # v6.6（spec.yaml・間取り layout_v66・AP 14 台）
+    ctx = H66.context()                     # v6.6（凍結。v6.8 以降の間取り変更の影響を受けない）
     ctx65 = H65.context()                   # v6.5（凍結）
     R = {k: LS.simulate(k, ctx) for k in KEYS}
     R65 = {k: LS.simulate(k, ctx65) for k in ("S", "S65")}

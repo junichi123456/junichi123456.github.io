@@ -15,7 +15,7 @@ import math
 from shapely.geometry import LineString, Point, box as sbox
 from shapely.ops import unary_union
 
-CODE = {"リビング・ダイニング": "LDK", "キッチン": "KIT", "玄関土間": "GEN", "階段": "STR", "ホール": "HAL",
+CODE = {"収納（主寝室）": "MBS", "収納（居室D）": "DCL", "通路（トイレ前）": "CTP", "リビング・ダイニング": "LDK", "キッチン": "KIT", "玄関土間": "GEN", "階段": "STR", "ホール": "HAL",
         "ジム": "GYM", "ランドリー・室内干し": "LDY", "ファミリークローゼット": "FCL", "洗面・脱衣": "WSH", "脱衣所": "WSH", "書庫": "ARC", "浴室": "BTH", "シャワー": "SHW", "居室": "RM",
         "WIC（主寝室）": "MWC", "WIC": "WIC", "シアター": "THR", "前室（音響ロック）": "ANT", "図書室": "LIB", "主寝室": "MBR", "廊下": "COR", "廊下（北東）": "CRE", "トイレ（手洗い付）": "TLH",
         "トイレ": "TLT", "機械室": "MCH",

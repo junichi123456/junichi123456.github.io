@@ -1,4 +1,4 @@
-"""v6.5 の状態（間取り layout_v61・AP 15 台）を再現する。v6.6 以降に v6.2〜v6.5 の生成物を同じバイト列で再生成し、その版の値を試験するため。"""
+"""v6.5 の状態（間取り layout_v61・AP 15 台）を再現する。v6.8: long_life・SL-C10 等も v6.6（＝v6.5）の値に戻す。v6.6 以降に v6.2〜v6.5 の生成物を同じバイト列で再生成し、その版の値を試験するため。"""
 import copy, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
@@ -27,6 +27,8 @@ APS_V65 = [  # spec.yaml wifi.aps（v6.5・e47890d）の 15 行をそのまま�
 def house(root=None):
     h = House(Path(root) if root else ROOT, layout="v6.1")
     h.spec = copy.deepcopy(h.spec)
+    from history_v66 import restore_v66
+    h.spec = restore_v66(h.spec)
     h.spec["wifi"]["aps"] = copy.deepcopy(APS_V65)
     h.hist = "v6.5"
     return h

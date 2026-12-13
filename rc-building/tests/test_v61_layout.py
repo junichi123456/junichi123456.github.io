@@ -173,7 +173,7 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) == 156      # v6.6: N1（図書室の床の積載荷重）を追加（155→156）
+    assert len(rows) == 157      # v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）。 v6.6: N1（図書室の床の積載荷重）を追加（155→156）
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
     assert sum(1 for x in rows if x["result"] == "要確認") == 44      # v6.6: N1 が要確認（43→44）

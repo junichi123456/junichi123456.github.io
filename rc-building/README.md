@@ -15,7 +15,9 @@
 
 ![3Dモデル](docs/preview_3d.png)
 
-## 間取り（v6.6: 図書室の統合・v6.1: v6.0 スタディ W1 の本番化・壁芯 12.70×12.30m）
+## 間取り（v6.8: トイレを奥へ・クローゼット・v6.6: 図書室の統合・v6.1: v6.0 スタディ W1 の本番化・壁芯 12.70×12.30m）
+**v6.8** はトイレ（手洗い付）を東列の北端（奥）へ移し（1F・2F とも 1,500×2,350＝**3.525m²**・便器は北の外壁 RC に背）、手前に通路（トイレ前）900×1,450 と、主寝室・居室D の入口脇のクローゼット（収納（主寝室）**1.02m²**・収納（居室D）**1.16m²**）を置きました。収納（トイレ北）は 1F・2F とも撤去し、遮音二重壁の中空は GW 充填の D-60（t300／t400）にして抹消、PS-T は北西の RC 入隅へ移設（SL-P15・SF-3 新設）、FH-3 はトイレの床へ。余剰スペースは 9m² 単位で集計し 1F・2F・計とも **0 単位＋0.00m²**。居室・RC・延床・偏心率・壁量・ライフライン S66・finance は不変。**3D・CG・IFC は再生成できず stale。** v6.7 案は却下のため欠番。実装は `src/layout_v68.py`（v6.6 は `layout_v66.py`、凍結文脈は `src/history_v66.py`）。
+
 **v6.6** は 2F の図書室と東に接する未割当（2F 南西）を 1 室の図書室に統合しました（**18.85m²（11.64 畳）**。撤去したのは非耐力の LGS D-50 だけで RC は触らず、延床・建蔽・容積・偏心率・壁量は不変）。AP は AP2-1・AP2-2 を AP2-1 に統合して **14 台**（1F 7・2F 7）。標準運用は AR（ルール運用）に切替え、新しい標準 **S66** のライフライン計は **566,209 円/年**・(D−計)÷13 は **233,369 円/月**（AI 管理は参考の将来オプション）。LEGAL 156 行・不適合 0・要確認 44。3D・CG は環境の制約で再生成できず stale（ブリーフ 73 章。v6.1〜v6.5 の間取りは `src/layout_v61.py`・`House(root, layout="v6.1")`）。
 
 **v6.1** は v6.0 スタディの W1 を本番にしました（壁芯 **12.70×12.30m**・延床 **312.42m²**（v5.6 比 −72.51）・建築面積 170.57m²・建ぺい率 37.04%・容積率 67.84%）。LD 15.86／キッチン 20.02／ジム 27.63（17 畳）／シアター 22.47／機械室 10.79。偏心率 最大 0.1002（1F X。偏心対策で LDK 南窓 2,100→1,800・ジム南高窓 2,000→1,500 に縮小）、壁率 17.99〜29.06、UA 0.2483（熱橋込み）、ηAC 0.842、BEI 0.3670。S0 は **17.19×26.79m＝460.52m²**。S0 の X は 30,986 万円（v5.6 35,792）、30 年総額 41,909 万円。LEGAL 155 行・不適合 0・要確認 43。実装は [`src/layout_v61.py`](src/layout_v61.py)（RC_LINES・PIT_CELLS）、v5.6 の定義は `docs/history/layout_v56.json`。詳細はブリーフ 68 章。
@@ -143,6 +145,7 @@ python3 src/ap_plan.py --write [--tag v66]       # v6.6 AP 配置図（14 台。
 python3 src/lifeline_v66.py --write             # v6.6 新しい標準 S66（CSV 4 本・グラフ 6 枚・md。決定的）
 python3 src/lifeline_graphs.py --write --tag v66   # v6.6 のグラフ（lifeline_v66.py が内部で呼ぶ）
 python3 -m pytest tests/test_v66.py -q          # v6.6 の試験
+python3 -m pytest tests/test_v68.py -q          # v6.8 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

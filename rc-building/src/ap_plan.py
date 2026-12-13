@@ -27,6 +27,7 @@ import wiring as WR  # noqa: E402
 from cadlib import Sheet, render  # noqa: E402
 from house import House  # noqa: E402
 import history_v65 as H65  # noqa: E402
+import history_v66 as H66  # noqa: E402
 from house_sheets import frame, grid, legend, plan_projection, room_labels, stair_marks  # noqa: E402
 from sheetlib import T, door_symbol, emit, side_panel, window_symbol  # noqa: E402
 
@@ -63,7 +64,7 @@ def _fmt_hours(wins) -> str:
 
 TAGS = {
     "v65": dict(files="v65", md="network_ap_plan_v65.md", house=lambda: H65.house(), rules="v65"),
-    "v66": dict(files="v66", md="network_ap_plan_v66.md", house=lambda: House(ROOT), rules="v66"),
+    "v66": dict(files="v66", md="network_ap_plan_v66.md", house=lambda: H66.house(), rules="v66"),
 }
 
 

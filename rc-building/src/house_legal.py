@@ -214,6 +214,47 @@ def _rect_gap(a, b):
     return _b(*a.rect).distance(_b(*b.rect))
 
 
+def _wall_poly(w):
+    """壁の平面の矩形（c±t/2 × a..b）。"""
+    return sbox(w.c - w.t / 2, w.a, w.c + w.t / 2, w.b) if w.axis == "y" else sbox(w.a, w.c - w.t / 2, w.b, w.c + w.t / 2)
+
+
+def _units(area, unit):
+    import math
+    n = math.floor(area / unit + 1e-9)
+    return dict(area=area, units=n, rem=area - unit * n, frac=area / unit)
+
+
+def space_v68(h, unit=9.0):
+    """v6.8 余剰スペース: 対象帯（東列北 x8,300〜12,600・y8,300〜12,200）の「室でも LGS でもない面積」と 9m² 単位の集計。
+    gaps_all は建物内法から室と全ての壁（cat != insul）を引いた参考値（対象外）。"""
+    from shapely.ops import unary_union
+    bands = {f: (8300, 8300, 12600, 12200) for f in h.floors}
+    gaps, gaps_all, rects = {}, {}, {}
+    for f in h.floors:
+        rooms = [sbox(*r.rect) for r in h.rooms if r.floor == f]
+        lgs = [_wall_poly(w) for w in h.walls if w.floor == f and w.mat == "lgs"]
+        g = sbox(*bands[f]).difference(unary_union(rooms + lgs))
+        gaps[f] = (g.area / 1e6, [tuple(round(v) for v in p.bounds) for p in getattr(g, "geoms", [g]) if not p.is_empty])
+        allw = [_wall_poly(w) for w in h.walls if w.floor == f and w.cat != "insul"]
+        ga = sbox(100, 100, 12600, 12200).difference(unary_union(rooms + allw))
+        gaps_all[f] = (ga.area / 1e6, [tuple(round(v) for v in p.bounds) for p in getattr(ga, "geoms", [ga]) if not p.is_empty])
+    surplus9, ref9 = {}, {}
+    for f in h.floors:
+        un = sum(r.area for r in h.rooms if r.floor == f and "未割当" in r.name)
+        surplus9[f] = _units(un + gaps[f][0], unit)
+        ref9[f] = _units(gaps_all[f][0], unit)
+    surplus9["計"] = _units(sum(v["area"] for v in surplus9.values()), unit)
+    ref9["計"] = _units(sum(v["area"] for v in ref9.values()), unit)
+    toil = {}
+    for f in h.floors:
+        t = next((r for r in h.rooms if r.floor == f and r.name.startswith("トイレ")), None)
+        bd = next((r for r in h.rooms if r.floor == f and r.name in ("主寝室", "居室D")), None)
+        if t and bd:
+            toil[f] = dict(rect=t.rect, area=t.area, y1=t.rect[3], dist=_rect_gap(t, bd))
+    return dict(band=bands, gaps=gaps, gaps_all=gaps_all, surplus9=surplus9, ref9=ref9, toilets=toil)
+
+
 def _v50_rows(h, add, se, ecc):
     """v5.0 施主要件の行（すべて実測値で判定。仕様 §11.3）。"""
     import kitchen_open as KO_
@@ -282,8 +323,52 @@ def _v50_rows(h, add, se, ecc):
     add("ブリーフ", "偏心率 各階各方向 ≦0.13", "施主要件（v5.0）", "0.13 以下", "・".join(f"{f[0]}{n[0]} {v['ecc']:.3f}" for (f, n), v in se["stories"].items()) + f"（最大 {ecc:.3f}）", judge(ecc <= 0.13))
     tb_ = PF_.envelope_tb(h)
     add("ブリーフ", "UA ＜0.26（熱橋込み）", "施主要件（v5.0）", "UA 0.26 未満（外断熱 125＝U_wall 0.18 が必要。100 では 0.261）", f"UA {tb_['env']['UA']:.4f}・熱橋込み UA {tb_['UA_tb']:.4f}", judge(tb_["UA_tb"] < 0.26))
-    add("ブリーフ", "余剰面積（25m² 刻み＋端数）", "施主指示（v4.46）・仕様 v5.0", "未割当の室の面積合計を階別に 25m² 単位＋端数で示す（参考。要確認なし）",
-        "・".join(f"{k} {v['area']:.2f}m²＝{v['units']} 単位＋{v['rem']:.2f}m²" for k, v in sp_.items()), OK)
+    sv = space_v68(h)
+    s9 = sv["surplus9"]
+    add("ブリーフ", "余剰面積（25m² 刻み＋端数）", "施主指示（v4.46）・仕様 v5.0", "未割当の室の面積合計を階別に 25m² 単位＋端数で示す（参考。要確認なし）。v6.8: 9m² 単位も併記",
+        "・".join(f"{k} {v['area']:.2f}m²＝{v['units']} 単位＋{v['rem']:.2f}m²" for k, v in sp_.items())
+        + "／9m² 単位: " + "・".join(f"{k} {v['area']:.2f}m²＝{v['units']} 単位＋{v['rem']:.2f}m²" for k, v in s9.items()), OK)
+    if getattr(h, "layout_tag", "") == "v6.8":
+        tl = [r for r in h.rooms if r.name.startswith("トイレ")]
+        th_ = {r.floor: r for r in tl}
+        mbd = {"1F": "主寝室", "2F": "居室D"}
+        walls_of = lambda r: [w for w in h.walls if w.floor == r.floor and w.mat == "lgs"]
+        cl = []
+        for r in h.rooms:
+            if not r.name.startswith("収納"):
+                continue
+            t = th_.get(r.floor)
+            if t and _rect_gap(r, t) <= 150:
+                cl.append((r, t))
+        def _door_ok(r):
+            bd = next(x for x in h.rooms if x.floor == r.floor and x.name == mbd[r.floor])
+            ok = True
+            for w in walls_of(r):
+                for op in w.openings:
+                    op_p = (sbox(w.c - w.t / 2, op.u0, w.c + w.t / 2, op.u1) if w.axis == "y" else sbox(op.u0, w.c - w.t / 2, op.u1, w.c + w.t / 2)).buffer(1)
+                    if op_p.intersects(sbox(*r.rect)) and not op_p.intersects(sbox(*bd.rect)):
+                        ok = False                                 # 収納に入る扉は寝室との間の壁だけ
+            return ok
+        def _not_behind(r, t):
+            return r.rect[3] <= t.rect[1]                         # 収納は便器の背面（北）・側面（東）に回り込まない＝トイレの南端より手前（廊下側）
+        t1_, t2_ = th_["1F"], th_["2F"]
+        ok_cl = all(_door_ok(r) and _not_behind(r, t) for r, t in cl) and {r.name for r, _ in cl} <= {"収納（主寝室）", "収納（居室D）"}
+        mb = next(r for r in h.rooms if r.floor == "1F" and r.name == "主寝室")
+        rd = next(r for r in h.rooms if r.floor == "2F" and r.name == "居室D")
+        cm = {r.name: r for r in h.rooms}
+        tp = sv["toilets"]
+        add("ブリーフ", "トイレの位置・隣接居室の収納（v6.8）", "施主指示（v6.7 依頼・v6.7 案の却下）",
+            "トイレ裏の収納を撤去し、トイレを奥（北端）へ。収納は隣接居室の入口脇に居室側から開く。トイレ↔居室の中空は抹消し、トイレ↔寝室は 250 超を保つ。トイレ・主寝室・居室D の面積と RC は変えない",
+            f"トイレ 1F・2F ({t1_.rect[0]:,}〜{t1_.rect[2]:,}, {t1_.rect[1]:,}〜{t1_.rect[3]:,}) {t1_.area + 1e-9:.2f}m²（北の外壁に便器の背・PS-T は北西の RC 入隅）。通路（トイレ前）900×1,450。"
+            f"収納（主寝室）{cm['収納（主寝室）'].area + 1e-9:.2f}m²（W1,450×D700・引違い W1,250）・収納（居室D）{cm['収納（居室D）'].area + 1e-9:.2f}m²（D800）。撤去: 収納（トイレ北）1F・2F 各 1.75m²。"
+            f"トイレ↔寝室 1F {tp['1F']['dist']:.0f}・2F {tp['2F']['dist']:.0f}mm（D-60 t300/t400、中空なし）。帯の非室面積 1F {sv['gaps']['1F'][0]:.2f}・2F {sv['gaps']['2F'][0]:.2f}m²（v6.6 は 0.78・1.17）",
+            judge(not any(r.name.startswith("収納（トイレ北）") for r in h.rooms)
+                  and t1_.rect[3] == 12200 and t2_.rect[3] == 12200 and t1_.rect == t2_.rect
+                  and ok_cl
+                  and all(sv["gaps"][f][0] < 0.005 for f in h.floors)
+                  and 3.5 <= t1_.area <= 3.8 and 3.5 <= t2_.area <= 3.8
+                  and abs(mb.area - 9.75) <= 0.005 and abs(rd.area - 9.36) <= 0.005
+                  and tp["1F"]["dist"] > 250 and tp["2F"]["dist"] > 250))
     # ---- v6.1 室面積（9 室の目標。±0.1 畳）
     order = ("リビング・ダイニング", "キッチン", "浴室", "主寝室", "ジム", "玄関ホール", "洗面・脱衣", "ランドリー", "シアター")
     rows52, bad52 = [], []

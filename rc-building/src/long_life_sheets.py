@@ -217,8 +217,8 @@ def inspection_plan(h, number):
     rows += [[a, b, "450×450", "額縁なし・目地 3 の埋込型・マグネット式（H-7・H-8）" if a != "CH-3" else "UB 付属の天井点検口"] for a, b, c, d in ll["ceiling_hatches"]]
     y = sh.table(X, 277, [12, 24, 26, 63], rows, row_h=4.2, h=1.6)
     sh.text("PS（パイプスペース）・ヘッダー", (X, y - 4), 2.6, "A-TEXT", paper=True)
-    rows = [["ID", "室", "扉", "通す管"]] + [[a, b, "点検扉 1 枚 FL+60〜2,700・" + {"-x": "西", "+x": "東", "-y": "南"}[d] + "向き", e] for a, b, c, d, e in ll["ps"]]
-    rows += [[x[0], "機械室" if x[0] == "HD-1" else "2F 収納（トイレ）", "FL+300〜900", x[3]] for x in ll["headers"]]
+    rows = [["ID", "室", "扉", "通す管"]] + [[a, b, "点検扉 1 枚 FL+60〜2,700・" + {"-x": "西", "+x": "東", "-y": "南", "+y": "北"}[d] + "向き", e] for a, b, c, d, e in ll["ps"]]
+    rows += [[x[0], "1F 収納（PS 東）" if x[1] == "1F" else "2F 収納（PS 東）", "FL+300〜900", x[3]] for x in ll["headers"]]
     y = sh.table(X, y - 7, [12, 24, 32, 55], rows, row_h=4.2, h=1.6)
     side_panel(sh, X, y - 3, [("t", "PS は LGS＋耐水 PB・EP で、上部の天井内も点検できる高さまで扉を設ける。家具として登録し、すき間・扉の軌跡・照明からの離隔を検査済み。"),
                               ("t", "浮き床の下は継手のない区間だけ（評価書 3.1 #8）。2F の床点検口は設けず、器具・トラップから清掃する。照明・AP・LAN 口・SL-C 系から 1m 以上離す。")], width=122)
@@ -235,15 +235,15 @@ def plumbing_sheet(h, number):
     xs = [12 + i * (W + G) for i in range(5)]
     sh.text("(1) 給水系統", (12, 276), 2.4, "A-TEXT", paper=True)
     water = ["量水器 MW（門前広場・門の塀の外面 x11,600）", "W-1 点検桝（止水栓）→ さや管 VU75（アプローチの横断 1.72m）→ W-2 点検桝", "管路帯（砂利・Dotcon+ の下 0m）→ 南面 SL-P7（つば付き止水）",
-             "床下ピット 給水 φ25 →SL-P8 → 立上り WR（SF7→2F 機械室）", "HD-1 ヘッダー（機械室）→ 1F の各器具"]
+             "床下ピット 給水 φ25 →SL-P8 → 立上り WR（SF-2・DS-1 内 → 2F 機械室）", "HD-1 ヘッダー（1F 収納（PS 東））→ 1F の各器具"]
     for i, tx in enumerate(water):
         _flow_box(sh, xs[i], 270, W, H_ + 8, tx, "E-WATER")
         if i:
             _flow_line(sh, [(xs[i - 1] + W, 260), (xs[i], 260)], "E-WATER")
-    _flow_box(sh, xs[4], 246, W, H_, "PS-2（さや管）→ HD-2 → 2F の各器具", "E-WATER")
+    _flow_box(sh, xs[4], 246, W, H_, "DS-1（さや管）→ HD-2（2F 収納（PS 東））→ 2F トイレ（浮き床の懐・Q22）", "E-WATER")
     _flow_line(sh, [(xs[4] + W / 2, 250), (xs[4] + W / 2, 246)], "E-WATER")
     sh.text("(2) 排水系統（汚水）", (12, 228), 2.4, "A-TEXT", paper=True)
-    drain = ["2F 器具（トイレ 2 室）→ スラブのスリーブ", "PS-2・PS-3（掃除口 CO-2・CO-3）→ 床下ピットの枝管（1/100）", "主管 φ150 x7,000（CO-4・CO-5）→ SL-P3・SL-P2 → 出口 SL-P1（GL+100・つば付き止水）",
+    drain = ["2F トイレ → SF-3（2F スラブ）→ PS-T 立管", "PS-T・PS-M（掃除口 CO-2・CO-3）→ 床下ピットの枝管（1/100）", "主管 φ150 x5,600（CO-4・CO-5）→ SL-P3・SL-P2 → 出口 SL-P1（GL+100・つば付き止水）",
              "汚1（建物出口桝・逆流防止弁・掃除口）→ 汚2（2/100）→ 汚3 → 汚4 → 汚5", "汚6 最終桝（門前・管底 約GL−320）→ 公共下水（南側道路）"]
     for i, tx in enumerate(drain):
         _flow_box(sh, xs[i], 222, W, H_ + 8, tx, "E-SEWER")

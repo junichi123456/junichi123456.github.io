@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import ap_plan as AP  # noqa: E402
 import furniture as FN  # noqa: E402
 import history_v65 as H65  # noqa: E402
+import history_v66 as H66  # noqa: E402
 import house_legal as HL  # noqa: E402
 import layout_v61 as LV61  # noqa: E402
 import lifeline_graphs as LG  # noqa: E402
@@ -32,7 +33,7 @@ FINANCE_SHA = "4064a2b07e75ab271636823354a7b4a21cd15c05de06edbccbbb67ce40692114"
 
 @pytest.fixture(scope="module")
 def h():
-    return House(ROOT)
+    return H66.house()      # v6.8: v6.6 の凍結文脈（最新の間取りは v6.8）
 
 
 @pytest.fixture(scope="module")
@@ -301,4 +302,5 @@ def test_25_docs():
 # 26 render_log
 def test_26_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert d["stale_since"] == "v6.6" and d["rooms"]["cuts"]["R2-10_library"]["stale_since"] == "v6.6"
+    # v6.8 で最新の stale は v6.8。v6.6 の記録は stale_note_v66 に残る
+    assert "stale_note_v66" in d and d["rooms"]["cuts"]["R2-10_library"]["stale_since"] == "v6.6"

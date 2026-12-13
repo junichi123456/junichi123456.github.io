@@ -56,7 +56,7 @@ def test_counts_and_ids():
     assert sum(1 for k in R if k.startswith("R1-")) == 11 and sum(1 for k in R if k.startswith("R2-")) == 9      # v6.6: R2-21_sparesouth を図書室に統合（21→20）。v6.1: 居室1・廊下（西）のカットを除く（23→21）
     assert all(re.fullmatch(r"R[12]-\d\d_[A-Za-z0-9]+", k) for k in R)
     assert set(R) == set(AREAS)
-    assert len(c["Y"]["excluded"]) == 19          # v4.45: 22→29（廊下（西）・未割当 5 室・廊下（北）・廊下（北・接続）の除外を追加し、削除した室の対象を引く）。v4.43: 13→10（居室A・WIC・FC・収納の廃止、トイレ（手洗い付）2 室を追加）。v4.42: 14→13（収納（居室E）は書庫に統合）。v4.41: 7→14
+    assert len(c["Y"]["excluded"]) == 21          # v6.8: 19→21（収納（トイレ北）2 室を削除、通路（トイレ前）2・収納（主寝室）・収納（居室D）を追加）。 v4.45: 22→29（廊下（西）・未割当 5 室・廊下（北）・廊下（北・接続）の除外を追加し、削除した室の対象を引く）。v4.43: 13→10（居室A・WIC・FC・収納の廃止、トイレ（手洗い付）2 室を追加）。v4.42: 14→13（収納（居室E）は書庫に統合）。v4.41: 7→14
     for k, a in AREAS.items():
         assert abs(c["defs"][k]["cut"]["area"] - a) <= 0.15, (k, c["defs"][k]["cut"]["area"], a)
 
