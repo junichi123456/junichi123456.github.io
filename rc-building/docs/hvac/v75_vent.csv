@@ -1,0 +1,36 @@
+項目,内容,値,単位
+Q_model,現行モデルの換気量（0.5 回/h×RC 外面の床×2.9m）,467.62,m3/h
+Q_legal_habitable,0.5 回/h×空調ゾーンの容積,226.53,m3/h
+Q_legal_all,0.5 回/h×全室（機械室・PS・DS・収納を除く）,354.11,m3/h
+Q_co2,寝室 5 室 36.8＋他の居室 0.5 回/h,330.97,m3/h
+Q_person,30m3/h・人×5 人（参考）,150.0,m3/h
+Q_design,"max(Q_legal_all, Q_co2) を 10 単位で切り上げ",360.0,m3/h
+n_air,風量から（最大 250m3/h/台）,2.0,台
+n_dehum,除湿から（2.7kg/h×0.8）,2.0,台
+n_hum,加湿から（1.5kg/h×0.8。台数の判定には使わない）,3.0,台
+n_desica,"デシカ台数 max(n_air, n_dehum)",2.0,台
+hum_cap_ok,加湿能力が冬の必要量以上か（B）,0.0,0/1
+dehum_cap_ok,除湿能力が夏の必要量以上か（B）,1.0,0/1
+rh_winter_B,冬の設計時の達成湿度（B・21℃）,52.6,%
+rh_winter_A,冬の設計時の達成湿度（A・21℃）,60.0,%
+dehum_need_B,夏の除湿の必要量（B）,4.13,kg/h
+hum_need_B,冬の加湿の必要量（B）,2.9,kg/h
+n_dehum_old_basis,参考: 人体潜熱を既存モデル（6 人＋運動 2 人）で見た場合の除湿側の台数,3.0,台
+supply_B_LDK,給気 B・LDK,56.67,m3/h
+supply_B_ジム,給気 B・ジム,43.64,m3/h
+supply_B_主寝室,給気 B・主寝室,39.43,m3/h
+supply_B_居室A,給気 B・居室A,38.47,m3/h
+supply_B_居室B,給気 B・居室B,38.56,m3/h
+supply_B_居室C,給気 B・居室C,38.56,m3/h
+supply_B_居室D,給気 B・居室D,39.43,m3/h
+supply_B_図書室,給気 B・図書室,29.77,m3/h
+supply_B_シアター,給気 B・シアター,35.49,m3/h
+supply_A_LDK,給気 A・LDK,80.54,m3/h
+supply_A_ジム,給気 A・ジム,62.01,m3/h
+supply_A_主寝室,給気 A・主寝室,49.01,m3/h
+supply_A_居室A,給気 A・居室A,44.5,m3/h
+supply_A_居室B,給気 A・居室B,44.91,m3/h
+supply_A_居室C,給気 A・居室C,44.91,m3/h
+supply_A_居室D,給気 A・居室D,49.01,m3/h
+supply_A_図書室,給気 A・図書室,42.31,m3/h
+supply_A_シアター,給気 A・シアター,50.43,m3/h

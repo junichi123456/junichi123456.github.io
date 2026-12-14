@@ -1251,3 +1251,122 @@ passage_check:      # v6.1: LDK（LD＋キッチン）の通行は 1.2m（v4.36�
     アイランド東: [4500, 4650]
 
 gym_sound: {wall_rw: 55, door_rw: 45, target_db: 48}   # v5.0 ジム↔ホール（X3 の RC t200 Rw55＋遮音ドア Ts-45 W1,200）。窓なし。数値は推定
+
+
+hvac_v75:   # v7.5 空調方式の比較（全館 A／個別＋ルール B／B＋清浄機 C）と機械室の見直し。値はすべて【仮定】（メーカー見積・選定なし）。計算は src/hvac_v75.py、結果は docs/hvac_compare_v75.md（finance 未反映）
+  version: v7.5
+  zones:                                   # B・C で室内機を置くゾーン → 室（階, 名前）
+    LDK: [[1F, リビング・ダイニング], [1F, キッチン]]
+    ジム: [[1F, ジム]]
+    主寝室: [[1F, 主寝室]]
+    居室A: [[2F, 居室A]]
+    居室B: [[2F, 居室B]]
+    居室C: [[2F, 居室C]]
+    居室D: [[2F, 居室D]]
+    図書室: [[2F, 図書室]]
+    シアター: [[2F, シアター]]
+  occupants: {主寝室: 大人A, 居室D: 大人B, 居室A: 子C, 居室B: 来客, 居室C: 来客}
+  internal:                                # ゾーン → [人(顕熱75W), 運動(250W), 機器W]。照明は lifeline_sim の room_w
+    LDK: [3, 0, 1800]
+    ジム: [0, 2, 1500]
+    シアター: [3, 0, 800]
+    主寝室: [1, 0, 50]
+    居室A: [1, 0, 50]
+    居室B: [1, 0, 50]
+    居室C: [1, 0, 50]
+    居室D: [1, 0, 50]
+    図書室: [1, 0, 100]
+  people_latent_w: {rest: 55, exercise: 300}
+  partition: {U_rc: 3.0, U_lgs: 1.0, U_slab: 2.5, rc_gap_min: 150, adj_gap_max: 250}
+  sizing: {pull_up: 1.2, cool_margin: 1.1, low_temp_derate: 0.8}
+  ac_classes:                              # [冷房kW, 暖房定格kW, 初期 万円（本体＋工事＋RC隠蔽配管・ドレン・専用回路）]
+    - [2.2, 2.5, 22]
+    - [2.5, 2.8, 24]
+    - [2.8, 3.6, 26]
+    - [3.6, 4.2, 30]
+    - [4.0, 5.0, 34]
+    - [5.6, 6.7, 42]
+    - [6.3, 7.1, 48]
+    - [7.1, 8.5, 55]
+  desica:                                  # ダイキン デシカホームエア HDHVP20A（ユーザー提供の値）
+    model: HDHVP20A
+    airflow: [200, 250]                    # 標準・最大 m³/h
+    dehum_kg_h: 2.7
+    dehum_w: 520
+    hum_kg_h: 1.5
+    hum_w: 280
+    size: [700, 720, 1280]                 # W×D×H mm
+    kg: 135
+    power: 単相200V
+    derate: 0.8
+    sens_recovery: 0.0                     # 未確認（保守側）
+    lat_recovery: 0.0                      # 未確認（保守側）
+    fan_w: 60                              # 換気のみ運転 W/台（未確認）
+    front_clear: 600
+    ra_rooms: [[1F, 浴室], [1F, 洗面・脱衣], [1F, トイレ（手洗い付）], [2F, トイレ（手洗い付）], [1F, ランドリー], [2F, 廊下（北）]]
+  moisture: {internal_kg_h: 0.25}
+  mc75: {coverage_m2: 37, size: [315, 315, 530], max_w: 65, avg_w: 15, rooms: [LDK, 図書室], cost_man: 6, filter_man_year: 0.3, life_y: 10}
+  reference_devices:
+    - {model: SVHJ125Z, name: サラビア 外気処理換気, airflow: 120, cool_w: 800, heat_w: 1000, place: 天井裏, note: 室温の調整は別途エアコンが要る。本版は比較対象外}
+  cases:
+    A: {label: 現行（全館空調 MC-1＋デシカ調湿）, scop: 3.5, seer: 4.0, vent_kw: 0.24, fan_kw: 0.10, systems_kw: [5.6, 7.1], n_desica: 1}
+    B: {label: 個別空調＋デシカ＋ルール運転, scop: 4.0, seer: 4.5, part_load: 0.85}
+    C: {label: B＋空気清浄機 MC75 相当 2 台, base: B}
+  rules: {pre_h: 0.5, guest_h: 0.5, alpha: 0.5}
+  aux: {bath_preheat_kwh_year: 150, panel_heater_kw: 0.5, panel_heater_man: 5, panel_heater_kwh_year: 120}
+  criteria: {t_min_unconditioned: 18.0, t_mech_max: 30.0, q_mech_max: 100}
+  risers:                                  # 冷媒の立て管（建物座標 mm）。SR5〜SR7・SF-4 は新設の案（構造・防水は要確認）
+    W: {xy_1f: [325, 6775], xy_rf: [1800, 5400], id_rf: SR5}
+    C: {xy_1f: [5900, 5962], xy_rf: [5900, 5962], id_rf: SR6}
+    E: {xy_1f: [9075, 7975], xy_rf: [9075, 7975], id_rf: SR7, id_slab: SF-4}
+  pipe: {v_1f: 4.4, v_2f: 1.0, roof: 2.5, max_m: 15, reuse_sleeve_mm: 1000}
+  roof_unit_kg: 35
+  outage:
+    t_set: 18.0
+    cop: 3.0
+    other_kw: 2.0
+    priority: [主寝室, LDK, 居室A, 居室D, 図書室, 居室B, 居室C, ジム, シアター]
+  costs:                                   # 万円・2026 税込・±30%（メーカー見積なし）
+    band: 0.30
+    A: {mc1: 350, duct: 150, control: 30, vent_duct: 30}
+    desica_each: 110
+    B: {vent_duct: 100, roof_stand_each: 3, control_each: 2, control_common: 20}
+    penetration: {rc_wall: 4, slab: 6, roof: 12}
+    panel: {P1: 12, P2: 25}
+    maint_year: {A: 5, desica_each: 0.8, ac_each: 0.75}
+    replace: {mc1_year: 15, mc1_man: 600, desica_year: 15, ac_year: 13, ac_ratio: 0.8}
+    years: 30
+  panel:
+    spare: 0.10
+    other: {lighting: 6, outdoor: 4, feeders: 2}
+    mc5_other: {lighting: 2, pump: 1, hot_water: 1}
+    ac_circuit: 200V 20A
+    front_clear: 800
+    sizes:                                 # 要メーカー確認
+      P0: {dims: [250, 600, 900], max_branches: 40}
+      P1: {dims: [250, 800, 1000], max_branches: 60}
+      P2: {dims: [250, 600, 900], max_branches: 80, sub: MC-4b}
+      MC5: {dims: [250, 600, 900], max_branches: 20}
+  mech_heat: {rack_w: 400, ups_loss: 0.08, panels_w: 50, water_w: 10, desica_case_loss: 0.05, mc1_w: 30}
+  delivery: {door_clear: 900, margin: 50, door_h: 2000}
+  decision: {tie_pct: 10}
+  mech_room:                               # 機械室の配置案（mech_rooms.equipment は変えない。差分だけ）
+    A:
+      remove: [MC-2]
+      add:
+        - [DH-1, 機械室, デシカ HDHVP20A（換気・除湿・加湿 無給水）, [650, 6280, 1350, 7000], 1280, 0, 135]
+    B:
+      remove: [MC-1, MC-2, MC-8]
+      add:
+        - [DH-1, 機械室, デシカ HDHVP20A 1 号機, [600, 6280, 1300, 7000], 1280, 0, 135]
+        - [DH-2, 機械室, デシカ HDHVP20A 2 号機, [1350, 6280, 2050, 7000], 1280, 0, 135]
+        - [MC-8, 機械室, 浄水器（東へ 50）, [2100, 6300, 2750, 6950], 1500, 0, 150]
+      ac_mech: [AC-M, 機械室, ルームエアコン 2.2kW（壁掛け）, [100, 5100, 350, 5900], 300, 2000, 12]
+    panels:
+      P0: [[MC-4, [5050, 6000, 5300, 6600], 900, 900]]
+      P1: [[MC-4, [5050, 5950, 5300, 6750], 1000, 800]]
+      P2: [[MC-4, [5050, 6000, 5300, 6600], 900, 900], [MC-4b, [100, 5000, 350, 5600], 900, 900]]
+  # --- 実装で追加したキー（仕様書 11.6 に無い。仮定。docs の差異欄に記載） ---
+  desica_design: {people_rest: 5, people_exercise: 0}   # デシカの除湿に見込む人体潜熱の人数（居住 3＋来客 2 の安静時。既存モデルの 6 人＋運動 2 人だと台数が増える）
+  aux_extra: {bath_dryer_kw: 1.2, heater_max_units: 2, mech_t_house: 26.0, mech_ac_set: 28.0}   # 浴室換気乾燥機の予暖能力 kW・パネルヒーター台数の上限・機械室の夏の周囲温度 ℃（仕様書 9.4）・AC-M の設定温度 ℃（仮定）
+  floor_load: {avg_max: 1800, local_max: 5400}           # 床荷重 N/m2（局部は既存のラック MC-6 の局部荷重を超えない範囲で判定）
