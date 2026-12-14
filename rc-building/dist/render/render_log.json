@@ -1734,5 +1734,6 @@
  "stale_note_v68": "v6.8 トイレの北端への移動・通路（トイレ前）とクローゼット 2 か所・収納（トイレ北）の撤去・遮音二重壁の D-60 化・PS-T の移設。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない",
  "stale_note_v69": "v6.9 主寝室・居室D の拡大・トイレの南東 RC 入隅への移動・通路（トイレ前）とクローゼット 2 か所の廃止・PS と収納（PS 東）の扉の是正。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない",
  "stale_note_v70": "v7.0 コンセント（一般 180・専用 22）の追加。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG には未反映（環境の制約で再生成していない。コンセントは 3D に描かない）",
- "stale_note_v75": "v7.5 空調方式の比較（全館 A／個別＋ルール B／B＋清浄機 C）と機械室の見直し案。3D の形は変えていない（mech_rooms は不変・配置案は spec.yaml の hvac_v75.mech_room と docs/hvac_v75_mech_room.png だけ）。3D・CG・IFC は再生成していない"
+ "stale_note_v75": "v7.5 空調方式の比較（全館 A／個別＋ルール B／B＋清浄機 C）と機械室の見直し案。3D の形は変えていない（mech_rooms は不変・配置案は spec.yaml の hvac_v75.mech_room と docs/hvac_v75_mech_room.png だけ）。3D・CG・IFC は再生成していない",
+ "stale_note_v76": "v7.6 扉の廃止（図書室の常時開口 2 か所・シアター前室と機材収納の合併と扉 1 枚化・ランドリー収納の扉なしラック）と空調の簡略化の試算。本番の間取り（v6.9）は変えていない（変更は spec.yaml の hvac_v76.door_changes と docs/hvac_v76_plan.png だけ）。図面（A-03・A-04 ほか）・3D・CG・IFC は再生成していない"
 }

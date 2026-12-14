@@ -1370,3 +1370,48 @@ hvac_v75:   # v7.5 空調方式の比較（全館 A／個別＋ルール B／B�
   desica_design: {people_rest: 5, people_exercise: 0}   # デシカの除湿に見込む人体潜熱の人数（居住 3＋来客 2 の安静時。既存モデルの 6 人＋運動 2 人だと台数が増える）
   aux_extra: {bath_dryer_kw: 1.2, heater_max_units: 2, mech_t_house: 26.0, mech_ac_set: 28.0}   # 浴室換気乾燥機の予暖能力 kW・パネルヒーター台数の上限・機械室の夏の周囲温度 ℃（仕様書 9.4）・AC-M の設定温度 ℃（仮定）
   floor_load: {avg_max: 1800, local_max: 5400}           # 床荷重 N/m2（局部は既存のラック MC-6 の局部荷重を超えない範囲で判定）
+hvac_v76:   # v7.6 扉の廃止（図書室の常時開口・シアター前室と機材収納の合併・ランドリー収納の扉なしラック）と空調の簡略化の試算。値はすべて【仮定】。計算は src/hvac_v76.py、結果は docs/hvac_doors_v76.md（finance 未反映・本番の間取り v6.9 は不変）
+  version: v7.6
+  door_changes:                            # 現行（v6.9）→ v7.6。axis/c は layout の PARTS（x＝y 一定の壁）・RC 線（Y3 は x 軸の壁 c＝7100）と同じ表記
+    - {id: DC-1, floor: 2F, axis: x, c: 3775, u0: 1200, u1: 2000, h: 2000, before: "木製片開き戸 W800", after: opening, nodes: [図書室, 廊下（西）], wall: LGS D-50}
+    - {id: DC-2, floor: 2F, axis: x, c: 3775, u0: 3400, u1: 4200, h: 2000, before: "木製片開き戸 W800", after: opening, nodes: [図書室, 廊下（西）], wall: LGS D-50}
+    - {id: DC-3, floor: 2F, axis: x, c: 5375, u0: 8600, u1: 9600, h: 2000, before: "遮音ドア Ts-50 W1000", after: wall, nodes: [シアター, 前室（音響ロック）], wall: LGS D-55}
+    - {id: DC-4, floor: 2F, axis: y, c: 10650, u0: 5425, u1: 7000, h: 2800, before: "LGS D-50", after: removed, nodes: [前室（音響ロック）, 機材収納（シアター）], wall: LGS D-50}
+    - {id: DC-5, floor: 2F, axis: x, c: 7100, u0: 8600, u1: 9600, h: 2000, before: "遮音ドア Ts-40 W1000", after: opening, nodes: [前室（音響ロック）, 廊下（東）], wall: RC Y3}
+    - {id: DC-6, floor: 2F, axis: x, c: 5375, u0: 11300, u1: 12100, h: 2000, before: "木製片開き戸 W800（遮音等級なし）", after: "遮音ドア Ts-50 W800", nodes: [シアター, 機材収納（シアター）], wall: LGS D-55}
+    - {id: DC-7, floor: 1F, axis: x, c: 8600, u0: 200, u1: 3300, h: 2000, before: "木製片開き戸 W800（u1200〜2000）", after: opening, nodes: [ランドリー, 収納（脱衣）], wall: LGS D-45}
+  rename:                                  # v7.6 の室名（室モデルのノード名。本番の間取りの室名は変えない）
+    前室（音響ロック）: 前室・機材（シアター）
+    機材収納（シアター）: 前室・機材（シアター）
+    収納（脱衣）: 収納ラック（ランドリー）
+  open_model: {cd: 0.6, dT_ref: 1.0, T_ref: 293.15, g: 9.81, k_open: 1.0, wall_tol: 300, contact_gap_max: 10, contact_h: 2800}
+  door_u: {wood: 2.3, sound: 1.5}          # 扉の熱貫流率 W/m²K（副作用表の比較用。室モデルの LGS U は v7.5 のまま）
+  cases:                                   # layout: v69＝現行の室、v76＝rename と DC を適用。open: 開口の空気の結合を入れるか。base: B（個別）か A（全館）
+    S0:  {layout: v69, open: false, base: B, label: "v7.5 B 案（基準・再現）"}
+    S0o: {layout: v69, open: true,  base: B, label: "v7.5 B 案＋既存の開口の空気の結合（比較の公平な基準）"}
+    S1:  {layout: v76, open: true,  base: B, drop_zones: [図書室], label: "扉廃止・台数削減（図書室の室内機を外す・8 台）"}
+    S2:  {layout: v76, open: true,  base: B, zones_override: {図書室: [[2F, 図書室], [2F, 廊下（西）]]}, label: "扉廃止・統合ゾーンへ容量を再割当（図書室＋廊下（西）を 1 ゾーン）"}
+    S3:  {layout: v76, open: true,  base: A, label: "扉廃止・全館空調 A の再判定"}
+    A0:  {layout: v69, open: false, base: A, label: "v7.5 A 案（再現・参考）"}
+  candidates: [S1, S2, S3]                 # 推奨を選ぶ対象（扉廃止後の案）。S0 は簡略化の比較の基準
+  baseline: S0
+  criteria: {t_hab_noac_min_w: 20.0, t_hab_noac_max_s: 28.0}   # 室内機のない居室（S1 の図書室）の冬の下限・夏の上限 ℃
+  coincident: {step_h: 0.5, guest_rooms_occupied: false, nonzone_light_factor: 0.5}   # A の同時ピーク（10 章）
+  decision: {tie_pct: 10}
+  sound:                                   # 簡易モデル（11.1 章）。R は音響透過損失 dB の代表値
+    R: {RC: 55, D-55: 55, D-50: 50, D-45: 45, Ts-50: 50, Ts-40: 40, Ts-35: 35, wood: 20, opening: 0}
+    alpha: {シアター: 0.35, 前室: 0.25, 合併室: 0.25, 機材: 0.10, 廊下: 0.10, 図書室: 0.20, 寝室: 0.20}
+    bedroom_target_db: 30
+    library_target_db: 30
+    mech_db: 65                            # 機械室内の音圧（デシカ 2 台・ラック。推定）
+    tol_db: 5                              # 目標＋5 までを「要確認」、超えたら「不合格」
+  smoke: {hanging_wall_min: 500}
+  rack: {shelf_depth: 600, tiers: 5}
+  moisture: {rh_laundry_w: 70, h_i: 9.0, h_i_stagnant: 3.0}
+  door_costs:                              # 建具・間仕切りの増減 万円（空調費用とは別掲。finance 未反映）
+    wood_door: 8
+    ts40: 35
+    ts50: 45
+    opening_frame: 2
+    lgs_per_m: 1.0
+    rack_per_m: 5
