@@ -22,6 +22,10 @@
 
 **v7.7**（室内条件・暮らし方・ランドリー機器での再計算）: 冬 19℃（最低 18℃・RH45% 以上）・夏 25.5℃（最高 27℃・RH40〜55%）・洗濯 2 日に 1 回・ジム午前のみ・シアター 10〜18 時・洗濯機 1＋衣類乾燥機 1 で v7.6 の 6 ケースを再計算した（`src/hvac_v77.py`・`docs/hvac_conditions_v77.md`）。本番の間取り（v6.9）・家具・requirements.indoor は変えていない。**推奨は S2**（30 年 1,768 万円・機器 12 台。v7.6 の S2 は 1,574 万円。差 +194 万円）。ランドリー機器は L2a（洗濯機 1＋ヒートポンプ式乾燥機 1。ガス式は不可）を採用。**finance 未反映**・3D・図面は再生成なし（`stale_note_v77`）・【仮定】±30%・メーカー見積なし。試験: `python3 -m pytest tests/test_v77.py -q`。
 
+**v7.8**（ランドリーと収納の統合の試算）: ランドリーと収納（脱衣）を統合した L 字 10.65m²（LGS D-45 u100〜3,400 を撤去。壁量・偏心率は不変）に、洗濯機・乾燥機・収納・作業カウンター・物干しパイプ ×3 を施主スケッチの位置関係で配置。推奨は案 B（物干し間隔 300、干している間の通り抜け幅 450mm＝横向き。スケッチ通りの案 A は 125mm で通れない）。ランドリーは冬 18℃ 以上・夏 27℃ 以下を保ち室内機の追加なし。試算版（本番の間取り・家具・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v78`（図面・3D・CG・IFC は再生成していない）。`python3 src/laundry_v78.py --write` で生成、`python3 -m pytest tests/test_v78.py -q` で試験。
+
+
+
 
 **v7.4**（施主の問い「株式100%と生活防衛資金の現金を比較して」）: W0 の内側から現金を生活費 1・2・3・5 年分（758〜3,792 万円）取り分けた 100/0 を、60/40・65/35・80/20・100/0 と比較。現金は「株価が高値から 20% 以上下がっている年だけ使い、10% 以内で補充」（主規則 A、実質 0%）。現金 3 年分で枯渇 μ4 2.36 → 2.17%・50 年後中央値 −2.6%、5 年分で 2.00%・−4.9% と改善も費用も小さく、65/35（枯渇 0.20%、最大後悔 13.8% 対 77%）には遠い。最もバランスが良い構成は引き続き 65/35。詳細は `docs/finance_cash_v74.md`・ブリーフ 80 章。
 
@@ -150,6 +154,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/hvac_compare_v75.md`・`docs/hvac/v75_*.csv`・`docs/hvac_v75_{loads,cost,energy,mech_room}.png`（v7.5：個別空調＋ルール運転と全館空調の比較・室別負荷・機械室の見直し。`src/hvac_v75.py`）
 - `docs/hvac_doors_v76.md`・`docs/hvac/v76_*.csv`・`docs/hvac_v76_{plan,cases,temps,sound}.png`（v7.6：扉の廃止と空調の簡略化の試算。`src/hvac_v76.py`）
 - `docs/hvac_conditions_v77.md`・`docs/hvac/v77_*.csv`・`docs/hvac_v77_{compare,energy,temps,schedule,laundry}.png`（v7.7：室内条件・暮らし方・ランドリー機器での再計算。`src/hvac_v77.py`）
+- `docs/laundry_v78.md`・`docs/laundry/v78_*.csv`・`docs/laundry_v78_{plan,hvac}.png`（v7.8：ランドリーと収納（脱衣）の統合の試算。`src/laundry_v78.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -184,6 +189,8 @@ python3 src/hvac_v76.py --write                  # v7.6 扉の廃止と空調の
 python3 -m pytest tests/test_v76.py -q           # v7.6 の試験
 python3 src/hvac_v77.py --write                  # v7.7 室内条件・暮らし方・ランドリー機器での再計算（CSV 9 本・PNG 5 枚・md。決定的）
 python3 -m pytest tests/test_v77.py -q           # v7.7 の試験
+python3 src/laundry_v78.py --write                  # v7.8 ランドリーと収納（脱衣）の統合の試算（CSV 9 本・PNG 2 枚・md。決定的）
+python3 -m pytest tests/test_v78.py -q           # v7.8 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

@@ -1,0 +1,18 @@
+区分,影響,本番化で要る作業,関係ファイル,関係テスト
+構造（壁量・偏心率）,"撤去する y8,600 は PARTS（LGS、House._lgs(cat=""partition"")）。house_legal.wall_quantity は cat==""wall""（RC）だけを数え、performance.gravity_center は 1F 層の間仕切を均等荷重 0.5kN/m² で入れる → 変化なし見込み",6 章の必須確認（数値で同一を確認）,src/house_legal.py・src/performance.py,tests/test_v78.py::t12
+LEGAL「水回り（浴室・洗面脱衣・ランドリー）の位置・面積」,"requirements.targets_m2.ランドリー 7.02±tol → 10.65 で不合格になる。R[(""1F"",""ランドリー"")][0]（先頭矩形だけ）で隙間を見ている",requirements.targets_m2 の変更（spec の既存行の変更）、house_legal の L 字対応,spec.yaml・src/house_legal.py,tests/test_v61_layout.py
+LEGAL「室面積（v6.1 W1 の目標）」,同上,同上,spec.yaml・src/house_legal.py,tests/test_v61_layout.py::test_room_areas
+LEGAL「家事動線（洗う→乾かす→しまう）」,文言が「ドラム式洗濯乾燥機 ×2」「洗面・脱衣↔ランドリーは Y3 側の引戸」、面積は [...][0].area（7.02 のまま出る）,文言・L 字の面積和,src/house_legal.py,tests/test_v61_layout.py
+LEGAL 音源の距離,ランドリー（音源）の矩形が北へ伸び、上の部分が 2F 居室B・C の下に入る。洗濯機は 2F 廊下（北西）の下へ移る（有利）,再計算,src/house_legal.py,tests/test_v70.py
+面積集計・9m² 単位,延床（壁芯）不変。室面積の和 +0.33m²。space_v68 の対象帯（東列）は無関係、gaps_all（参考）は壁 0.33m² が室に変わる,再計算のみ,src/layout_v68.py（参照のみ）,—
+PS・配管・FH・CO,"PS-M・DS-1 は無関係。FH なし。CO-7 (460,7900) はピット内（床に出ない）で洗濯機パンの立下りから接続。シンクが (3175, 9300) へ移るので、ピット WN 区画内に枝管 (3175,9300)→(3175,7900) の延長と CO-8（新設提案）。マンホール MH-3・MH-8 から点検",long_life.branches・cleanouts・wet_points の変更,spec.yaml,tests/test_long_life.py
+CO-7 と洗濯機パン,パンのトラップ（北西寄り）と CO-7 の位置関係,U5（設備設計）,spec.yaml,—
+電気コンセント（receptacles.py、180 口）,"個数は不変。PW1-LDY-04 (3100,8550,N)・-05 (950,8550,N) は撤去する壁の上→移設。PD1-07（乾燥機）は乾燥機の背面へ、L2b なら 200V 30A。PD1-08（ドック）はカウンター下へ。receptacles.counters・wet_points の R-SK も移る",付録 A.3 の移設案,src/receptacles.py・spec.yaml,tests/test_v70.py
+照明（lighting.py _override）,"ランドリーの線照明は y7,875・x900〜5,200 の 1 本（r.name.startswith(""ランドリー"") で矩形ごとに同じ線を返す＝L 字の 2 つ目の矩形で誤る）。パイプ y7,875 の真上で影になる",パイプの間に 2 本＋上の部分に 1 本（付録 A.3）、照度 300lx の再計算,src/lighting.py,tests/test_lighting.py
+換気,ランドリーはデシカの還気室（hvac_v75.desica.ra_rooms）。統合で容積比の配分が増える（8 章で数値）。旧 収納（脱衣）は還気なし,RA グリルの位置（物干しの上が望ましい。U8）,spec.yaml,tests/test_v75.py
+Wi-Fi AP,LGS 1 枚分の減衰が減る（ランドリー・旧収納の範囲）。test_wifi の水回り 5 室の数は不変,再計算,src/wifi.py,tests/test_wifi.py
+図面 A-03（1F 平面）,壁・扉・室名・家具・寸法,再生成（本番化時）,src/house_sheets.py,tests/baseline_dxf_normalized.json
+3D・CG・IFC,間取りが変われば stale,"render_log に stale_note（stale_since は ""v7.0"" のまま）",dist/render/render_log.json,—
+家具（furniture.py）,R-WD×2→洗濯機＋乾燥機、R-SK・R-DK 移設、R-HP ×3、収納（帯）新設,付録 A.2,src/furniture.py,tests/test_furniture.py
+空調（v7.5〜v7.7）,v7.6 の DC-7（扉→開口・収納ラック（ランドリー））が無効になり、室モデルの rename を「収納（脱衣）→ランドリー」に置き換える,8 章,src/hvac_v76.py・spec.yaml,tests/test_v76.py
+既存テスト,"本番化すると新たに落ちる: test_v61_layout.py::test_room_areas（ランドリー 7.02）、test_v76.py::test_t03（PARTS (1F,x,8600,100) の扉 1200〜2000）、::test_t04（収納（脱衣）の存在）、::test_t05（収納ラック 3.30m²）、::test_t06（ランドリー↔収納ラックの開口対）、test_v70.py（コンセントの位置規則で PW1-LDY-04/05）、DXF 基準（tests/baseline_dxf_normalized.json・baseline_outputs.json）、test_v77.py::t23（ランドリーの rect）ほか",古い版のテストの書き換えが要る（U9）,tests/,上記

@@ -1465,3 +1465,33 @@ hvac_v77:   # v7.7 室内条件（冬19℃基本・最低18℃・RH45%以上／�
     heater: {qty: 1, size: [650, 600, 850], cap_kg: 5, t_cycle: 1.0, e_dry: 0.55, kw: 3.0, heat_to_room: 0.10, exhaust_m3h: 150, circuit: "200V 30A（PD1-07 を変更）", pen: 2, cost_man: 15, extra_man: 8, life_y: 10, maint_man: 0.5, duct: φ100}
   laundry_layout: {gap: 25, aisle_min: 900, aisle_to_x: 2300, window_sill_fl: 1500, sleeve_od: 150, sleeve_z_fl: 900, edge_min: 100}
   decision: {tie_pct: 10}
+
+laundry_v78:   # v7.8 ランドリーと収納（脱衣）の統合（L 字）と配置（施主スケッチ）の試算。本番の間取り v6.9・家具・図面は不変。値は【仮定】。計算は src/laundry_v78.py、結果は docs/laundry_v78.md（finance 未反映）
+  version: v7.8
+  merge:
+    rooms: [[1F, ランドリー], [1F, 収納（脱衣）]]
+    name: ランドリー
+    rects: [[100, 7200, 5300, 8550], [100, 8550, 3400, 9650]]
+    removed_wall: {floor: 1F, axis: x, c: 8600, u0: 100, u1: 3400, t: 100, type: LGS D-45, door: "木製片開き戸 W800（u1200〜2000）"}
+    kept_wall: {floor: 1F, axis: x, c: 8600, u0: 3400, u1: 5300, door: [4200, 5000, sliding]}
+  sketch:
+    scale_mm_per_px: [7.38, 7.30]
+    marks:                                 # 赤線 → 既存の開口（残す）
+      - {id: R1, wall: "x8600 LGS", u: [4200, 5000], door: "木製引戸 W800", to: 洗面・脱衣}
+      - {id: R2, wall: X2, u: [7300, 8200], door: "木製引戸 W900", to: 廊下（北）}
+      - {id: R3, wall: Y3, u: [4300, 5200], door: "木製引戸 W900", to: キッチン}
+  items:
+    washer: {rect: [100, 7250, 750, 7850], h: 1100, front: "+x", pan: [100, 7230, 740, 7870]}
+    dryer:  {y0: 7875, L2a: {w: 600, d: 650}, L2b: {w: 650, d: 600}, h: 850, front: "+x"}   # v7.7 の 7.2 表と同値
+    storage: {rect: [100, 9250, 2350, 9650], h: 2000, tiers: 5, front: "-y"}
+    counter: {rect: [2950, 8550, 3400, 9650], h: 900, front: "-x", sink_xy: [3175, 9300]}
+    dock:    {rect: [2950, 8550, 3400, 9000], h: 600, front: "-x", alt: {D2: [3500, 7200, 3950, 7650], D3: [2350, 9200, 2950, 9650]}}
+    pipes:
+      x: [1750, 4150]
+      z_from_ceiling: 450
+      A: [7475, 7875, 8275]
+      B: [7350, 7650, 7950]
+  checks: {aisle_min: 900, storage_front_min: 600, counter_front_min: 900, dock_front_min: 600, door_zone_min: 900, pass_ok: 600, pass_side: 450, garment_half: 150, garment_len: 1000, kg_per_m: 2.0, kg_hang_ref: 15, window: {y: [7425, 8325], z_fl: [1500, 2300], inner_x: 100}, sun_alt: [10, 20, 30, 40], step_mm: 5}
+  flow_points: {washer: [750, 7550], dryer: [750, 8200], pipes: [1750, 7875], counter: [2950, 9000], storage: [1225, 9250], R1: [4600, 8550], R2: [5300, 7750], R3: [4750, 7200]}
+  hvac: {rename: {収納（脱衣）: ランドリー}, drop_dc: [DC-7], cases: [S0, S0o, S1, S2, S3, A0]}
+  costs: {pipe_each: 2, sink_drain_ext: 5, outlet_move: 1.5}   # 万円。lgs_per_m・wood_door・rack_per_m は hvac_v76.door_costs を使う
