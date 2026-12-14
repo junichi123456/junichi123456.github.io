@@ -2,6 +2,7 @@
 """取得費の見積もりと資産取り崩しモンテカルロ（仕様 spec_portfolio.md、土地未取得の差分 spec_portfolio_land.md）。
 
 金額は 2026 年の円の実質値（税込、万円）。外部依存は numpy だけ。
+v7.3: simulate(init=...) で開始時の保有を直接与えられる（delay_v73.py）。
   python3 finance/portfolio_mc.py --grid all --csv finance/results.csv --md finance/results_tables.md
   python3 finance/portfolio_mc.py --grid T0
 """
@@ -252,7 +253,19 @@ DEFAULTS = dict(
     land_case=None, land_area=LAND_RES_AREA, prop_tax_flat=None,
     lumps=None,          # {t: 実質額}。削れない一時支出
     record_path=False,   # True: res["path"]（N×(T+1)、各年の取り崩し前の実質総資産。列0=W0）を返す
+    init=None,           # v7.3: 開始時の保有（実質＝名目、cpi=1）を直接与える。dict(S, Bt, Sn, Bd, C, prev_stock_ret, infl_prev)
+                         #       各値はスカラーか長さ N の配列。与えたとき w0 は R3・wr0 の基準元本としてだけ使う（>0 必須）。buffer_years は 0 のみ
 )
+
+
+def _vec(v, n):
+    """スカラーか長さ n の配列を、書き込み可能な float の長さ n の配列にする。"""
+    a = np.asarray(v, dtype=float)
+    if a.ndim == 0:
+        return np.full(n, float(a))
+    if a.shape != (n,):
+        raise ValueError("init の配列は長さ N")
+    return a.copy()
 
 
 def simulate(params, z):
@@ -267,7 +280,10 @@ def simulate(params, z):
     es, eb, ei = e[:, :, 0], e[:, :, 1], e[:, :, 2]
 
     infl = np.empty((N, T))
-    prev = np.full(N, p["infl_mean"])
+    ini = p["init"]
+    if ini is not None and p["buffer_years"] != 0:
+        raise ValueError("init は buffer_years=0 のみ")
+    prev = np.full(N, p["infl_mean"]) if ini is None else _vec(ini["infl_prev"], N)
     for t in range(T):
         prev = p["infl_mean"] + p["infl_ar"] * (prev - p["infl_mean"]) + p["infl_sd"] * ei[:, t]
         infl[:, t] = prev
@@ -315,6 +331,8 @@ def simulate(params, z):
     S = stock_tot - Sn
     Bt = S.copy()
     Bd = rest * bw
+    if ini is not None:
+        S, Bt, Sn, Bd, C = (_vec(ini[x], N) for x in ("S", "Bt", "Sn", "Bd", "C"))
     cpi = np.ones(N)
     alive = np.ones(N, bool)
     depl = np.full(N, np.inf)
@@ -325,6 +343,9 @@ def simulate(params, z):
     prev_stock_ret = np.zeros(N)  # >=0 扱い
     prev_port_ret = np.zeros(N)
     prev_infl = np.full(N, p["infl_mean"])
+    if ini is not None:
+        prev_stock_ret = _vec(ini["prev_stock_ret"], N)
+        prev_infl = _vec(ini["infl_prev"], N)
     Dm = np.ones(N)          # R4
     Dreal = np.full(N, d0)   # R2
     level = np.zeros(N)      # R3

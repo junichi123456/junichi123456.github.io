@@ -32,7 +32,7 @@ import wifi as WF  # noqa: E402
 import wiring as WR  # noqa: E402
 from house import House  # noqa: E402
 
-FINANCE_SHA = "513f3d1a01bd38a19865c7958906559be7efb4b8cb963b0cfe8f98495444ae5b"
+FINANCE_SHA = "d75aacda6dc385ddf0ffec93cf0ef687fa067d5c50ef70721f2115ffcba0714f"
 BAND = (8300, 7200, 12600, 12200)
 
 
@@ -260,7 +260,7 @@ def test_16_finance():
     for p in fs:
         a.update(p.relative_to(ROOT).as_posix().encode())
         a.update(hashlib.sha256(p.read_bytes()).digest())
-    assert len(fs) == 18 and a.hexdigest() == FINANCE_SHA
+    assert len(fs) == 22 and a.hexdigest() == FINANCE_SHA
 
 
 def test_17_docs():

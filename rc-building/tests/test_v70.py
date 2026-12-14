@@ -33,7 +33,7 @@ import wiring as WR  # noqa: E402
 from export import tables  # noqa: E402
 from house import House  # noqa: E402
 
-FINANCE_SHA = "513f3d1a01bd38a19865c7958906559be7efb4b8cb963b0cfe8f98495444ae5b"
+FINANCE_SHA = "d75aacda6dc385ddf0ffec93cf0ef687fa067d5c50ef70721f2115ffcba0714f"
 
 # A.3 の数量表（階, 室, 区分, 標準, 個数）
 A3 = [("1F", "リビング・ダイニング", "居室（広さ別）", 5, 13), ("1F", "キッチン", "台所", 6, 15), ("1F", "ランドリー", "洗面・脱衣所", 2, 5),
@@ -235,7 +235,7 @@ def test_12_unchanged(h, tmp_path):
     for p in fs:
         a.update(p.relative_to(ROOT).as_posix().encode())
         a.update(hashlib.sha256(p.read_bytes()).digest())
-    assert len(fs) == 18 and a.hexdigest() == FINANCE_SHA
+    assert len(fs) == 22 and a.hexdigest() == FINANCE_SHA
     assert h.layout_tag == "v6.9" and h.spec["building"]["layout"] == "v6.9" and h.spec["receptacles"]["version"] == "v7.0"
     assert WR.lan_total(h) == 19
     its = FN.items(h)

@@ -28,7 +28,7 @@ import performance as PF  # noqa: E402
 import wifi as WF  # noqa: E402
 from house import House  # noqa: E402
 
-FINANCE_SHA = "513f3d1a01bd38a19865c7958906559be7efb4b8cb963b0cfe8f98495444ae5b"   # finance/ 配下（__pycache__ を除く 8 ファイル）の名前＋sha256 の集約（e47890d と同じ）
+FINANCE_SHA = "d75aacda6dc385ddf0ffec93cf0ef687fa067d5c50ef70721f2115ffcba0714f"   # finance/ 配下（__pycache__ を除く 8 ファイル）の名前＋sha256 の集約（e47890d と同じ）
 
 
 @pytest.fixture(scope="module")
@@ -285,7 +285,7 @@ def test_24_finance_unchanged():
     for p in fs:
         a.update(p.relative_to(ROOT).as_posix().encode())
         a.update(hashlib.sha256(p.read_bytes()).digest())
-    assert len(fs) == 18 and a.hexdigest() == FINANCE_SHA
+    assert len(fs) == 22 and a.hexdigest() == FINANCE_SHA
 
 
 # 25 文書
