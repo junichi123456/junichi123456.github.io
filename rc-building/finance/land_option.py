@@ -396,10 +396,14 @@ LAND_SITES = ("A-W", "A-S", "G", "H", "S0")
 LAND_CASES = ("低", "中", "高")
 
 
-def sim_params(t, mu, rule, k, b):
+def sim_params(t, mu, rule, k, b, kokuho=None, **extra):
     ap = t["ap"]
-    return dict(w0=float(t["W0"]), nisa=NISA, mu=mu, rule=rule, buffer_years=k, bond_w=b, prop_tax=False,
+    p = dict(w0=float(t["W0"]), nisa=NISA, mu=mu, rule=rule, buffer_years=k, bond_w=b, prop_tax=False,
                 lumps={i: float(v) for i, v in enumerate(ap["tax"])}, repair=ap["repair"], insurance=ap["insurance"], utility=ap["utility"])
+    if kokuho is not None:
+        p["kokuho"] = kokuho
+    p.update(extra)
+    return p
 
 
 def grid_cost():

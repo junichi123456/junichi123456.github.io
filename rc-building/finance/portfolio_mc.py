@@ -250,6 +250,7 @@ DEFAULTS = dict(
     # 土地ケース連動の固都税・一時支出（既定値は旧動作と同じ）
     land_case=None, land_area=LAND_RES_AREA, prop_tax_flat=None,
     lumps=None,          # {t: 実質額}。削れない一時支出
+    record_path=False,   # True: res["path"]（N×(T+1)、各年の取り崩し前の実質総資産。列0=W0）を返す
 )
 
 
@@ -279,7 +280,10 @@ def simulate(params, z):
         pt = property_tax_path(p["case"], T, p["land_case"], p["land_area"], p["prop_tax_flat"])
     else:
         pt = property_tax_path(p["case"], T)
-    fixed = pt + p["kokuho"] + p["repair"] + p["insurance"] + p["utility"]
+    kk = np.asarray(p["kokuho"], dtype=float)
+    if kk.ndim not in (0, 1) or (kk.ndim == 1 and kk.shape[0] != T):
+        raise ValueError("kokuho はスカラーか長さ T の配列")
+    fixed = pt + kk + p["repair"] + p["insurance"] + p["utility"]
     if p["lumps"]:
         for tt, v in p["lumps"].items():
             if tt < T:
@@ -325,9 +329,12 @@ def simulate(params, z):
     spend_real_prev = None
     wr0 = base0 / w0
     tau_w = 0.0 if p["spend_gross"] else TAU
+    path = np.zeros((N, T + 1)) if p["record_path"] else None
 
     for t in range(T):
         tot = S + Sn + Bd + C
+        if path is not None:
+            path[:, t] = np.where(alive, tot / cpi, 0.0)
         real_tot = tot / cpi
         # --- D の決定
         if rule == "R1":
@@ -418,8 +425,12 @@ def simulate(params, z):
 
     final = np.where(alive, (S + Sn + Bd + C) / cpi, 0.0)
     min_ratio = np.where(np.isfinite(min_ratio), min_ratio, 0.0)
-    return dict(depl_year=depl, final=final, min_ratio=min_ratio,
-                cut_frac=cut_n / np.maximum(alive_n, 1), tax=tax_total, w0=w0, wr0=wr0, n=N)
+    out = dict(depl_year=depl, final=final, min_ratio=min_ratio,
+               cut_frac=cut_n / np.maximum(alive_n, 1), tax=tax_total, w0=w0, wr0=wr0, n=N)
+    if path is not None:
+        path[:, T] = final
+        out["path"] = path
+    return out
 
 
 def metrics(res):

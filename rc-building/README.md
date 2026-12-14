@@ -16,6 +16,8 @@
 ![3Dモデル](docs/preview_3d.png)
 
 ## 間取り（v6.9: 主寝室・居室D の拡大・トイレの配置変更・v6.8: トイレを奥へ・クローゼット・v6.6: 図書室の統合・v6.1: v6.0 スタディ W1 の本番化・壁芯 12.70×12.30m）
+**v7.1**（施主指示「大人2人は40代、子は小学生で再計算して」「債券比率を半分にして比較」）: 国保・年金を世帯（大人 45 歳×2・子 9 歳）の年次経路で再計算。初年度 楽観 64.3／中 114.1／悲観 155.0 万円（旧 130）、S0 推奨・R3 の 50 年枯渇 μ3/4/5% は 中 0.3／0.1／0.0%（旧 0.7／0.3／0.1）。債券 20%（株 80%）は 50 年枯渇が 2.0／0.8／0.3% と 6〜8 倍で、枯渇・下振れでは 60/40 が有利。旧 130 の既定と既存の結果ファイルは不変。新ファイル: `finance/household_v71.py`・`household_v71_{paths,results}.csv`・`household_v71_tables.md`・`docs/finance_household_v71.md`・PNG 3 枚。試験は `python3 -m pytest finance/test_household_v71.py -q`。
+
 **v7.0**（施主指示「各室のコンセントを標準の 2.5 倍に。たこ足配線を未然に防ぐ」）: 標準＝内線規程 JEAC 8001 資料 3605-10 の推奨個数（一般用。現行設計には定義がなかった）。24 室で標準 68 個 → **180 個（360 口、1F 89・2F 91）**、室ごとに ×2.5 を切り上げ。専用（IH・冷蔵庫・食洗機・洗濯機・便座ほか）22 か所・24 回路は別計上。全数 接地極付・シャッター付き・床コンセントなし、家具の起点 33 か所・LAN 口の隣に電源。一般 28 回路（ELB 6）・配線 702.8m・最大電圧降下 3.11V、契約 12kVA・S66 は不変。E-08〜E-10・`dist/export/csv/receptacles.csv` を追加。LEGAL 162 行（適合 113・要確認 45・対象外 4・不適合 0）。工事費の増加は約 183 万円（finance は不変）。間取りは v6.9 のまま（`building.layout` は v6.9。v7.0 は設備の版で `spec.yaml` の `receptacles.version`）。**3D・CG・IFC は stale（v7.0）。** 実装は `src/receptacles.py`・`src/receptacle_sheets.py`（v6.9 の凍結文脈は `src/history_v69.py`）。ブリーフ 76 章。試験は `python3 -m pytest tests/test_v70.py -q`。
 
 **v6.9**（施主の微調整案）は主寝室（1F）・居室D（2F）を 4,300×3,350＝**14.405m²（8.89 畳）**に広げ、トイレ（手洗い付）を Y3 の RC と東の外壁の入隅（南東）の 2,650×1,350＝**3.5775m²**（1F・2F 同じ矩形。便器は東の外壁に背、扉は内開き・非常解錠）へ移しました。トイレ↔寝室は遮音二重壁 D-60（t300・中空なし）で 300mm、PS-T は南東の RC 入隅（寝室まで 1,250mm）。v6.8 の通路（トイレ前）・収納（主寝室）・収納（居室D）は廃止し、置き家具のワードローブ 2 台（各 0.6×1.8m）で代替。あわせて PS（DS-1）の点検扉と収納（PS 東）の扉が幅 500 の収納の中で向かい合って開き **0.199m²／階 重なっていた**ため、収納の扉を廊下側への外開き・点検扉を 300＋300 の両開きに是正し（重なり 0・壁当たり 0）、LEGAL に開き戸の軌跡の行を追加しました。LEGAL は 158 行（適合 110・要確認 44・対象外 4・不適合 0）。余剰スペース（9m² 単位）は 0 単位＋0.00m²。RC・延床・偏心率・壁量・finance は不変（非耐力 LGS のみの変更）。**3D・CG・IFC は再生成できず stale。** 実装は `src/layout_v69.py`（v6.8 は `src/layout_v68.py`、凍結文脈は `src/history_v68.py`）。
@@ -128,6 +130,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - v4.32: 館内 Wi-Fi の再計画（AP 16 台・上質な室は −55dBm 以上、水回りは −67dBm 程度に抑制。簡易モデルで RC の減衰誤差 ±5dB のため竣工時に実測調整）、有線 LAN 21 口・RC スリーブ SL-C・ラック配線、E-01 更新・E-07 新設、export に network 表・IFC の AP/LAN 口（ブリーフ40章。携帯電話の電波は抑えない）。
 - `dist/dxf/E-08.dxf`〜`E-10.dxf`・`dist/export/csv/receptacles.csv`（v7.0）：コンセント配置図（1・2 階）・数量表・回路表・負荷の評価と、一般 180＋専用 22 行の一覧（`src/receptacles.py` が生成、ブリーフ 76 章）。なお `src/ap_plan.py` の「E-08・E-09」は図面セット外の AP 配置図の案
 - `export/`（v4.31〜）：既製ソフトで操作できるデータ形式。IFC4（`kawazanyo_IFC4.ifc`）、OBJ+MTL（zip）、Blender のマスター（`kawazanyo_master.blend`。CG の撮影用）、FBX、USDZ、`schedules.xlsx`＋`csv/`、`site.geojson`＋`site.kml`、3D DXF（`model_3d.dxf`）、`manifest.json`。開き方・座標・制限は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ39章。図面ではないため表紙の図面リスト・`index.json` には載せない。再生成: `python3 src/build.py --export-only`（`--no-blend` で .blend・FBX・USDZ を省く。マスターだけなら `--blend-only`。bpy が必要）
+- `finance/household_v71_{paths,results}.csv`・`finance/household_v71_tables.md`・`docs/finance_household_v71.md`・`docs/finance_household_v71_{paths,cum,bond}.png`（v7.1：国保・年金の世帯年次経路と債券 40/20 の比較。`python3 finance/household_v71.py --grid all`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -152,6 +155,7 @@ python3 src/lifeline_graphs.py --write --tag v66   # v6.6 のグラフ（lifelin
 python3 -m pytest tests/test_v66.py -q          # v6.6 の試験
 python3 -m pytest tests/test_v68.py -q          # v6.8 の試験
 python3 -m pytest tests/test_v69.py -q          # v6.9 の試験
+python3 -m pytest finance/test_household_v71.py -q  # v7.1 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:
