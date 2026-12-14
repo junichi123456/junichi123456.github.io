@@ -30,7 +30,7 @@ import wifi as WF  # noqa: E402
 import wiring as WR  # noqa: E402
 from house import House  # noqa: E402
 
-FINANCE_SHA = "57468c76b62adff9d3591810c62a6d1efb2fd3060e047f0b43cc49334b5a26d4"
+FINANCE_SHA = "513f3d1a01bd38a19865c7958906559be7efb4b8cb963b0cfe8f98495444ae5b"
 
 
 @pytest.fixture(scope="module")
@@ -260,7 +260,7 @@ def test_21_finance():
     for p in fs:
         a.update(p.relative_to(ROOT).as_posix().encode())
         a.update(hashlib.sha256(p.read_bytes()).digest())
-    assert len(fs) == 13 and a.hexdigest() == FINANCE_SHA
+    assert len(fs) == 18 and a.hexdigest() == FINANCE_SHA
 
 
 def test_22_docs():

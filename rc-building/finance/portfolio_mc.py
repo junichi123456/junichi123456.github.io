@@ -246,6 +246,7 @@ DEFAULTS = dict(
     spend_gross=False,   # True: 売却額=支出(税は支出に含まれる)
     # ポートフォリオ
     bond_w=0.0, buffer_years=0.0, nisa=0.0, rebal_band=0.05,
+    rebal_mode="sell",   # v7.2: "sell"=片方向（株が帯を超えたら売るだけ。既定・従来どおり）/ "none"=リバランスなし / "both"=両方向（株不足は債券を売って買い戻す）
     r1_add=0.002, r1_lag=True,
     # 土地ケース連動の固都税・一時支出（既定値は旧動作と同じ）
     land_case=None, land_area=LAND_RES_AREA, prop_tax_flat=None,
@@ -257,6 +258,8 @@ DEFAULTS = dict(
 def simulate(params, z):
     p = dict(DEFAULTS)
     p.update(params)
+    if p["rebal_mode"] not in ("sell", "none", "both"):
+        raise ValueError("rebal_mode")
     N, T, _ = z.shape
     rule = p["rule"]
     corr = corr_matrix(p["rho_si"], p["rho_sb"], p["rho_bi"])
@@ -394,7 +397,7 @@ def simulate(params, z):
         if k > 0:
             want = np.where(alive & sf, np.maximum(k * base[t] * cpi - C, 0.0), 0.0)
             n, tx = stock_sale(S, Bt, want); C += n; tax_total += tx / cpi
-        if bw > 0:
+        if bw > 0 and p["rebal_mode"] != "none":
             stk = S + Sn
             tot_nc = stk + Bd
             tgt = (1 - bw)
@@ -407,6 +410,12 @@ def simulate(params, z):
             tx = amt * TAU * g
             Bt -= Bt * frac; S -= amt
             Bd += amt - tx; tax_total += tx / cpi
+            if p["rebal_mode"] == "both":
+                stk = S + Sn
+                tot_nc = stk + Bd
+                under = alive & (tot_nc > 0) & (stk / np.where(tot_nc > 0, tot_nc, 1) < tgt - p["rebal_band"])
+                buy = np.where(under, np.minimum(np.maximum(tgt * tot_nc - stk, 0.0), Bd), 0.0)
+                Bd -= buy; S += buy; Bt += buy   # 債券売却に課税なし（利子は毎年課税済み）、買った株の取得価額＝買値
 
         # --- 1 年の運用
         before = S + Sn + Bd + C
