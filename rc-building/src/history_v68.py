@@ -36,6 +36,7 @@ def restore_v68(spec):
         if l["id"] == "LAN-D":
             l["xy"], l["where"] = list(V68["LAN-D"][0]), V68["LAN-D"][1]
     spec.pop("rooms_v69", None)
+    spec.pop("receptacles", None)            # v7.0（コンセント）は v6.8 以前にはない
     return spec
 
 def house(root=None):

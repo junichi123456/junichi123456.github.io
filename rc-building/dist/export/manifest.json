@@ -1,6 +1,6 @@
 {
  "version": "v4.32",
- "total_bytes": 214478,
+ "total_bytes": 263587,
  "files": [
   {
    "file": "csv/rooms.csv",
@@ -95,11 +95,11 @@
   {
    "file": "csv/legal_checks.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 49850,
-   "sha256": "5290a37334a75225dd4e589d10f7437f1496a10c321e08cfcd52405570de68de",
+   "size": 51753,
+   "sha256": "847c4fa01f5b334cfd36dc4eac98089c241230dc17e76972d21a1d4da93754e4",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "158 行"
+   "note": "162 行"
   },
   {
    "file": "csv/network.csv",
@@ -111,22 +111,31 @@
    "note": "42 行"
   },
   {
-   "file": "csv/legend.csv",
+   "file": "csv/receptacles.csv",
    "format": "CSV(UTF-8 BOM)",
-   "size": 1445,
-   "sha256": "b621b00af1860f6b57c1edf1f38b6b2ff953e0b9051a9bfc1d14166590433e42",
+   "size": 32052,
+   "sha256": "4adc719b56a1d6f630a6bc7042d49ecff7709a17ff734bf97e37e5e2889a865a",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "37 行"
+   "note": "202 行"
+  },
+  {
+   "file": "csv/legend.csv",
+   "format": "CSV(UTF-8 BOM)",
+   "size": 1520,
+   "sha256": "98ba23e80335963ad8de60371a4ffafe5120a28437513a531f5396ccbc373d5f",
+   "version": "v4.32",
+   "coordinates": "座標なし（表）",
+   "note": "39 行"
   },
   {
    "file": "schedules.xlsx",
    "format": "XLSX",
-   "size": 84051,
-   "sha256": "42d3894ab64dcb1291849fc73668e70fd9be55f9ac05b48b5538b73610e94cbc",
+   "size": 99130,
+   "sha256": "a081a95d099d10b3a460e94916f27af095bb0f36f4874802cad59f82c41128e5",
    "version": "v4.32",
    "coordinates": "座標なし（表）",
-   "note": "13 シート"
+   "note": "14 シート"
   }
  ],
  "skipped": [
@@ -145,10 +154,6 @@
   {
    "format": "3D DXF",
    "reason": "失敗: ValueError: No available triangulation engine!"
-  },
-  {
-   "format": "blend/FBX/USDZ",
-   "reason": "bpy の入った python が無い（.venv-bpy または BPY_PYTHON）"
   }
  ]
 }

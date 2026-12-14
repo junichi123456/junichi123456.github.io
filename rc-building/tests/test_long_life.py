@@ -144,7 +144,7 @@ def test_legal_long_life():
     ok = {0, 1, 3, 4, 5, 6, 10}
     for i, r in enumerate(ll):
         assert r["result"] == (house_legal.OK if i in ok else house_legal.CHK), (i, r["item"], r["result"])
-    assert len(rows) == 158 and sum(r["result"] == house_legal.CHK for r in rows) == 44 and not any(r["result"] == house_legal.NG for r in rows)
+    assert len(rows) == 162 and sum(r["result"] == house_legal.CHK for r in rows) == 45 and not any(r["result"] == house_legal.NG for r in rows)      # v7.0: 158→162・要確認 44→45（コンセントの 4 行）
 
 
 if __name__ == "__main__":

@@ -176,10 +176,10 @@ def test_structure_and_envelope(h):
 
 def test_legal_no_ng(h):
     rows, sm, wq = HL.checks(h)
-    assert len(rows) == 158      # v6.9: 157→158（トイレの位置・寝室の規模・開き戸の軌跡の干渉の 2 行を追加し、v6.8 の行は v6.8 のときだけ）。v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）。 v6.6: N1（図書室の床の積載荷重）を追加（155→156）
+    assert len(rows) == 162      # v7.0: 158→162（コンセントの 4 行）。v6.9: 157→158（トイレの位置・寝室の規模・開き戸の軌跡の干渉の 2 行を追加し、v6.8 の行は v6.8 のときだけ）。v6.8: トイレの位置・隣接居室の収納の行を追加（156→157）。 v6.6: N1（図書室の床の積載荷重）を追加（155→156）
     bad = [x["item"] for x in rows if x["result"] == "不適合"]
     assert not bad, bad
-    assert sum(1 for x in rows if x["result"] == "要確認") == 44      # v6.6: N1 が要確認（43→44）
+    assert sum(1 for x in rows if x["result"] == "要確認") == 45      # v7.0: 要確認 44→45（分電盤・回路・電力契約）。v6.6: N1 が要確認（43→44）
     items = [x["item"] for x in rows]
     for k in ("階段 1 か所・有効 1.2m（v5.1）", "階段下収納（高さ 1.0〜1.6m）", "2F 図書室の避難用開閉窓（AW-12・参考）"):
         assert k in items, k

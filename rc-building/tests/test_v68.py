@@ -269,7 +269,7 @@ def test_22_docs():
     assert "layout_v68.py" in rd and "v6.8" in rd
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     # v6.9 で最新の stale は v6.9。v6.8 の記録は stale_note_v68 に残る
-    assert d["stale_since"] == "v6.9" and "stale_note_v68" in d and d["rooms"]["cuts"]["R2-04_roomD"]["stale_since"] == "v6.9"
+    assert d["stale_since"] == "v7.0" and "stale_note_v68" in d and d["rooms"]["cuts"]["R2-04_roomD"]["stale_since"] == "v6.9"
 
 
 def test_23_deterministic(h):

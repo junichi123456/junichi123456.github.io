@@ -610,6 +610,295 @@ interior_color_plan:   # v4.29 内装の配色（施主指定 2026-11）。外�
     - {key: リビング,   light: IV1, dark: W3, mode: faces, light_share: 0.58, floor: F2}
     - {key: "",         light: IV1, dark: W4, mode: faces, light_share: 0.62, floor: F2}
 
+receptacles:      # v7.0 各室のコンセントを標準（内線規程 JEAC 8001 資料 3605-10 の推奨個数・一般用）の 2.5 倍に（施主指示・たこ足配線の未然防止）。座標は建物座標 mm、z は FL から器具中心 mm。間取りは v6.9 のまま
+  version: v7.0
+  basis: 内線規程 JEAC 8001（2016・2022）資料 3605-10 住宅のコンセント施設数（推奨・任意規定。原本で版・数値を要確認）
+  multiplier: 2.5
+  rounding: ceil                 # 室ごとに切り上げ
+  ports_per_unit: 2              # 1 個＝埋込 接地極付ダブルコンセント 15A125V（シャッター付き・トラッキング防止）
+  bands_m2: [[7.5, 2], [10, 3], [13, 4], [17, 5], [20, 6]]   # 居室（広さ別）: 面積 ≦ しきい値 → 標準個数
+  over20: {base: 6, step_m2: 3.5}  # 20m² 超: 6 + ceil((A−20)/3.5)
+  classes:                       # 室名 → 区分（ここにない室は 0）
+    居室（広さ別）: {rooms: [リビング・ダイニング, 主寝室, 居室A, 居室B, 居室C, 居室D, 図書室, ジム, シアター], std: band}
+    台所: {rooms: [キッチン], std: 6}
+    洗面・脱衣所: {rooms: [洗面・脱衣, ランドリー], std: 2}
+    トイレ（便座は専用に分離）: {rooms: [トイレ（手洗い付）], std: 1}
+    玄関: {rooms: [玄関ホール], std: 1, min_area: 1.0}
+    廊下: {prefix: [廊下, ホール], std: 1, min_area: 2.0}
+    廊下に準ずる（保守用）: {rooms: [機械室], std: 1}
+  heights: {general: 250, counter: 1100, island: 650}
+  counter_rooms: [キッチン, 洗面・脱衣, ランドリー, トイレ（手洗い付）]   # 全数 FL+1,100
+  rules: {corner: 150, opening: 150, swing_buffer: 100, inset: 60, ps: 300, hatch: 300, sleeve: 300, furniture: 80, tall_h: 1500, low_bottom: 400, top_max_1100: 950, wet: 450, spacing_same_z: 450, anchor_max: 1000, lan_max: 500, window_below: 300}
+  anchor_ok: [L-S1, TH-A, LB-B1, G-B1, 1MB-B1, 1MB-N1, A-B1, B-B1, C-B1, D-B1]   # 低い家具の背でも FL+250 を許す（家電・充電の起点）
+  wet_points:                    # 水栓・ボウルの中心（450 以上離す）。洗面の 2 点と R-SK・トイレ手洗いは仮定（器具の詳細図で確定）
+    - {floor: 1F, room: 洗面・脱衣, xy: [[5025, 9750], [5025, 10550]]}
+    - {floor: 1F, room: ランドリー, xy: [[2700, 7425]]}
+    - {floor: 1F, room: キッチン, xy: [[3100, 4650]]}
+    - {floor: 1F, room: トイレ（手洗い付）, xy: [[11200, 7350]]}
+    - {floor: 2F, room: トイレ（手洗い付）, xy: [[11200, 7350]]}
+  casework:                      # 造作面（mount）の取付範囲
+    KB-W: {floor: 1F, axis: x, y: 6950, x: [1600, 4200], z: 1100, avoid_x: [1900, 2350]}
+    K-I1: {floor: 1F, axis: y, x: [1300, 3700], y: [4150, 5150], z: 650}
+  anchors:                       # 家具の起点（各点から 1,000 以内に同じ室のコンセント＝2 口以上）。33 点
+    - {floor: 1F, room: リビング・ダイニング, name: "TV・サイドボード L-S1", xy: [5300, 1000]}
+    - {floor: 1F, room: リビング・ダイニング, name: "窓辺カウンター LDK-C1", xy: [3000, 100]}
+    - {floor: 1F, room: 主寝室, name: "ベッド頭 西", xy: [11100, 12200]}
+    - {floor: 1F, room: 主寝室, name: "ベッド頭 東", xy: [12600, 11900]}
+    - {floor: 1F, room: 主寝室, name: "チェスト 1MB-C1", xy: [10400, 8850]}
+    - {floor: 1F, room: 主寝室, name: "机・作業（西）", xy: [8300, 9500]}
+    - {floor: 2F, room: 居室A, name: "ベッド頭", xy: [7000, 3725]}
+    - {floor: 2F, room: 居室A, name: "机（LAN-A）", xy: [8000, 2300]}
+    - {floor: 2F, room: 居室A, name: "チェスト", xy: [5500, 2100]}
+    - {floor: 2F, room: 居室B, name: "ベッド頭", xy: [1150, 12200]}
+    - {floor: 2F, room: 居室B, name: "机（LAN-B）", xy: [2550, 11000]}
+    - {floor: 2F, room: 居室B, name: "チェスト", xy: [1700, 12200]}
+    - {floor: 2F, room: 居室C, name: "ベッド頭", xy: [4250, 12200]}
+    - {floor: 2F, room: 居室C, name: "机（LAN-C）", xy: [5300, 11000]}
+    - {floor: 2F, room: 居室C, name: "チェスト", xy: [3700, 12200]}
+    - {floor: 2F, room: 居室D, name: "ベッド頭 西", xy: [11550, 12200]}
+    - {floor: 2F, room: 居室D, name: "ベッド頭 東", xy: [12600, 10100]}
+    - {floor: 2F, room: 居室D, name: "机（LAN-D）", xy: [8300, 9800]}
+    - {floor: 2F, room: 居室D, name: "チェスト", xy: [11050, 12200]}
+    - {floor: 2F, room: シアター, name: "AV ボード 西", xy: [8300, 300]}
+    - {floor: 2F, room: シアター, name: "AV ボード 東", xy: [12600, 300]}
+    - {floor: 2F, room: シアター, name: "前列ソファ 西", xy: [8300, 2700]}
+    - {floor: 2F, room: シアター, name: "前列ソファ 東", xy: [12600, 2700]}
+    - {floor: 2F, room: シアター, name: "後列ソファ 西", xy: [8300, 3900]}
+    - {floor: 2F, room: シアター, name: "後列ソファ 東", xy: [12600, 3900]}
+    - {floor: 2F, room: 図書室, name: "ベンチ LB-B1", xy: [1800, 100]}
+    - {floor: 2F, room: 図書室, name: "閲覧台 LB-T1", xy: [100, 1500]}
+    - {floor: 2F, room: 図書室, name: "机・読書（東）", xy: [4950, 3725]}
+    - {floor: 1F, room: ジム, name: "測定カウンター J-K1", xy: [12600, 5000]}
+    - {floor: 1F, room: ジム, name: "ベンチ", xy: [12600, 3000]}
+    - {floor: 1F, room: 洗面・脱衣, name: "洗面カウンター 南端", xy: [5300, 9250]}
+    - {floor: 1F, room: 洗面・脱衣, name: "洗面カウンター 北端", xy: [5300, 11050]}
+    - {floor: 1F, room: ランドリー, name: "作業カウンター R-SK", xy: [2300, 7200]}
+  lan_exempt: [LAN-L2, LAN-T2]  # 造作の中・天井（電源の隣接規則の対象外）
+  circuit_groups:                # 小さい室をまとめる一般回路（それ以外は室ごと、8 個以下に等分）
+    1F: [[玄関ホール, 廊下（中央）], [廊下（北）, 廊下（東）]]
+    2F: [[廊下（西）, 機械室], [廊下（北西）, 廊下（北）], [ホール（2F）, 廊下（東）]]
+  circuit_max: 8
+  breaker: {general: MCB 20A 1P（100V）, wet: ELB 20A 15mA 0.1s（100V）, main: 主幹 ELB 3P 60A（単相 3 線・従量電灯 C 12kVA）}
+  cable:                         # 配線量の算定（E-10）。天井懐 2.9m・盤 MC-4 中心 FL+1.35m・1F は DS-1 の SL-C2 を下る（階高 3.4m）
+    panel_xy: [5175, 6300]
+    riser_xy: [5800, 5900]
+    ceiling_m: 2.9
+    panel_z_m: 1.35
+    story_m: 3.4
+    detour: 1.1
+    slack_m: 0.3                 # 1 個あたり
+    home: VVF 2.6mm-3C（接地線入り）   # 盤→室の最初の器具の上の天井まで
+    chain: VVF 2.0mm-3C（接地線入り）  # 天井から最初の器具へ下り、器具間は壁内の渡り
+    r_ohm_km: {home: 3.39, chain: 5.65}
+    vd_current_a: 15             # 分布負荷（室内は長さの 1/2 で計算）
+    vd_max_v: 3.5                # 分岐の電圧降下の上限（100V の 3.5%。幹線 1.5% と合わせ 5%・内線規程 60〜120m の区分を仮定）
+  panel: {id: MC-4, note: 一般 28＋専用 24＋既存想定（照明・空調・外構ほか）で 60 回路級。現行の矩形 250×600×H900 に収まるかは実施設計で確認（要確認）。spec の MC-4 の寸法は変えない}
+  cost_unit_yen: {rc: 15000, lgs: 9000, casework: 12000, circuit: 30000, panel_up: 120000}   # 2026 税込・仮定。1 か所＝器具・プレート・ボックス・室内の配線・施工
+  codes: {リビング・ダイニング: LDK, キッチン: KIT, ランドリー: LDY, 洗面・脱衣: WSH, 玄関ホール: GNH, 廊下（中央）: CRC, 廊下（北）: CRN, ジム: GYM, 廊下（東）: CRT, トイレ（手洗い付）: TLH, 主寝室: MBR, 図書室: LIB, 廊下（西）: CRW, 機械室: MCH, 廊下（北西）: CNW, 居室A: RMA, 居室B: RMB, 居室C: RMC, 居室D: RMD, ホール（2F）: HL2, シアター: THR}   # ID PW{階}-{記号}-{連番}
+  items:                         # 一般 180 個（1F 89・2F 91）。side: S=y0 の辺・N=y1・W=x0・E=x1、"-"=造作面
+    - {id: PW1-LDK-01, floor: 1F, room: リビング・ダイニング, side: S, xy: [250, 100], z: 1100, circuit: C1-01}
+    - {id: PW1-LDK-02, floor: 1F, room: リビング・ダイニング, side: S, xy: [750, 100], z: 1100, circuit: C1-01}
+    - {id: PW1-LDK-03, floor: 1F, room: リビング・ダイニング, side: S, xy: [3000, 100], z: 1100, circuit: C1-01}
+    - {id: PW1-LDK-04, floor: 1F, room: リビング・ダイニング, side: S, xy: [3300, 100], z: 250, circuit: C1-01}
+    - {id: PW1-LDK-05, floor: 1F, room: リビング・ダイニング, side: S, xy: [3500, 100], z: 1100, circuit: C1-01}
+    - {id: PW1-LDK-06, floor: 1F, room: リビング・ダイニング, side: S, xy: [3750, 100], z: 250, circuit: C1-01}
+    - {id: PW1-LDK-07, floor: 1F, room: リビング・ダイニング, side: S, xy: [4150, 100], z: 1100, circuit: C1-01}
+    - {id: PW1-LDK-08, floor: 1F, room: リビング・ダイニング, side: S, xy: [4550, 100], z: 250, circuit: C1-02}
+    - {id: PW1-LDK-09, floor: 1F, room: リビング・ダイニング, side: S, xy: [4750, 100], z: 1100, circuit: C1-02}
+    - {id: PW1-LDK-10, floor: 1F, room: リビング・ダイニング, side: S, xy: [5000, 100], z: 250, circuit: C1-02}
+    - {id: PW1-LDK-11, floor: 1F, room: リビング・ダイニング, side: E, xy: [5300, 250], z: 250, circuit: C1-02}
+    - {id: PW1-LDK-12, floor: 1F, room: リビング・ダイニング, side: E, xy: [5300, 900], z: 250, circuit: C1-02}
+    - {id: PW1-LDK-13, floor: 1F, room: リビング・ダイニング, side: W, xy: [100, 750], z: 1100, circuit: C1-02}
+    - {id: PW1-KIT-01, floor: 1F, room: キッチン, side: "-", xy: [1750, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-02, floor: 1F, room: キッチン, side: "-", xy: [2550, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-03, floor: 1F, room: キッチン, side: "-", xy: [2950, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-04, floor: 1F, room: キッチン, side: "-", xy: [3350, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-05, floor: 1F, room: キッチン, side: "-", xy: [3750, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-06, floor: 1F, room: キッチン, side: "-", xy: [4100, 6950], z: 1100, circuit: C1-03, mount: KB-W}
+    - {id: PW1-KIT-07, floor: 1F, room: キッチン, side: "-", xy: [1300, 4400], z: 650, circuit: C1-03, mount: K-I1}
+    - {id: PW1-KIT-08, floor: 1F, room: キッチン, side: "-", xy: [1300, 4900], z: 650, circuit: C1-03, mount: K-I1}
+    - {id: PW1-KIT-09, floor: 1F, room: キッチン, side: "-", xy: [3700, 4400], z: 650, circuit: C1-04, mount: K-I1}
+    - {id: PW1-KIT-10, floor: 1F, room: キッチン, side: "-", xy: [3700, 4900], z: 650, circuit: C1-04, mount: K-I1}
+    - {id: PW1-KIT-11, floor: 1F, room: キッチン, side: E, xy: [5300, 4850], z: 1100, circuit: C1-04}
+    - {id: PW1-KIT-12, floor: 1F, room: キッチン, side: E, xy: [5300, 5400], z: 1100, circuit: C1-04}
+    - {id: PW1-KIT-13, floor: 1F, room: キッチン, side: E, xy: [5300, 5950], z: 1100, circuit: C1-04}
+    - {id: PW1-KIT-14, floor: 1F, room: キッチン, side: W, xy: [100, 4150], z: 1100, circuit: C1-04}
+    - {id: PW1-KIT-15, floor: 1F, room: キッチン, side: W, xy: [100, 6100], z: 1100, circuit: C1-04}
+    - {id: PW1-LDY-01, floor: 1F, room: ランドリー, side: S, xy: [950, 7200], z: 1100, circuit: C1-05}
+    - {id: PW1-LDY-02, floor: 1F, room: ランドリー, side: S, xy: [2300, 7200], z: 1100, circuit: C1-05}
+    - {id: PW1-LDY-03, floor: 1F, room: ランドリー, side: S, xy: [3250, 7200], z: 1100, circuit: C1-05}
+    - {id: PW1-LDY-04, floor: 1F, room: ランドリー, side: N, xy: [3100, 8550], z: 1100, circuit: C1-05}
+    - {id: PW1-LDY-05, floor: 1F, room: ランドリー, side: N, xy: [950, 8550], z: 1100, circuit: C1-05}
+    - {id: PW1-WSH-01, floor: 1F, room: 洗面・脱衣, side: E, xy: [5300, 9250], z: 1100, circuit: C1-06}
+    - {id: PW1-WSH-02, floor: 1F, room: 洗面・脱衣, side: E, xy: [5300, 11050], z: 1100, circuit: C1-06}
+    - {id: PW1-WSH-03, floor: 1F, room: 洗面・脱衣, side: N, xy: [4500, 12200], z: 1100, circuit: C1-06}
+    - {id: PW1-WSH-04, floor: 1F, room: 洗面・脱衣, side: W, xy: [3500, 11250], z: 1100, circuit: C1-06}
+    - {id: PW1-WSH-05, floor: 1F, room: 洗面・脱衣, side: W, xy: [3500, 8800], z: 1100, circuit: C1-06}
+    - {id: PW1-GNH-01, floor: 1F, room: 玄関ホール, side: E, xy: [8100, 2300], z: 250, circuit: C1-07}
+    - {id: PW1-GNH-02, floor: 1F, room: 玄関ホール, side: E, xy: [8100, 2550], z: 1100, circuit: C1-07}
+    - {id: PW1-GNH-03, floor: 1F, room: 玄関ホール, side: E, xy: [8100, 4200], z: 250, circuit: C1-07}
+    - {id: PW1-CRC-01, floor: 1F, room: 廊下（中央）, side: E, xy: [8100, 6400], z: 250, circuit: C1-07}
+    - {id: PW1-CRC-02, floor: 1F, room: 廊下（中央）, side: W, xy: [7000, 6850], z: 250, circuit: C1-07}
+    - {id: PW1-CRC-03, floor: 1F, room: 廊下（中央）, side: W, xy: [7000, 6050], z: 250, circuit: C1-07}
+    - {id: PW1-CRN-01, floor: 1F, room: 廊下（北）, side: S, xy: [6250, 7200], z: 250, circuit: C1-08}
+    - {id: PW1-CRN-02, floor: 1F, room: 廊下（北）, side: N, xy: [7950, 8300], z: 250, circuit: C1-08}
+    - {id: PW1-CRN-03, floor: 1F, room: 廊下（北）, side: N, xy: [6850, 8300], z: 250, circuit: C1-08}
+    - {id: PW1-GYM-01, floor: 1F, room: ジム, side: S, xy: [9150, 100], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-02, floor: 1F, room: ジム, side: S, xy: [9450, 100], z: 1100, circuit: C1-09}
+    - {id: PW1-GYM-03, floor: 1F, room: ジム, side: S, xy: [9800, 100], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-04, floor: 1F, room: ジム, side: S, xy: [10900, 100], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-05, floor: 1F, room: ジム, side: S, xy: [11450, 100], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-06, floor: 1F, room: ジム, side: S, xy: [12050, 100], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-07, floor: 1F, room: ジム, side: S, xy: [12400, 100], z: 1100, circuit: C1-09}
+    - {id: PW1-GYM-08, floor: 1F, room: ジム, side: E, xy: [12600, 250], z: 250, circuit: C1-09}
+    - {id: PW1-GYM-09, floor: 1F, room: ジム, side: E, xy: [12600, 700], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-10, floor: 1F, room: ジム, side: E, xy: [12600, 1250], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-11, floor: 1F, room: ジム, side: E, xy: [12600, 1850], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-12, floor: 1F, room: ジム, side: E, xy: [12600, 2400], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-13, floor: 1F, room: ジム, side: E, xy: [12600, 3000], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-14, floor: 1F, room: ジム, side: E, xy: [12600, 3500], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-15, floor: 1F, room: ジム, side: E, xy: [12600, 4000], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-16, floor: 1F, room: ジム, side: E, xy: [12600, 4500], z: 250, circuit: C1-10}
+    - {id: PW1-GYM-17, floor: 1F, room: ジム, side: E, xy: [12600, 5000], z: 1100, circuit: C1-11}
+    - {id: PW1-GYM-18, floor: 1F, room: ジム, side: E, xy: [12600, 5500], z: 250, circuit: C1-11}
+    - {id: PW1-GYM-19, floor: 1F, room: ジム, side: E, xy: [12600, 6050], z: 250, circuit: C1-11}
+    - {id: PW1-GYM-20, floor: 1F, room: ジム, side: N, xy: [12450, 6525], z: 250, circuit: C1-11}
+    - {id: PW1-GYM-21, floor: 1F, room: ジム, side: N, xy: [12000, 6525], z: 250, circuit: C1-11}
+    - {id: PW1-GYM-22, floor: 1F, room: ジム, side: W, xy: [8300, 2550], z: 250, circuit: C1-11}
+    - {id: PW1-GYM-23, floor: 1F, room: ジム, side: W, xy: [8300, 2000], z: 250, circuit: C1-11}
+    - {id: PW1-CRT-01, floor: 1F, room: 廊下（東）, side: S, xy: [8450, 7200], z: 250, circuit: C1-08}
+    - {id: PW1-CRT-02, floor: 1F, room: 廊下（東）, side: N, xy: [9700, 8750], z: 250, circuit: C1-08}
+    - {id: PW1-CRT-03, floor: 1F, room: 廊下（東）, side: W, xy: [8300, 8600], z: 250, circuit: C1-08}
+    - {id: PW1-TLH-01, floor: 1F, room: トイレ（手洗い付）, side: S, xy: [11650, 7200], z: 1100, circuit: C1-12}
+    - {id: PW1-TLH-02, floor: 1F, room: トイレ（手洗い付）, side: E, xy: [12600, 8350], z: 1100, circuit: C1-12}
+    - {id: PW1-TLH-03, floor: 1F, room: トイレ（手洗い付）, side: N, xy: [10700, 8550], z: 1100, circuit: C1-12}
+    - {id: PW1-MBR-01, floor: 1F, room: 主寝室, side: S, xy: [8450, 8850], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-02, floor: 1F, room: 主寝室, side: S, xy: [9550, 8850], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-03, floor: 1F, room: 主寝室, side: S, xy: [10400, 8850], z: 1100, circuit: C1-13}
+    - {id: PW1-MBR-04, floor: 1F, room: 主寝室, side: S, xy: [11050, 8850], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-05, floor: 1F, room: 主寝室, side: S, xy: [11700, 8850], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-06, floor: 1F, room: 主寝室, side: E, xy: [12600, 9250], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-07, floor: 1F, room: 主寝室, side: E, xy: [12600, 10550], z: 250, circuit: C1-13}
+    - {id: PW1-MBR-08, floor: 1F, room: 主寝室, side: E, xy: [12600, 11900], z: 250, circuit: C1-14}
+    - {id: PW1-MBR-09, floor: 1F, room: 主寝室, side: N, xy: [12000, 12200], z: 250, circuit: C1-14}
+    - {id: PW1-MBR-10, floor: 1F, room: 主寝室, side: N, xy: [11100, 12200], z: 250, circuit: C1-14}
+    - {id: PW1-MBR-11, floor: 1F, room: 主寝室, side: N, xy: [9800, 12200], z: 250, circuit: C1-14}
+    - {id: PW1-MBR-12, floor: 1F, room: 主寝室, side: N, xy: [8450, 12200], z: 250, circuit: C1-14}
+    - {id: PW1-MBR-13, floor: 1F, room: 主寝室, side: W, xy: [8300, 9500], z: 250, circuit: C1-14}
+    - {id: PW2-LIB-01, floor: 2F, room: 図書室, side: S, xy: [250, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-02, floor: 2F, room: 図書室, side: S, xy: [1000, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-03, floor: 2F, room: 図書室, side: S, xy: [1800, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-04, floor: 2F, room: 図書室, side: S, xy: [2550, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-05, floor: 2F, room: 図書室, side: S, xy: [3300, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-06, floor: 2F, room: 図書室, side: S, xy: [4050, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-07, floor: 2F, room: 図書室, side: S, xy: [4850, 100], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-08, floor: 2F, room: 図書室, side: N, xy: [4850, 3725], z: 250, circuit: C2-01}
+    - {id: PW2-LIB-09, floor: 2F, room: 図書室, side: N, xy: [2950, 3725], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-10, floor: 2F, room: 図書室, side: N, xy: [2150, 3725], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-11, floor: 2F, room: 図書室, side: N, xy: [1050, 3725], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-12, floor: 2F, room: 図書室, side: N, xy: [250, 3725], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-13, floor: 2F, room: 図書室, side: W, xy: [100, 3100], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-14, floor: 2F, room: 図書室, side: W, xy: [100, 1500], z: 250, circuit: C2-02}
+    - {id: PW2-LIB-15, floor: 2F, room: 図書室, side: W, xy: [100, 750], z: 250, circuit: C2-02}
+    - {id: PW2-CRW-01, floor: 2F, room: 廊下（西）, side: S, xy: [250, 3825], z: 250, circuit: C2-03}
+    - {id: PW2-CRW-02, floor: 2F, room: 廊下（西）, side: S, xy: [4350, 3825], z: 250, circuit: C2-03}
+    - {id: PW2-CRW-03, floor: 2F, room: 廊下（西）, side: N, xy: [3950, 4825], z: 250, circuit: C2-03}
+    - {id: PW2-MCH-01, floor: 2F, room: 機械室, side: S, xy: [250, 4925], z: 250, circuit: C2-03}
+    - {id: PW2-MCH-02, floor: 2F, room: 機械室, side: S, xy: [3900, 4925], z: 250, circuit: C2-03}
+    - {id: PW2-MCH-03, floor: 2F, room: 機械室, side: N, xy: [5150, 7000], z: 250, circuit: C2-03}
+    - {id: PW2-CNW-01, floor: 2F, room: 廊下（北西）, side: S, xy: [250, 7200], z: 250, circuit: C2-04}
+    - {id: PW2-CNW-02, floor: 2F, room: 廊下（北西）, side: S, xy: [3350, 7200], z: 250, circuit: C2-04}
+    - {id: PW2-CNW-03, floor: 2F, room: 廊下（北西）, side: N, xy: [5150, 8200], z: 250, circuit: C2-04}
+    - {id: PW2-RMB-01, floor: 2F, room: 居室B, side: S, xy: [250, 8300], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-02, floor: 2F, room: 居室B, side: E, xy: [2550, 8500], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-03, floor: 2F, room: 居室B, side: E, xy: [2550, 9750], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-04, floor: 2F, room: 居室B, side: E, xy: [2550, 11000], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-05, floor: 2F, room: 居室B, side: N, xy: [1650, 12200], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-06, floor: 2F, room: 居室B, side: N, xy: [1150, 12200], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-07, floor: 2F, room: 居室B, side: W, xy: [100, 12000], z: 250, circuit: C2-05}
+    - {id: PW2-RMB-08, floor: 2F, room: 居室B, side: W, xy: [100, 10700], z: 250, circuit: C2-05}
+    - {id: PW2-RMC-01, floor: 2F, room: 居室C, side: S, xy: [3000, 8300], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-02, floor: 2F, room: 居室C, side: E, xy: [5300, 8500], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-03, floor: 2F, room: 居室C, side: E, xy: [5300, 9750], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-04, floor: 2F, room: 居室C, side: E, xy: [5300, 11000], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-05, floor: 2F, room: 居室C, side: N, xy: [4250, 12200], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-06, floor: 2F, room: 居室C, side: N, xy: [3750, 12200], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-07, floor: 2F, room: 居室C, side: W, xy: [2850, 10650], z: 250, circuit: C2-06}
+    - {id: PW2-RMC-08, floor: 2F, room: 居室C, side: W, xy: [2850, 9400], z: 250, circuit: C2-06}
+    - {id: PW2-RMA-01, floor: 2F, room: 居室A, side: S, xy: [6850, 100], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-02, floor: 2F, room: 居室A, side: E, xy: [8000, 600], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-03, floor: 2F, room: 居室A, side: E, xy: [8000, 2300], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-04, floor: 2F, room: 居室A, side: E, xy: [8000, 3450], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-05, floor: 2F, room: 居室A, side: N, xy: [7150, 3725], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-06, floor: 2F, room: 居室A, side: N, xy: [5650, 3725], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-07, floor: 2F, room: 居室A, side: W, xy: [5500, 2100], z: 250, circuit: C2-07}
+    - {id: PW2-RMA-08, floor: 2F, room: 居室A, side: W, xy: [5500, 450], z: 250, circuit: C2-07}
+    - {id: PW2-HL2-01, floor: 2F, room: ホール（2F）, side: S, xy: [7150, 3825], z: 250, circuit: C2-08}
+    - {id: PW2-HL2-02, floor: 2F, room: ホール（2F）, side: E, xy: [8100, 4650], z: 250, circuit: C2-08}
+    - {id: PW2-HL2-03, floor: 2F, room: ホール（2F）, side: N, xy: [6500, 4825], z: 1100, circuit: C2-08}
+    - {id: PW2-CRN-01, floor: 2F, room: 廊下（北）, side: S, xy: [5650, 7200], z: 250, circuit: C2-04}
+    - {id: PW2-CRN-02, floor: 2F, room: 廊下（北）, side: S, xy: [6250, 7200], z: 250, circuit: C2-04}
+    - {id: PW2-CRN-03, floor: 2F, room: 廊下（北）, side: S, xy: [6900, 7200], z: 250, circuit: C2-04}
+    - {id: PW2-CRT-01, floor: 2F, room: 廊下（東）, side: S, xy: [8450, 7200], z: 250, circuit: C2-08}
+    - {id: PW2-CRT-02, floor: 2F, room: 廊下（東）, side: N, xy: [9700, 8750], z: 250, circuit: C2-08}
+    - {id: PW2-CRT-03, floor: 2F, room: 廊下（東）, side: W, xy: [8300, 8600], z: 250, circuit: C2-08}
+    - {id: PW2-TLH-01, floor: 2F, room: トイレ（手洗い付）, side: S, xy: [11650, 7200], z: 1100, circuit: C2-09}
+    - {id: PW2-TLH-02, floor: 2F, room: トイレ（手洗い付）, side: E, xy: [12600, 8250], z: 1100, circuit: C2-09}
+    - {id: PW2-TLH-03, floor: 2F, room: トイレ（手洗い付）, side: N, xy: [10900, 8550], z: 1100, circuit: C2-09}
+    - {id: PW2-RMD-01, floor: 2F, room: 居室D, side: S, xy: [9550, 8850], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-02, floor: 2F, room: 居室D, side: S, xy: [10600, 8850], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-03, floor: 2F, room: 居室D, side: S, xy: [11400, 8850], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-04, floor: 2F, room: 居室D, side: S, xy: [12200, 8850], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-05, floor: 2F, room: 居室D, side: E, xy: [12600, 9250], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-06, floor: 2F, room: 居室D, side: E, xy: [12600, 10100], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-07, floor: 2F, room: 居室D, side: E, xy: [12600, 11650], z: 250, circuit: C2-10}
+    - {id: PW2-RMD-08, floor: 2F, room: 居室D, side: N, xy: [12350, 12200], z: 250, circuit: C2-11}
+    - {id: PW2-RMD-09, floor: 2F, room: 居室D, side: N, xy: [11550, 12200], z: 250, circuit: C2-11}
+    - {id: PW2-RMD-10, floor: 2F, room: 居室D, side: N, xy: [11100, 12200], z: 250, circuit: C2-11}
+    - {id: PW2-RMD-11, floor: 2F, room: 居室D, side: N, xy: [9800, 12200], z: 250, circuit: C2-11}
+    - {id: PW2-RMD-12, floor: 2F, room: 居室D, side: N, xy: [8500, 12200], z: 250, circuit: C2-11}
+    - {id: PW2-RMD-13, floor: 2F, room: 居室D, side: W, xy: [8300, 9800], z: 250, circuit: C2-11}
+    - {id: PW2-THR-01, floor: 2F, room: シアター, side: S, xy: [9000, 100], z: 250, circuit: C2-12}
+    - {id: PW2-THR-02, floor: 2F, room: シアター, side: S, xy: [11900, 100], z: 250, circuit: C2-12}
+    - {id: PW2-THR-03, floor: 2F, room: シアター, side: E, xy: [12600, 300], z: 250, circuit: C2-12}
+    - {id: PW2-THR-04, floor: 2F, room: シアター, side: E, xy: [12600, 900], z: 250, circuit: C2-12}
+    - {id: PW2-THR-05, floor: 2F, room: シアター, side: E, xy: [12600, 1500], z: 250, circuit: C2-12}
+    - {id: PW2-THR-06, floor: 2F, room: シアター, side: E, xy: [12600, 2700], z: 250, circuit: C2-12}
+    - {id: PW2-THR-07, floor: 2F, room: シアター, side: E, xy: [12600, 3900], z: 250, circuit: C2-13}
+    - {id: PW2-THR-08, floor: 2F, room: シアター, side: E, xy: [12600, 4800], z: 250, circuit: C2-13}
+    - {id: PW2-THR-09, floor: 2F, room: シアター, side: N, xy: [12250, 5325], z: 250, circuit: C2-13}
+    - {id: PW2-THR-10, floor: 2F, room: シアター, side: N, xy: [11150, 5325], z: 250, circuit: C2-13}
+    - {id: PW2-THR-11, floor: 2F, room: シアター, side: N, xy: [10450, 5325], z: 250, circuit: C2-13}
+    - {id: PW2-THR-12, floor: 2F, room: シアター, side: N, xy: [9750, 5325], z: 250, circuit: C2-13}
+    - {id: PW2-THR-13, floor: 2F, room: シアター, side: N, xy: [8450, 5325], z: 250, circuit: C2-14}
+    - {id: PW2-THR-14, floor: 2F, room: シアター, side: W, xy: [8300, 4700], z: 250, circuit: C2-14}
+    - {id: PW2-THR-15, floor: 2F, room: シアター, side: W, xy: [8300, 3900], z: 250, circuit: C2-14}
+    - {id: PW2-THR-16, floor: 2F, room: シアター, side: W, xy: [8300, 2700], z: 250, circuit: C2-14}
+    - {id: PW2-THR-17, floor: 2F, room: シアター, side: W, xy: [8300, 1500], z: 250, circuit: C2-14}
+    - {id: PW2-THR-18, floor: 2F, room: シアター, side: W, xy: [8300, 300], z: 250, circuit: C2-14}
+  dedicated:                     # 専用 22 か所・24 回路（×2.5 の対象外）。essential=true は特定負荷分電盤 MC-5（lifeline.power.essential_loads と一致）
+    - {id: PD1-01, floor: 1F, room: キッチン, load: "IH 3 口（K-I1）", rating: "200V 30A", form: "端子台直結", xy: [2200, 4650], z: 300, circuits: 1, essential: true}
+    - {id: PD1-02, floor: 1F, room: キッチン, load: "ダウンドラフト換気（K-I1）", rating: "100V 15A", form: "直結", xy: [2200, 4900], z: 300, circuits: 1, essential: false}
+    - {id: PD1-03, floor: 1F, room: キッチン, load: "食洗機（K-I1 内蔵）", rating: "100V 20A", form: "接地極付 1 口（抜け止め）", xy: [2700, 4400], z: 300, circuits: 1, essential: false}
+    - {id: PD1-04, floor: 1F, room: キッチン, load: "冷蔵庫（KB-F）", rating: "100V 20A", form: "接地極付 1 口", xy: [1150, 6950], z: 1900, circuits: 1, essential: true}
+    - {id: PD1-05, floor: 1F, room: キッチン, load: "電子レンジ・オーブン（KB-C 上）", rating: "100V 20A", form: "接地極付 1 口", xy: [2150, 6950], z: 1100, circuits: 1, essential: false}
+    - {id: PD1-06, floor: 1F, room: ランドリー, load: "洗濯乾燥機 1（R-WD 南）", rating: "100V 20A", form: "接地極付接地端子付 1 口", xy: [300, 7200], z: 1300, circuits: 1, essential: false}
+    - {id: PD1-07, floor: 1F, room: ランドリー, load: "洗濯乾燥機 2（R-WD 北）", rating: "100V 20A", form: "接地極付接地端子付 1 口", xy: [650, 7200], z: 1300, circuits: 1, essential: false}
+    - {id: PD1-08, floor: 1F, room: ランドリー, load: "掃除ロボットのドック（R-DK）", rating: "100V 15A", form: "接地極付 1 口", xy: [3725, 7200], z: 250, circuits: 1, essential: false}
+    - {id: PD1-09, floor: 1F, room: トイレ（手洗い付）, load: "温水洗浄便座（T1-W）", rating: "100V 15A", form: "接地極付接地端子付 1 口", xy: [12600, 8250], z: 250, circuits: 1, essential: false}
+    - {id: PD1-10, floor: 1F, room: 浴室, load: "浴室換気乾燥機（天井）", rating: "200V 20A", form: "直結", xy: [1750, 11000], z: 2400, circuits: 1, essential: false}
+    - {id: PD1-11, floor: 1F, room: ジム, load: "トレッドミル", rating: "100V 20A", form: "接地極付 1 口（抜け止め）", xy: [10950, 100], z: 250, circuits: 1, essential: false}
+    - {id: PD1-12, floor: 1F, room: 階段, load: "階段昇降機（後付け用・予備）", rating: "100V 15A", form: "接地極付 1 口", xy: [5600, 8450], z: 250, circuits: 1, essential: false}
+    - {id: PD2-01, floor: 2F, room: トイレ（手洗い付）, load: "温水洗浄便座（T3-W）", rating: "100V 15A", form: "接地極付接地端子付 1 口", xy: [12600, 8250], z: 250, circuits: 1, essential: false}
+    - {id: PD2-02, floor: 2F, room: ホール（2F）, load: "掃除ロボットのドック（D2-DK）", rating: "100V 15A", form: "接地極付 1 口", xy: [6525, 4825], z: 250, circuits: 1, essential: false}
+    - {id: PD2-03, floor: 2F, room: シアター, load: "プロジェクター（天井・LAN-T2 の隣）", rating: "100V 15A", form: "天井 1 口", xy: [12300, 3300], z: 2800, circuits: 1, essential: false}
+    - {id: PD2-04, floor: 2F, room: シアター, load: "AV アンプ・スピーカー（TH-A の背面）", rating: "100V 20A", form: "接地極付 2 口", xy: [10450, 100], z: 250, circuits: 1, essential: false}
+    - {id: PD2-05, floor: 2F, room: 機材収納（シアター）, load: "AV 機材ラック", rating: "100V 20A", form: "接地極付 2 口", xy: [12600, 6200], z: 250, circuits: 1, essential: false}
+    - {id: PD2-06, floor: 2F, room: 機械室, load: "全館空調・全熱交換 MC-1（西・東 2 系統）", rating: "200V 20A×2", form: "直結", xy: [1300, 4975], z: 2300, circuits: 2, essential: true}
+    - {id: PD2-07, floor: 2F, room: 機械室, load: "全館調湿 MC-2", rating: "200V 20A", form: "直結", xy: [1300, 6950], z: 1900, circuits: 1, essential: false}
+    - {id: PD2-08, floor: 2F, room: 機械室, load: "浄水器 MC-8", rating: "100V 15A", form: "接地極付 1 口", xy: [2375, 6950], z: 1600, circuits: 1, essential: false}
+    - {id: PD2-09, floor: 2F, room: 機械室, load: "ネットワークラック MC-6（UPS 入力・バイパス 2 系統）", rating: "100V 20A×2", form: "接地極付 2 口×2", xy: [3100, 6950], z: 2100, circuits: 2, essential: true}
+    - {id: PD2-10, floor: 2F, room: 階段, load: "階段昇降機（2F 降り口・予備）", rating: "100V 15A", form: "接地極付 1 口", xy: [5600, 12050], z: 250, circuits: 1, essential: false}
 lighting:       # 製品未確定・仮定値。目標照度は JIS Z 9110 を参考にした仮定の目標値（規格本文は未参照）
   policy: 主照明は天井直付けの棒状（ライン）LED、埋込ダウンライトは弱い補助灯（溝・コーブ・吊りなし）
   maintenance_factor: 0.8

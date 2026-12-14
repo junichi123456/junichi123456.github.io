@@ -14,7 +14,7 @@ from ezdxf.enums import TextEntityAlignment
 FONT = "ipag.ttf"
 
 # レイヤ名: (色 ACI, 線種, 線幅[1/100mm], 説明)
-LAZY_LAYERS = ("M-INSP", "E-STRIP", "E-CO")   # v4.40 の新レイヤー（使う図面にだけ足す）
+LAZY_LAYERS = ("M-INSP", "E-STRIP", "E-CO", "E-RCPT", "E-RCPT-D", "E-CIRC")   # v4.40 の新レイヤー（使う図面にだけ足す）
 LAYERS = {
     "G-FRAME": (7, "Continuous", 70, "図枠"),
     "G-TITLE": (7, "Continuous", 25, "表題欄"),
@@ -44,6 +44,9 @@ LAYERS = {
     "E-FOOTL": (6, "Continuous", 50, "廊下・ホールの足元灯（連続ライン・壁 床上300）"),
     "E-WARN": (1, "Continuous", 25, "死角の印（曲がり角・戸口・階段口の前後は警告区間）"),
     "E-SENS": (3, "Continuous", 18, "人感・在室センサー（◇）"),
+    "E-RCPT": (5, "Continuous", 25, "コンセント 一般（v7.0）"),
+    "E-RCPT-D": (1, "Continuous", 35, "コンセント 専用・直結（v7.0）"),
+    "E-CIRC": (5, "DASHED", 13, "コンセント回路（v7.0）"),
     "A-HIDDEN": (8, "HIDDEN", 13, "隠れ線（破線）"),
     "A-GLAZ": (5, "Continuous", 18, "建具・ガラス"),
     "A-DOOR": (5, "Continuous", 18, "扉・開き勝手"),

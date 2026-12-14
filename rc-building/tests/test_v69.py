@@ -48,7 +48,8 @@ def h68():
 
 @pytest.fixture(scope="module")
 def legal(h):
-    return HL.checks(h)
+    import history_v69 as H69
+    return HL.checks(H69.house())      # v7.0: v6.9 の LEGAL（158 行・適合 110・要確認 44）は v6.9 の凍結文脈（コンセントなし）で再現
 
 
 def room(h, f, n):
@@ -267,7 +268,7 @@ def test_17_docs():
     rd = (ROOT / "README.md").read_text(encoding="utf-8")
     assert "layout_v69.py" in rd and "v6.9" in rd and "layout_v68.py" in rd
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert d["stale_since"] == "v6.9" and "stale_note_v69" in d and "stale_note_v68" in d
+    assert d["stale_since"] == "v7.0" and "stale_note_v69" in d and "stale_note_v68" in d
     assert d["rooms"]["cuts"]["R2-04_roomD"]["stale_since"] == "v6.9" and d["rooms"]["cuts"]["R1-17_master1"]["stale_since"] == "v6.9"
 
 

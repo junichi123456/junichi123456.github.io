@@ -928,4 +928,29 @@ def checks(h):
     add(LL, "資金計画", "法6条", "建築・維持保全を確実に行える資金計画",
         f"工事費 約2.5億〜3.0億円（推定）＋長期優良の増分・審査、自己資金（仮定）。維持保全 30 年 約{mp['total']:,}万円＝積立 月 約{mp['monthly_all']:.1f}万円（M-07）", CHK)
     add(LL, "申請時期", "法5条・所管行政庁", "着工の前日までに認定申請（技術的審査の確認書を添付）", "着工時期 未定", CHK)
+    if s.get("receptacles") and getattr(h, "hist", None) is None:        # v7.0: 凍結文脈（history_v69/68/66/65）では出さない
+        import receptacles as RC_
+        rt, st_ = RC_.totals(h), RC_.std_table(h)
+        cnt = {}
+        for i_ in RC_.items(h):
+            cnt[(i_["floor"], i_["room"])] = cnt.get((i_["floor"], i_["room"]), 0) + 1
+        ok_n = all(cnt.get((r_["floor"], r_["room"]), 0) == r_["n"] for r_ in st_) and sum(cnt.values()) == rt["n"]
+        errs_ = RC_.check(h)
+        lan_ = RC_.lan_neighbors(h)
+        BR = "ブリーフ"
+        add(BR, "コンセントの数量（v7.0 標準×2.5）", "施主指示（v7.0）・内線規程 JEAC 8001 資料 3605-10（推奨・任意規定）",
+            "各室 標準（内線規程の推奨個数・一般用）×2.5 を切り上げ。専用回路の機器は別計上（×2.5 の対象外）",
+            f"{len(st_)} 室 {rt['n']} 個（{rt['ports']} 口）／標準 {rt['std']} 個（×{rt['n'] / rt['std']:.2f}）。1F {rt['n_1F']}・2F {rt['n_2F']}。専用 {rt['ded']} か所・{rt['ded_circuits']} 回路は別（E-08〜E-10）",
+            judge(ok_n))
+        add(BR, "コンセントの配置の干渉（v7.0）", "施主指示（v7.0）・本計画の配置規則（E-08/E-09）",
+            "扉の軌跡・開口端 150・背の高い家具・PS/点検口/スリーブ 300・水栓 450・壁のない境界に置かない。家具の起点ごとに 2 口以上・LAN 口の隣に電源",
+            f"干渉 {len(errs_)}。家具の起点 {len(s['receptacles']['anchors'])} か所すべて 1,000 以内（最大 {max(RC_.anchor_dists(h)):.0f}）・LAN 口 {len(lan_)} か所 500 以内。床コンセントなし（FL+250 以上）",
+            judge(not errs_))
+        add("関連法令", "水回り・台所のコンセント（接地・漏電遮断）", "電技解釈 第36条（地絡遮断装置）・内線規程（台所の接地極付コンセント、2022 改定）",
+            "台所・洗面・ランドリー・トイレは接地極付（洗濯機・便座は接地端子付）、漏電遮断器で保護",
+            "全数 接地極付・シャッター付き。水回り 6 回路は分岐 ELB 15mA・0.1 秒、FL+1,100・水栓から 450 以上。浴室内なし", OK)
+        add(BR, "分電盤・回路・電力契約（v7.0）", "内線規程（1 室 1 回路の推奨・電圧降下）・lifeline 契約（Q1 確定 12kVA）",
+            "一般 1 回路 8 個以下・20A、分岐の電圧降下 3.5V 以下（15A 分布）、契約 12kVA・主幹 60A のまま、待機 0W",
+            f"一般 {rt['circuits']} 回路（ELB {rt['wet_circuits']}）・専用 {rt['ded_circuits']} 回路、配線 {rt['cable_m']:.1f}m、最大電圧降下 {rt['vd_max']:.2f}V、契約 12kVA 不変、S66 不変。MC-4（250×600×H900）に 52 回路＋既存想定が収まるかは実施設計で確認",
+            CHK)
     return rows, sm, wq

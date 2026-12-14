@@ -29,12 +29,13 @@ HEADERS = {
     "壁量": ["階", "方向", "耐力壁長さm", "壁量cm/m2", "判定"],
     "法規": ["区分", "項目", "根拠", "規定・要求", "計画", "判定"],
     "ネットワーク": ["区分", "ID", "階", "室・役割", "x_mm", "y_mm", "高さmm", "EIRP_dBm", "口数・本数", "経由・備考"],
+    "コンセント": ["区分", "ID", "階", "室", "面", "x_mm", "y_mm", "高さmm", "口数", "定格", "回路", "取付", "備考"],
     "凡例": ["項目", "内容"],
 }
 CSV_NAMES = {"室": "rooms", "建具": "openings", "建具表": "fittings_schedule", "仕上": "finishes", "設備": "equipment", "ライフライン": "lifeline",
-             "照明": "lights", "照度計算": "illuminance", "家具": "furniture", "壁量": "wall_quantity", "法規": "legal_checks", "ネットワーク": "network", "凡例": "legend"}
+             "照明": "lights", "照度計算": "illuminance", "家具": "furniture", "壁量": "wall_quantity", "法規": "legal_checks", "ネットワーク": "network", "コンセント": "receptacles", "凡例": "legend"}
 SOURCES = {"室": "A-03/A-04, I-02", "建具": "A-09", "建具表": "A-09", "仕上": "I-02/I-02B", "設備": "A-03/A-04, E-01", "ライフライン": "A-02Z2",
-           "照明": "E-04/E-05/E-06", "照度計算": "E-06", "家具": "I-05", "壁量": "S-01", "法規": "A-11〜", "ネットワーク": "E-01/E-07", "凡例": ""}
+           "照明": "E-04/E-05/E-06", "照度計算": "E-06", "家具": "I-05", "壁量": "S-01", "法規": "A-11〜", "ネットワーク": "E-01/E-07", "コンセント": "E-08/E-09/E-10", "凡例": ""}
 
 
 def _num(v, nd=3):
@@ -198,6 +199,22 @@ def sheet_network(h):
     return rows
 
 
+def sheet_receptacles(h):
+    """v7.0 E-08〜E-10 と同じ spec から: 一般コンセント 180 個（標準×2.5）＋専用 22 か所。"""
+    if not h.spec.get("receptacles"):
+        return []
+    import receptacles as RC
+    cls = {(r["floor"], r["room"]): f"標準 {r['std']}（{r['cls']}）×2.5→{r['n']}" for r in RC.std_table(h)}
+    rows = []
+    for i in RC.items(h):
+        rows.append(["一般", i["id"], i["floor"], i["room"], i["side"], *i["xy"], i["z"], i["ports"], "15A125V 接地極付ダブル・シャッター付き",
+                     i["circuit"], i.get("mount") or "壁", cls[(i["floor"], i["room"])]])
+    for d in RC.dedicated(h):
+        rows.append(["専用", d["id"], d["floor"], d["room"], "—", *d["xy"], d["z"], d["form"], d["rating"],
+                     f"専用 {d['circuits']} 回路", "直結" if "直結" in d["form"] else "壁", d["load"] + ("（特定負荷 MC-5）" if d["essential"] else "")])
+    return rows
+
+
 def sheet_legend(h, sm, counts):
     from datetime import date
     d = [["版", C.VERSION], ["案件", f"{C.PROJECT_NAME} {h.spec['project']['name']}"], ["所在地", h.spec["project"]["location"]],
@@ -224,6 +241,7 @@ def build_tables(h):
         "室": sheet_rooms(h, F), "建具": sheet_openings(h, F), "建具表": sheet_fittings(h), "仕上": sheet_finish(h), "設備": sheet_equipment(h),
         "ライフライン": sheet_lifeline(), "照明": sheet_lights(h, F), "照度計算": sheet_illuminance(h), "家具": sheet_furniture(h, F),
         "壁量": walls, "法規": sheet_legal(legal_rows), "ネットワーク": sheet_network(h),
+        "コンセント": sheet_receptacles(h),
     }
     data["凡例"] = sheet_legend(h, sm, {k: len(v) for k, v in data.items()})
     return {k: (HEADERS[k], v) for k, v in [(n, data[n]) for n in HEADERS]}, sm

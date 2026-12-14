@@ -1728,9 +1728,10 @@
   "material_colors_checked": 124
  },
  "texture_missing": [],
- "stale_since": "v6.9",
- "prev_stale_since": "v6.8",
+ "stale_since": "v7.0",
+ "prev_stale_since": "v6.9",
  "stale_note_v66": "v6.6 図書室と未割当（2F 南西）の統合（LGS D-50 x2,550 撤去・書架 LB-S1 の移設・照明）。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない（v6.1 の間取り変更も未反映）",
  "stale_note_v68": "v6.8 トイレの北端への移動・通路（トイレ前）とクローゼット 2 か所・収納（トイレ北）の撤去・遮音二重壁の D-60 化・PS-T の移設。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない",
- "stale_note_v69": "v6.9 主寝室・居室D の拡大・トイレの南東 RC 入隅への移動・通路（トイレ前）とクローゼット 2 か所の廃止・PS と収納（PS 東）の扉の是正。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない"
+ "stale_note_v69": "v6.9 主寝室・居室D の拡大・トイレの南東 RC 入隅への移動・通路（トイレ前）とクローゼット 2 か所の廃止・PS と収納（PS 東）の扉の是正。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG は環境の制約で再生成していない",
+ "stale_note_v70": "v7.0 コンセント（一般 180・専用 22）の追加。3D（GLB・OBJ・3D DXF・IFC）・マスター .blend・CG には未反映（環境の制約で再生成していない。コンセントは 3D に描かない）"
 }
