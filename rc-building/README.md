@@ -16,6 +16,8 @@
 ![3Dモデル](docs/preview_3d.png)
 
 ## 間取り（v6.9: 主寝室・居室D の拡大・トイレの配置変更・v6.8: トイレを奥へ・クローゼット・v6.6: 図書室の統合・v6.1: v6.0 スタディ W1 の本番化・壁芯 12.70×12.30m）
+**v7.4**（施主の問い「株式100%と生活防衛資金の現金を比較して」）: W0 の内側から現金を生活費 1・2・3・5 年分（758〜3,792 万円）取り分けた 100/0 を、60/40・65/35・80/20・100/0 と比較。現金は「株価が高値から 20% 以上下がっている年だけ使い、10% 以内で補充」（主規則 A、実質 0%）。現金 3 年分で枯渇 μ4 2.36 → 2.17%・50 年後中央値 −2.6%、5 年分で 2.00%・−4.9% と改善も費用も小さく、65/35（枯渇 0.20%、最大後悔 13.8% 対 77%）には遠い。最もバランスが良い構成は引き続き 65/35。詳細は `docs/finance_cash_v74.md`・ブリーフ 80 章。
+
 **v7.3**（施主の問い「購入を1年遅らせると…」「60/40と80/20（追加で100/0）の各4パターン」）: 今すぐ購入（P1）・全額運用して1年後に購入（P2）・購入資金を安全資産で持つ（P3）・半分（P4）を 3 配分で試算。安全さの順は P1 ≧ P3 ＞ P4 ＞ P2。1年待つと平均は +342 万円（60/40・μ4）しか増えず、暦1年後の10%点は −3,664、50年枯渇は 0.13→0.24%（P2）で、「バッファ」にはならない。待つなら購入資金は短期国債・預金（P3、P1 とほぼ同等）。配分は 60/40 が全パターンで最安全（100/0 は μ3 で枯渇 5.5〜6.5%）。詳細は `docs/finance_delay_v73.md`・ブリーフ 79 章。
 
 **v7.2**（施主指示「最もバランスが良くなる比率を考えてください」）: 取り崩し期の株・債券比率を債券 0〜100%（5% 刻み 21 点）× 国保 3 経路 × μ3/4/5% で全探索。バランス＝足切り（50 年枯渇 μ3 ≤1%・初期 10 年 10%点 ≥W0 の 60%・最大 DD90%点 ≤75%・削減年 ≤35%）を満たす比率のうち、50 年後の元本 10%点の最大後悔（9 シナリオ）が最小のもの。結果は **株 65%／債券 35%**（最適帯 株 60〜65%／債券 35〜40%）。現行の 60/40 は帯の内（最大後悔 15.9% 対 13.8%）、80/20 は帯の外（38.6%）。決め方を変えても債券 30〜45%、リバランスを両方向にすると 45%。`REC` と既存の結果ファイルは不変（`portfolio_mc.simulate` に後方互換の `rebal_mode` を 1 つ追加）。新ファイル: `finance/allocation_v72.py`・`allocation_v72_{results,summary}.csv`・`allocation_v72_tables.md`・`docs/finance_allocation_v72.md`・PNG 2 枚。試験は `python3 -m pytest finance/test_allocation_v72.py -q`。
@@ -137,6 +139,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `finance/allocation_v72_{results,summary}.csv`・`finance/allocation_v72_tables.md`・`docs/finance_allocation_v72.md`・`docs/finance_allocation_v72_{metrics,balance}.png`（v7.2：債券比率の全探索と最適比率。`OMP_NUM_THREADS=1 python3 finance/allocation_v72.py --grid all --jobs 4`）
 - `finance/household_v71_{paths,results}.csv`・`finance/household_v71_tables.md`・`docs/finance_household_v71.md`・`docs/finance_household_v71_{paths,cum,bond}.png`（v7.1：国保・年金の世帯年次経路と債券 40/20 の比較。`python3 finance/household_v71.py --grid all`）
 - `finance/delay_v73_results.csv`・`finance/delay_v73_tables.md`・`docs/finance_delay_v73.md`・`docs/finance_delay_v73_{w0,risk}.png`（v7.3：購入を1年遅らせる4パターン×配分 60/40・80/20・100/0 の試算）
+- `finance/cash_v74.py`・`finance/cash_v74_results.csv`・`finance/cash_v74_tables.md`・`docs/finance_cash_v74.md`・`docs/finance_cash_v74_{risk,balance}.png`（v7.4：株式100%＋生活防衛資金（現金）と 60/40・65/35・80/20・100/0 の比較）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -164,6 +167,7 @@ python3 -m pytest tests/test_v69.py -q          # v6.9 の試験
 python3 -m pytest finance/test_household_v71.py -q  # v7.1 の試験
 python3 -m pytest finance/test_allocation_v72.py -q  # v7.2 の試験
 python3 -m pytest finance/test_delay_v73.py -q  # v7.3 の試験
+python3 -m pytest finance/test_cash_v74.py -q  # v7.4 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

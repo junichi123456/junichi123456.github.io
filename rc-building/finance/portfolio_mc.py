@@ -3,6 +3,7 @@
 
 金額は 2026 年の円の実質値（税込、万円）。外部依存は numpy だけ。
 v7.3: simulate(init=...) で開始時の保有を直接与えられる（delay_v73.py）。
+v7.4: cash_rule・cash_real など（cash_v74.py）。生活防衛資金（現金）を下落時だけ使う規則を追加。既定は従来どおり。
   python3 finance/portfolio_mc.py --grid all --csv finance/results.csv --md finance/results_tables.md
   python3 finance/portfolio_mc.py --grid T0
 """
@@ -253,6 +254,13 @@ DEFAULTS = dict(
     land_case=None, land_area=LAND_RES_AREA, prop_tax_flat=None,
     lumps=None,          # {t: 実質額}。削れない一時支出
     record_path=False,   # True: res["path"]（N×(T+1)、各年の取り崩し前の実質総資産。列0=W0）を返す
+    # v7.4: 生活防衛資金（現金）の規則。既定はすべて従来どおり（ビット一致）
+    cash_rule=None,      # None=従来（buffer_years>0 なら「常に現金から・前年の株≥0で補充」）/ "dd"=株価が高値から cash_dd 以上下落している年だけ現金から
+    cash_dd=0.20,        # "dd" の引き金（名目の基準価額の高値からの下落率）
+    cash_refill_dd=None, # "dd" の補充条件 dd<=この値。None は cash_dd/2
+    cash_real=None,      # 現金の実質利回り（税引前）。None は従来の名目 cash_rate
+    r3_cash_hold=False,  # True: "dd" で現金から取り崩している年は R3 の削減段階を 0 にする
+    record_cash=False,   # True: res に path_stock・path_cash・cash_draw・cash_empty・cash_below・in_dd を追加
     init=None,           # v7.3: 開始時の保有（実質＝名目、cpi=1）を直接与える。dict(S, Bt, Sn, Bd, C, prev_stock_ret, infl_prev)
                          #       各値はスカラーか長さ N の配列。与えたとき w0 は R3・wr0 の基準元本としてだけ使う（>0 必須）。buffer_years は 0 のみ
 )
@@ -273,6 +281,13 @@ def simulate(params, z):
     p.update(params)
     if p["rebal_mode"] not in ("sell", "none", "both"):
         raise ValueError("rebal_mode")
+    if p["cash_rule"] not in (None, "dd"):
+        raise ValueError("cash_rule")
+    if p["cash_rule"] is not None and p["init"] is not None:
+        raise ValueError("cash_rule は init と併用しない")
+    XR = p["cash_dd"] / 2 if p["cash_refill_dd"] is None else p["cash_refill_dd"]
+    if p["cash_rule"] == "dd" and not (0 < p["cash_dd"] < 1 and 0 <= XR <= p["cash_dd"]):
+        raise ValueError("cash_dd")
     N, T, _ = z.shape
     rule = p["rule"]
     corr = corr_matrix(p["rho_si"], p["rho_sb"], p["rho_bi"])
@@ -354,12 +369,29 @@ def simulate(params, z):
     wr0 = base0 / w0
     tau_w = 0.0 if p["spend_gross"] else TAU
     path = np.zeros((N, T + 1)) if p["record_path"] else None
+    idx = np.ones(N)
+    peak = np.ones(N)
+    rc_on = p["record_cash"]
+    if rc_on:
+        path_stock = np.zeros((N, T + 1))
+        path_cash = np.zeros((N, T + 1))
+        cash_draw = np.zeros((N, T), bool)
+        cash_empty = np.zeros((N, T), bool)
+        cash_below = np.zeros((N, T), bool)
+        in_dd = np.zeros((N, T), bool)
 
     for t in range(T):
         tot = S + Sn + Bd + C
         if path is not None:
             path[:, t] = np.where(alive, tot / cpi, 0.0)
         real_tot = tot / cpi
+        alive0 = alive.copy()
+        dd_t = 1 - idx / peak
+        use = dd_t >= p["cash_dd"] - 1e-12 if p["cash_rule"] == "dd" else None
+        if rc_on:
+            path_stock[:, t] = np.where(alive, (S + Sn) / cpi, 0.0)
+            path_cash[:, t] = np.where(alive, C / cpi, 0.0)
+            in_dd[:, t] = alive & use if use is not None else alive & (prev_stock_ret < 0)
         # --- D の決定
         if rule == "R1":
             if x_nom is None:
@@ -380,6 +412,8 @@ def simulate(params, z):
             elif rule == "R3":
                 ratio = real_tot / w0
                 level = np.where(ratio >= 0.9, 0, np.where(ratio < 0.6, 2, np.where(ratio < 0.8, np.maximum(level, 1), level)))
+                if p["r3_cash_hold"] and p["cash_rule"] == "dd":
+                    level = np.where(use & (C > 1e-9), 0, level)
                 D = np.maximum(d0 - level * 0.1 * base0, 0.0)
             elif rule == "R4":
                 if t > 0:
@@ -395,13 +429,22 @@ def simulate(params, z):
 
         # --- 支出
         need = np.where(alive, spend_nom, 0.0)
-        got = np.minimum(C, need); C -= got; need -= got
+        if p["cash_rule"] == "dd":
+            got = np.minimum(C, need * use); C -= got; need -= got
+        else:
+            got = np.minimum(C, need); C -= got; need -= got
         sf = prev_stock_ret >= 0
         n1, tx1 = stock_sale(S, Bt, need * sf, tau_w); need -= n1
         b1 = np.minimum(Bd, need * ~sf); Bd -= b1; need -= b1
         b2 = np.minimum(Bd, need); Bd -= b2; need -= b2
         n2, tx2 = stock_sale(S, Bt, need, tau_w); need -= n2
         n3 = np.minimum(Sn, need); Sn -= n3; need -= n3
+        if p["cash_rule"] == "dd":
+            g2 = np.minimum(C, need); C -= g2; need -= g2            # 最後の手段として現金
+            got = got + g2
+        if rc_on:
+            cash_draw[:, t] = alive0 & (got > 0)
+            cash_empty[:, t] = alive0 & (got > 0) & (C <= 1e-6) & (k > 0)
         tax_total += (tx1 + tx2) / cpi
         dead = alive & (need > 1e-6)
         ratio_spend = spend_real / base[t]
@@ -416,8 +459,11 @@ def simulate(params, z):
 
         # --- バッファ補充・リバランス
         if k > 0:
-            want = np.where(alive & sf, np.maximum(k * base[t] * cpi - C, 0.0), 0.0)
+            cond = (dd_t <= XR + 1e-12) if p["cash_rule"] == "dd" else sf
+            want = np.where(alive & cond, np.maximum(k * base[t] * cpi - C, 0.0), 0.0)
             n, tx = stock_sale(S, Bt, want); C += n; tax_total += tx / cpi
+        if rc_on:
+            cash_below[:, t] = alive & (k > 0) & (C < 0.999 * k * base[t] * cpi)
         if bw > 0 and p["rebal_mode"] != "none":
             stk = S + Sn
             tot_nc = stk + Bd
@@ -444,12 +490,19 @@ def simulate(params, z):
         S *= 1 + rs; Sn *= 1 + rs
         ib = np.maximum(Bd * rb, 0.0) * TAU
         Bd = Bd * (1 + rb) - ib
-        ic = C * max(p["cash_rate"], 0.0) * TAU
-        C = C * (1 + p["cash_rate"]) - ic
+        if p["cash_real"] is None:      # 従来の 2 行そのまま
+            ic = C * max(p["cash_rate"], 0.0) * TAU
+            C = C * (1 + p["cash_rate"]) - ic
+        else:
+            rc = (1 + p["cash_real"]) * (1 + it) - 1
+            ic = C * np.maximum(rc, 0.0) * TAU
+            C = C * (1 + rc) - ic
         tax_total += (ib + ic) / cpi
         after = S + Sn + Bd + C
         prev_port_ret = np.where(before > 0, after / np.where(before > 0, before, 1) - 1, 0.0)
         prev_stock_ret = rs
+        idx = idx * (1 + rs)
+        peak = np.maximum(peak, idx)
         prev_infl = it
         cpi = cpi * (1 + it)
 
@@ -460,6 +513,11 @@ def simulate(params, z):
     if path is not None:
         path[:, T] = final
         out["path"] = path
+    if rc_on:
+        path_stock[:, T] = np.where(alive, (S + Sn) / cpi, 0.0)
+        path_cash[:, T] = np.where(alive, C / cpi, 0.0)
+        out.update(path_stock=path_stock, path_cash=path_cash, cash_draw=cash_draw, cash_empty=cash_empty,
+                   cash_below=cash_below, in_dd=in_dd)
     return out
 
 
