@@ -1415,3 +1415,53 @@ hvac_v76:   # v7.6 扉の廃止（図書室の常時開口・シアター前室�
     opening_frame: 2
     lgs_per_m: 1.0
     rack_per_m: 5
+hvac_v77:   # v7.7 室内条件（冬19℃基本・最低18℃・RH45%以上／夏25.5℃基本・最高27℃・RH40〜55%）と暮らし方（洗濯 2 日に 1 回・乾燥機は保水性の高いものだけ・ジム午前のみ・シアター 10〜18 時）・ランドリー機器（洗濯機 1＋衣類乾燥機 1）での再計算。値はすべて【仮定】。計算は src/hvac_v77.py、結果は docs/hvac_conditions_v77.md（finance 未反映・requirements.indoor と本番の間取り・家具は不変）
+  version: v7.7
+  conditions:
+    mode: v77                              # v77 | v76（v76 は performance.indoor(h) を使う。同一性の試験用）
+    winter: {t_set: 19.0, t_min: 18.0, rh_min: 45}
+    summer: {t_set: 25.5, t_max: 27.0, rh_range: [40, 55]}
+    design_rh: {winter: 45, summer: 55}    # 加湿・除湿の設計点（冬は下限、夏は上限）
+    who_note: "WHO Housing and health guidelines（2018）の寒い季節の室温 18℃ 以上の推奨を、最も寒い『人が使う室』の下限として読む"
+  scope: {exclude: [収納, PS・DS, 機械室]}   # 最低・最高の判定から外す室（名前に含む）
+  criteria_v76: {t_hab_noac_min_w: 18.0, t_hab_noac_max_s: 27.0}   # hvac_v76.criteria（H6）の読み替え
+  aux: {target_w: 18.0, summer_enabled: true, summer_adj_max_kw: 0.5}
+  mech_t_house_offset: 1.0                 # 機械室の夏の周囲温度＝夏の基本設定＋1.0（v7.5 の 25→26 と同じ差）
+  schedules:
+    enabled: true
+    light:
+      ジム: {weekday: [[7.0, 7.75], [9.0, 9.75]]}
+      シアター: {weekday: [[14.0, 16.0]], holiday: [[10.0, 11.0], [13.5, 16.0]]}
+    appliances:                            # LS.APPLIANCES の name の前方一致 → [kWh, 開始, 終了]
+      "ジム: トレッドミル": {weekday: [[0.5, 7.0, 7.75], [0.5, 9.0, 9.75]]}
+      "ジム: 送風・音響": {weekday: [[0.06, 7.0, 7.75], [0.06, 9.0, 9.75]]}
+      "シアター": {weekday: [[1.4, 14.0, 16.0]], holiday: [[0.7, 10.0, 11.0], [1.75, 13.5, 16.0]]}
+    guest_theater: [1.4, 16.0, 18.0]
+    limits: {gym: [6.0, 12.0], theater: [10.0, 18.0]}
+  laundry:
+    interval_days: 2
+    dryer_share: 0.25                      # 乾燥機にかける割合（バスタオル・デニム等。5kg×1 回/洗濯日）
+    w_ret: 0.5                             # 脱水後の含水 kg/kg（乾燥重量あたり）
+    t_wash: [10.0, 12.0]
+    t_hang: [12.0, 20.0]                   # 室内干し（8h）
+    dryer_start: 12.0
+    mix: {winter: 0.3, mid: 0.0, summer: 0.0}   # 室内干しの水分のうち居住域に回る割合（冬は扉を開けて加湿、中間・夏は扉を閉めて除湿機）
+    couple: 0.3                            # ランドリーの熱・補給外気のうち空調ゾーンに効く割合
+    rh_max: 65
+    dehum_kwh_per_l: 0.5
+    mid: {t: 22.0, rh: 50}
+    x_out: {winter: 3.5, summer: 15.0}     # 季節平均の外気の絶対湿度 g/kg（ヒーター式の補給外気）
+    season_months: {winter: [12, 1, 2, 3], summer: [6, 7, 8, 9], mid: [4, 5, 10, 11]}
+  laundry_cases:                           # 機器（電気式【仮定】。ガス式はオール電化のため不可）
+    L0:  {label: "v7.6: 洗濯乾燥機×2・毎日・全量乾燥", interval_days: 1, dryer_share: 1.0, machines: rwd, hang: false}
+    L1:  {label: "洗濯乾燥機×2（従来）・v7.7 の運用", machines: rwd}
+    L2a: {label: "洗濯機 1＋ヒートポンプ式乾燥機 1", machines: hp}
+    L2b: {label: "洗濯機 1＋電気ヒーター式乾燥機 1（200V・排気）", machines: heater}
+    gas: {label: "ガス式（乾太くん）", feasible: false, reason: "オール電化（ガス引込なし）のため不可"}
+  machines:
+    rwd:    {qty: 2, size: [640, 720, 1060], cap_kg: 6, t_cycle: 3.0, e_wash: 0.010, e_dry: 0.15, kw: 1.3, heat_to_room: 1.0, exhaust_m3h: 0, circuit: "100V 20A×2（PD1-06・PD1-07）", pen: 0, cost_man: 60, extra_man: 0, life_y: 10, maint_man: 0.0}
+    washer: {qty: 1, size: [600, 650, 1000], base_h: 100, e_wash: 0.010, kw: 0.4, circuit: "100V 20A（PD1-06）", cost_man: 15, life_y: 10}
+    hp:     {qty: 1, size: [600, 650, 850], cap_kg: 5, t_cycle: 2.5, e_dry: 0.15, kw: 1.0, heat_to_room: 1.0, exhaust_m3h: 0, circuit: "100V 15A（PD1-07）", pen: 0, cost_man: 25, extra_man: 0, life_y: 10, maint_man: 0.0, drain: 洗濯機パン}
+    heater: {qty: 1, size: [650, 600, 850], cap_kg: 5, t_cycle: 1.0, e_dry: 0.55, kw: 3.0, heat_to_room: 0.10, exhaust_m3h: 150, circuit: "200V 30A（PD1-07 を変更）", pen: 2, cost_man: 15, extra_man: 8, life_y: 10, maint_man: 0.5, duct: φ100}
+  laundry_layout: {gap: 25, aisle_min: 900, aisle_to_x: 2300, window_sill_fl: 1500, sleeve_od: 150, sleeve_z_fl: 900, edge_min: 100}
+  decision: {tie_pct: 10}
