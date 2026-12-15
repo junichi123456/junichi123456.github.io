@@ -1495,3 +1495,35 @@ laundry_v78:   # v7.8 ランドリーと収納（脱衣）の統合（L 字）�
   flow_points: {washer: [750, 7550], dryer: [750, 8200], pipes: [1750, 7875], counter: [2950, 9000], storage: [1225, 9250], R1: [4600, 8550], R2: [5300, 7750], R3: [4750, 7200]}
   hvac: {rename: {収納（脱衣）: ランドリー}, drop_dc: [DC-7], cases: [S0, S0o, S1, S2, S3, A0]}
   costs: {pipe_each: 2, sink_drain_ext: 5, outlet_move: 1.5}   # 万円。lgs_per_m・wood_door・rack_per_m は hvac_v76.door_costs を使う
+
+laundry_v79:   # v7.9 物干しパイプ 2 本で通路を確保・スロップシンクを乾燥機の横へ（v7.8 の L 字ランドリーの試算の続き）。本番の間取り v6.9・家具・図面は不変。値は【仮定】。計算は src/laundry_v79.py、結果は docs/laundry_v79.md（finance 未反映）
+  version: v7.9
+  base: laundry_v78                        # 室・洗濯機・乾燥機・カウンター・ドック・窓・flow_points は laundry_v78 の値を使う
+  pipes:
+    x: [1750, 4150]
+    z_from_ceiling: 450
+    options:
+      2A: {y: [7350, 7650], note: "v7.8 案 B の北の 1 本（y7,950）を外す。南寄せ・間隔 300"}
+      2C: {y: [7350, 7750], note: "南寄せ・間隔 400"}
+      2N: {y: [8000, 8400], note: "北寄せ・間隔 400（通路は南）"}
+  slop_sink: {rect: [100, 8550, 550, 9050], h: 800, faucet_z: 1100, front: "+x", drain_xy: [325, 8800], water: [給水, 給湯], note: "v6.9 の R-SK 組込みのスロップシンクを乾燥機の北隣へ移設。床置き・壁付き混合水栓"}
+  storage: {rect: [650, 9250, 2350, 9650], h: 2000, tiers: 5, front: "-y"}
+  cleaning_corner: {rect: [100, 9050, 650, 9650]}
+  counter: {rect: [2950, 8550, 3400, 9650], h: 900, front: "-x", sink: false}
+  dock: {rect: [2950, 8550, 3400, 9000], h: 600, front: "-x", water: "分岐を残す（D1a）", stub_xy: [3175, 8775]}
+  drain:
+    slop: [[325, 8800], [460, 8800], [460, 7900]]
+    dock: [[3175, 8775], [3175, 7900]]
+    cleanouts_new: [[CO-8, 460, 8800, WN, スロップシンクの枝管の上流端], [CO-9, 3175, 8775, WN, ドックの枝管の上流端]]
+    sleeves_new: 2                         # スラブ貫通（スロップシンク・ドック）
+    floor_drain: false
+  supply: {header: HD-1, from_xy: [6800, 6350], to_xy: [325, 8800]}
+  receptacles_move:                        # [ID, x, y, 面, z]（v7.8 付録 A.3 からの変更は PW1-LDY-05 だけ）
+    - [PW1-LDY-04, 3400, 9150, E, 1100]
+    - [PW1-LDY-05, 100, 9400, W, 1100]
+    - [PD1-07, 100, 8200, W, 1300]
+    - [PD1-08, 3400, 8775, E, 250]
+  flow_points: {storage: [1500, 9250], slop: [550, 8800]}   # laundry_v78.flow_points を上書き・追加
+  checks: {pass_target: 750, sink_front_min: 750, sink_dryer_gap: [0, 150], outlet_sink_min: 300, hang_margin_kg: 1.0}
+  share_options: [0.25, 0.35, 0.50, 0.60, 0.75]
+  costs: {slop_move: 3, slop_drain: 3, supply_move: 3, dock_stub: 5}   # 万円。lgs_per_m・wood_door・rack_per_m は hvac_v76.door_costs、pipe_each・outlet_move は laundry_v78.costs

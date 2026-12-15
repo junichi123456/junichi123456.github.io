@@ -24,6 +24,9 @@
 
 **v7.8**（ランドリーと収納の統合の試算）: ランドリーと収納（脱衣）を統合した L 字 10.65m²（LGS D-45 u100〜3,400 を撤去。壁量・偏心率は不変）に、洗濯機・乾燥機・収納・作業カウンター・物干しパイプ ×3 を施主スケッチの位置関係で配置。推奨は案 B（物干し間隔 300、干している間の通り抜け幅 450mm＝横向き。スケッチ通りの案 A は 125mm で通れない）。ランドリーは冬 18℃ 以上・夏 27℃ 以下を保ち室内機の追加なし。試算版（本番の間取り・家具・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v78`（図面・3D・CG・IFC は再生成していない）。`python3 src/laundry_v78.py --write` で生成、`python3 -m pytest tests/test_v78.py -q` で試験。
 
+**v7.9**（物干し 2 本で通路を確保・スロップシンクを乾燥機の横へ）: ランドリー L 字の物干しパイプを 3→2 本（2A: y7,350・7,650、間隔 300）にして干している間の通り抜け幅を 750mm（v7.8 は 450）に確保し、スロップシンクを乾燥機の北隣（(100,8550,550,9050)）へ移設（作業カウンターはシンクなし、ドックは給排水の分岐を残す、CO-8・CO-9 は提案）。容量 9.6kg に収めるため乾燥機の割合を 0.25→0.60（3 回/洗濯日。K4 の 0.35 では補えない）、電力は正味 −88.4kWh/年。試算版（本番の間取り・家具・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v79`。`python3 src/laundry_v79.py --write` で生成（v7.8 の `--write` は 85 章を消すので v7.9 の後に実行しない）、`python3 -m pytest tests/test_v79.py -q` で試験。
+
+
 
 
 
@@ -155,6 +158,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/hvac_doors_v76.md`・`docs/hvac/v76_*.csv`・`docs/hvac_v76_{plan,cases,temps,sound}.png`（v7.6：扉の廃止と空調の簡略化の試算。`src/hvac_v76.py`）
 - `docs/hvac_conditions_v77.md`・`docs/hvac/v77_*.csv`・`docs/hvac_v77_{compare,energy,temps,schedule,laundry}.png`（v7.7：室内条件・暮らし方・ランドリー機器での再計算。`src/hvac_v77.py`）
 - `docs/laundry_v78.md`・`docs/laundry/v78_*.csv`・`docs/laundry_v78_{plan,hvac}.png`（v7.8：ランドリーと収納（脱衣）の統合の試算。`src/laundry_v78.py`）
+- `docs/laundry_v79.md`・`docs/laundry/v79_*.csv`・`docs/laundry_v79_{plan,options}.png`（v7.9：物干し 2 本で通路を確保・スロップシンクを乾燥機の横へ。`src/laundry_v79.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -191,6 +195,8 @@ python3 src/hvac_v77.py --write                  # v7.7 室内条件・暮らし
 python3 -m pytest tests/test_v77.py -q           # v7.7 の試験
 python3 src/laundry_v78.py --write                  # v7.8 ランドリーと収納（脱衣）の統合の試算（CSV 9 本・PNG 2 枚・md。決定的）
 python3 -m pytest tests/test_v78.py -q           # v7.8 の試験
+python3 src/laundry_v79.py --write                  # v7.9 物干し 2 本・スロップシンクの試算（CSV 8 本・PNG 2 枚・md。決定的。v7.8 の --write の後に実行する）
+python3 -m pytest tests/test_v79.py -q           # v7.9 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:
