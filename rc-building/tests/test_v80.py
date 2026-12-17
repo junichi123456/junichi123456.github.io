@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -130,7 +131,9 @@ def test_t02_existing_src_untouched():
     for rel, sha in SHA.items():
         assert hashlib.sha256((ROOT / rel).read_bytes()).hexdigest() == sha, rel
     now = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.py")}
-    assert now - set(SHA) == {"src/pv_walkway_v80.py"}
+    extra = now - set(SHA)
+    assert "src/pv_walkway_v80.py" in extra
+    assert all(e == "src/pv_walkway_v80.py" or re.fullmatch(r"src/pv_[a-z]+_v8[1-9]\.py", e) for e in extra), extra
 
 
 def test_t03_spec_append_only():
@@ -139,6 +142,8 @@ def test_t03_spec_append_only():
     assert new.startswith(old)
     a, b = yaml.safe_load(old), _spec()
     b.pop("pv_walkway_v80")
+    for k in [k for k in b if k not in a and re.search(r"_v8[1-9]$", k)]:
+        b.pop(k)
     assert a == b
     fh3 = next(f for f in _spec()["long_life"]["floor_hatches"] if f[0] == "FH-3")
     assert isinstance(fh3[3], dict)
@@ -337,7 +342,7 @@ def test_t15_docs():
         assert br.count(f"\n## {n}. ") == 1, n
     import re
     heads = re.findall(r"\n## (\d+)\. ", br)
-    assert int(heads[-1]) == 86
+    assert int(heads[-1]) >= 86 and br.count("\n## 86. ") == 1
     rd = (ROOT / "README.md").read_text(encoding="utf-8")
     for s in ("**v8.0**", "pv_walkway_v80.md", "tests/test_v80.py"):
         assert s in rd, s

@@ -1550,3 +1550,70 @@ pv_walkway_v80:
     tol: 0.30
   decide: {years: 20, tie_man: 1.0}
   sens: {pv_per_kwp: [15.0, 20.0, 25.0], sunshine: [0.40, 0.45, 0.50]}
+
+# ---- v8.1 赤枠のソーラーカーポート（人用門扉〜車両門扉の一枚屋根）と余剰電力の扱い（売電・蓄電）の試算（src/pv_carport_v81.py。試算版: 本番の外構・図面は変えない）
+pv_carport_v81:
+  version: v8.1
+  status: 試算（本番に反映しない・finance 未反映）
+  tilt_deg: 3                   # 既存カーポートと同じ面の延長（B0）
+  module: {w: 410, size: [1722, 1134]}
+  red_frame: [145, -10745, 13790, -4345]     # 赤枠（S3 西縁・塀線・R0 東縁・R0 北縁）
+  west: [145, -10745, 4990, -4345]           # W 西区画
+  south_strip: [4990, -10745, 13790, -10445] # SS 南の帯（B1）
+  hole: [1890, -10295, 4990, -5595]          # C4b: OB-1 パッドの周り 1,000（東は R0 西縁まで）
+  c4b_regions:
+    BN: [145, -5595, 4990, -4345]
+    BW: [145, -10745, 1890, -5595]
+    BS: [1890, -10745, 4990, -10295]
+  pack: {gap: 20, margin: 0, mix: true}      # 【仮定】B5
+  layout_grid: {gap: [0, 20, 50], margin: [0, 300, 500], mix: [true, false]}
+  posts:                                     # 【仮定】B12 西の架台は独立。C4b は P10 なし
+    - [45, -10400]
+    - [45, -7400]
+    - [45, -4400]
+    - [1845, -10445]
+    - [1845, -7400]
+    - [1845, -4445]
+    - [3400, -10445]
+    - [3400, -4445]
+    - [5190, -10445]
+    - [5190, -7400]
+    - [5190, -4445]
+  posts_skip_c4b: [[5190, -7400]]
+  cases:
+    C0: {base: v80, v80_case: C0}
+    C3: {base: v80, v80_case: C3}
+    C4a: {west: full, add_segments: []}
+    C4b: {west: hole, add_segments: []}
+    C5a: {west: full, add_segments: [S1, S2]}
+    C5b: {west: hole, add_segments: [S1, S2]}
+  gates: {ob1_carport: 1000, headroom_min: 2100, ob1_top_clear: 600, gate_clear: 100, boundary_min: 500, span_max: 3500, cantilever_max: 1300, post_clear: 300}
+  pcs_options: {P95: {cp: 9.5}, P99: {cp: 9.9}, PH: {cp: 9.5, add: 9.9}}
+  cost_man:                     # 【仮定】±30%・メーカー見積なし（v8.0 と同じ単価＋追加）
+    frame_per_m2: 6.0
+    poly_per_m2: 1.5
+    pv_per_kwp: 20.0
+    pcs_swap: 5.0               # P99
+    ph_wiring: 10.0             # PH
+    grid_connect: 15.0          # 逆潮流ありの系統連系（工事費負担金を除く）
+    tol: 0.30
+  export: {price: 8.5, prices: [8.5, 15.0, 20.0]}          # 円/kWh【仮定】
+  battery_add: {steps: [0, 42, 84, 126], unit_man_per_kwh: 15.0, units: [8.0, 10.0, 15.0, 20.0], life_years: 15, cycles: 6000, reserve_kwh: 21.0}
+  decide: {years: 20, tie_man: 1.0, resilience_zero_min: 1, h48_min: 48}
+  sens: {pv_per_kwp: [15.0, 20.0, 25.0], sunshine: [0.40, 0.45, 0.50]}
+  tax:                          # 売電収入の課税【仮定】（2026 年時点の一般論。税理士確認が必要・finance 未反映）
+    other_income_man: 400.0     # household_v71 の国保 中経路の世帯所得（読み取りのみ）
+    income_tax_levels: {low: 0.05, mid: 0.10, high: 0.20}   # 所得税の限界税率（超過累進の段）
+    level: mid
+    resident: 0.10              # 住民税の所得割
+    recon: 0.021                # 復興特別所得税（所得税額の 2.1%）
+    kokuho_rate: 0.1245         # 国保の所得割（household_v71.RATES: med 0.075＋sup 0.025＋care 0.022＋kid 0.0025）
+    exempt_applicable: false    # 給与所得者の副収入 20 万円以下の申告不要は使えない前提（国保・年金加入）
+    exempt_limit_man: 20.0
+    life_pv_years: 17           # 太陽光発電設備・PCS の法定耐用年数（定額法）
+    life_equip_years: 17        # 系統連系の設備（同じ年数とみなす）
+    insurance_rate: 0.0         # 初期費用に対する年率（既定は仕様書の本体試算と同じ 0）
+    maintenance_rate: 0.0
+    fixed_asset_rate: 0.0       # 償却資産税（家庭用の雑所得扱いは対象外の前提）
+    fixed_asset_rate_business: 0.014   # 事業用扱いの感度（標準税率 1.4%）
+    loss_offset: false          # 雑所得は赤字を他の所得と通算できない

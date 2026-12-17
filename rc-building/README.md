@@ -28,6 +28,8 @@
 
 **v8.0**（ソーラーカーポートを人の通路まで延長したときの発電量）: カーポートと同じ面の屋根を通路（S1 車→玄関・S2 横通路・S3 縦通路）に延ばして既存と同じモジュールを載せる案 C1〜C3 を試算。増設 +0.82／+1.64／+2.87kWp（7 枚）、年間発電 +853／+1,705／+2,993kWh。逆流なし・売電なしのため家で使えるのは増設分の約 35%（残りは出力抑制・PCS 頭打ち）、買電 −321／−613／−1,051kWh/年。停電の曇天は 2 台のまま、建蔽率 48.69→52.97%。推奨: 発電 C3・雨よけの費用対効果 C3。試算版（本番の間取り・外構・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v80`。`python3 src/pv_walkway_v80.py --write` で生成（v7.9 の `--write` を後から実行すると 86 章が消えるので v7.9 → v8.0 の順に実行する）、`python3 -m pytest tests/test_v80.py -q` で試験。
 
+**v8.1**（赤枠のソーラーカーポートと売電・蓄電の比較）: 人用門扉から車両門扉まで一枚屋根にする赤枠案を試算。C4a（赤枠の全面）は OB-1 の天端が屋根下端を 89.7mm 突き抜けて不成立、C4b（OB-1 の周り 1,000 を抜く）は +6 枚・+2.46kWp・+2,574kWh/年、C5b（＋S1・S2）は +10 枚・+4.10kWp・+4,279kWh/年・20 年正味 51.2 万円。PV PCS 9.5kW の律速で売電なしでは増設分の約 1/3 しか使えない。売電（税引後 95.1 万円）> 現状 > 蓄電池増設（経済では元が取れないが停電に強くなる）。売電の税を加味した損益分岐も出した。推奨: 経済重視 C5b・方式 B・PH・停電重視 C5b・方式 D・PH・+42kWh・売電なし C5b・方式 A・P95。建蔽率 C5b 55.47%。試算版（本番の間取り・外構・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v81`。`python3 src/pv_carport_v81.py --write` で生成（v7.9 → v8.0 → v8.1 の順に実行）、`python3 -m pytest tests/test_v81.py -q` で試験。
+
 
 
 
@@ -162,6 +164,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/laundry_v78.md`・`docs/laundry/v78_*.csv`・`docs/laundry_v78_{plan,hvac}.png`（v7.8：ランドリーと収納（脱衣）の統合の試算。`src/laundry_v78.py`）
 - `docs/laundry_v79.md`・`docs/laundry/v79_*.csv`・`docs/laundry_v79_{plan,options}.png`（v7.9：物干し 2 本で通路を確保・スロップシンクを乾燥機の横へ。`src/laundry_v79.py`）
 - `docs/pv_walkway_v80.md`・`docs/pv_walkway/v80_*.csv`・`docs/pv_walkway_v80_{plan,monthly,balance}.png`（v8.0：ソーラーカーポートを人の通路まで延長したときの発電量。`src/pv_walkway_v80.py`）
+- `docs/pv_carport_v81.md`・`docs/pv_carport/v81_*.csv`・`docs/pv_carport_v81_{plan,monthly,balance,breakeven}.png`（v8.1：赤枠のソーラーカーポートと売電・蓄電の比較。`src/pv_carport_v81.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -202,6 +205,8 @@ python3 src/laundry_v79.py --write                  # v7.9 物干し 2 本・ス
 python3 -m pytest tests/test_v79.py -q           # v7.9 の試験
 python3 src/pv_walkway_v80.py --write               # v8.0 カーポートの通路延長の試算（CSV 8 本・PNG 3 枚・md。決定的。v7.9 の --write の後に実行する）
 python3 -m pytest tests/test_v80.py -q           # v8.0 の試験
+python3 src/pv_carport_v81.py --write               # v8.1 赤枠のソーラーカーポートと売電・蓄電の試算（CSV 14 本・PNG 4 枚・md。決定的。v7.9→v8.0 の --write の後に実行する）
+python3 -m pytest tests/test_v81.py -q           # v8.1 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:
