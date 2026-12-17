@@ -26,6 +26,8 @@
 
 **v7.9**（物干し 2 本で通路を確保・スロップシンクを乾燥機の横へ）: ランドリー L 字の物干しパイプを 3→2 本（2A: y7,350・7,650、間隔 300）にして干している間の通り抜け幅を 750mm（v7.8 は 450）に確保し、スロップシンクを乾燥機の北隣（(100,8550,550,9050)）へ移設（作業カウンターはシンクなし、ドックは給排水の分岐を残す、CO-8・CO-9 は提案）。容量 9.6kg に収めるため乾燥機の割合を 0.25→0.60（3 回/洗濯日。K4 の 0.35 では補えない）、電力は正味 −88.4kWh/年。試算版（本番の間取り・家具・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v79`。`python3 src/laundry_v79.py --write` で生成（v7.8 の `--write` は 85 章を消すので v7.9 の後に実行しない）、`python3 -m pytest tests/test_v79.py -q` で試験。
 
+**v8.0**（ソーラーカーポートを人の通路まで延長したときの発電量）: カーポートと同じ面の屋根を通路（S1 車→玄関・S2 横通路・S3 縦通路）に延ばして既存と同じモジュールを載せる案 C1〜C3 を試算。増設 +0.82／+1.64／+2.87kWp（7 枚）、年間発電 +853／+1,705／+2,993kWh。逆流なし・売電なしのため家で使えるのは増設分の約 35%（残りは出力抑制・PCS 頭打ち）、買電 −321／−613／−1,051kWh/年。停電の曇天は 2 台のまま、建蔽率 48.69→52.97%。推奨: 発電 C3・雨よけの費用対効果 C3。試算版（本番の間取り・外構・図面は変えない）。finance 未反映。`dist/render/render_log.json` に `stale_note_v80`。`python3 src/pv_walkway_v80.py --write` で生成（v7.9 の `--write` を後から実行すると 86 章が消えるので v7.9 → v8.0 の順に実行する）、`python3 -m pytest tests/test_v80.py -q` で試験。
+
 
 
 
@@ -159,6 +161,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/hvac_conditions_v77.md`・`docs/hvac/v77_*.csv`・`docs/hvac_v77_{compare,energy,temps,schedule,laundry}.png`（v7.7：室内条件・暮らし方・ランドリー機器での再計算。`src/hvac_v77.py`）
 - `docs/laundry_v78.md`・`docs/laundry/v78_*.csv`・`docs/laundry_v78_{plan,hvac}.png`（v7.8：ランドリーと収納（脱衣）の統合の試算。`src/laundry_v78.py`）
 - `docs/laundry_v79.md`・`docs/laundry/v79_*.csv`・`docs/laundry_v79_{plan,options}.png`（v7.9：物干し 2 本で通路を確保・スロップシンクを乾燥機の横へ。`src/laundry_v79.py`）
+- `docs/pv_walkway_v80.md`・`docs/pv_walkway/v80_*.csv`・`docs/pv_walkway_v80_{plan,monthly,balance}.png`（v8.0：ソーラーカーポートを人の通路まで延長したときの発電量。`src/pv_walkway_v80.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -197,6 +200,8 @@ python3 src/laundry_v78.py --write                  # v7.8 ランドリーと収
 python3 -m pytest tests/test_v78.py -q           # v7.8 の試験
 python3 src/laundry_v79.py --write                  # v7.9 物干し 2 本・スロップシンクの試算（CSV 8 本・PNG 2 枚・md。決定的。v7.8 の --write の後に実行する）
 python3 -m pytest tests/test_v79.py -q           # v7.9 の試験
+python3 src/pv_walkway_v80.py --write               # v8.0 カーポートの通路延長の試算（CSV 8 本・PNG 3 枚・md。決定的。v7.9 の --write の後に実行する）
+python3 -m pytest tests/test_v80.py -q           # v8.0 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

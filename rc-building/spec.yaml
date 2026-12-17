@@ -1527,3 +1527,26 @@ laundry_v79:   # v7.9 物干しパイプ 2 本で通路を確保・スロップ�
   checks: {pass_target: 750, sink_front_min: 750, sink_dryer_gap: [0, 150], outlet_sink_min: 300, hang_margin_kg: 1.0}
   share_options: [0.25, 0.35, 0.50, 0.60, 0.75]
   costs: {slop_move: 3, slop_drain: 3, supply_move: 3, dock_stub: 5}   # 万円。lgs_per_m・wood_door・rack_per_m は hvac_v76.door_costs、pipe_each・outlet_move は laundry_v78.costs
+
+# ---- v8.0 ソーラーカーポートの通路延長の試算（src/pv_walkway_v80.py。試算版: 本番の外構・図面は変えない）
+pv_walkway_v80:
+  version: v8.0
+  status: 試算（本番に反映しない・finance 未反映）
+  tilt_deg: 3                   # カーポートと同じ面の延長（A0・A1）
+  module: {w: 410, size: [1722, 1134]}   # 既存 exterior.carport.modules と同じ
+  segments:
+    - {id: S1, name: 車→玄関, rect: [4990, -4345, 7990, -2245], posts: [[5000, -2345], [7880, -2345]]}
+    - {id: S2, name: 横通路, rect: [145, -4345, 4990, -3145], posts: [[300, -3045], [2600, -3045], [4900, -3045]]}
+    - {id: S3, name: 縦通路, rect: [145, -10645, 1345, -4345], posts: [[45, -10400], [45, -7400], [45, -4400]]}
+  cases: {C0: [], C1: [S1], C2: [S1, S2], C3: [S1, S2, S3]}
+  headroom_min: 2100            # 【仮定】歩行面上の有効高さ
+  post_clear: 300               # 【仮定】柱と配管帯の離れ
+  pcs_options: {P95: 9.5, P99: 9.9}
+  cost_man:                     # 【仮定】±30%・メーカー見積なし
+    frame_per_m2: 6.0           # 鋼製柱・梁・独立基礎・樋
+    poly_per_m2: 1.5            # ポリカ波板（パネルの無い部分、またはポリカ仕上げ案の全面）
+    pv_per_kwp: 20.0            # モジュール・取付・直流配線（PCS を除く）
+    pcs_swap: 5.0               # PV PCS 9.5→9.9kW の差額
+    tol: 0.30
+  decide: {years: 20, tie_man: 1.0}
+  sens: {pv_per_kwp: [15.0, 20.0, 25.0], sunshine: [0.40, 0.45, 0.50]}
