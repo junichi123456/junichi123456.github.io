@@ -1617,3 +1617,53 @@ pv_carport_v81:
     fixed_asset_rate: 0.0       # 償却資産税（家庭用の雑所得扱いは対象外の前提）
     fixed_asset_rate_business: 0.014   # 事業用扱いの感度（標準税率 1.4%）
     loss_offset: false          # 雑所得は赤字を他の所得と通算できない
+
+# ---- v8.2 C5b の売電案（C5b・方式 B・PH）の本計画への反映（src/pv_plan_v82.py）。既存の本番データ・図面・finance は凍結のため、ここで採用案と置換を宣言する（前提付き）
+pv_plan_v82:
+  version: v8.2
+  status: 本計画に採用（前提付き。11 章の要確認は未確定。既存の本番データ・図面・3D・finance は書き換えず、この節を重ねて読む）
+  adopted: {source: pv_carport_v81, case: C5b, mode: B, pcs: PH, battery_add_kwh: 0, export_price: 8.5, tax_level: mid}
+  expect:                        # v8.1 の値（検算用。実装は v8.1 の collect() から取り、これと一致を確認する）
+    roof_add_m2: 31.192
+    modules_add: 10
+    kwp_add: 4.10
+    modules_total: 35
+    coverage_pct: 55.47
+    net20_pre_man: 111.1
+    net20_after_man: 95.1
+  area_rects:                    # 追加屋根の求積（重ならない矩形 6 つ。和＝31.192m²）
+    BN: [145, -5595, 4990, -4345]
+    BW: [145, -10745, 1890, -5595]
+    BS: [1890, -10745, 4990, -10295]
+    SS: [4990, -10745, 13790, -10445]
+    S1: [4990, -4345, 7990, -2245]
+    S2: [145, -4345, 4990, -3145]
+  hole: [1890, -10295, 4990, -5595]   # OB-1 パッドの周り 1,000（屋根を架けない）
+  supersedes:                    # 既存行は残し、v8.2 以降は new を正とする（7.2・9 章）
+    - {key: pv_self.export, old: none, new: surplus}
+    - {key: pv_self.grid, new: 低圧・逆潮流あり（余剰売電）。受電点の RPR による逆潮流の阻止は外し、系統連系の保護は電力会社との協議で決める（要確認 U13）}
+    - {key: pv_self.priority, new: [家の負荷, 給湯の昼沸き上げ, 暖房期の躯体蓄熱, 蓄電池（停電予約 21kWh より上）, 将来の EV, 売電（余剰）]}
+    - {key: exterior.carport.modules.n, old: 25, new: 35}
+    - {key: exterior.carport.roof_add, new: 31.192m²（C5b。pv_plan_v82.area_rects）}
+    - {key: lifeline.pcs, new: 既存 25 枚は柱の PCS 9.5kW のまま。増設 10 枚の直流は OB-1a のハイブリッド PCS（9.9kVA）の PV 入力へ（PH。要確認 U11）}
+  cost_man:                      # 資金計画に入れる初期費用（中。v8.1 の単価・±30%・メーカー見積なし）
+    frame: 187.15                # 架台（追加屋根 31.192m²×6.0）
+    roof_material: 17.5          # 屋根材（PV 屋根の部分）
+    pv: 82.0                     # PV 4.10kWp×20.0
+    ph_wiring: 10.0              # PH（接続箱・直流配線）
+    grid_connect: 15.0           # 逆潮流ありの系統連系（工事費負担金を除く）
+    tol: 0.30
+  finance:                       # finance は変えずに読むだけ（オーバーレイ）
+    site: S0
+    bcase: 中
+    lcase: 中
+    map: {frame: 外構, roof_material: 外構, pv: 太陽光, ph_wiring: 太陽光, grid_connect: 調査・申請・登記}
+    contingency_on: [外構, 太陽光]   # 予備費（pm.CONTINGENCY）の対象（land_option.building_cost の work と同じ）
+    benefit_years: 20            # 主: 効果は 20 年（v8.1 の評価期間。21 年目以降は光熱 11.8 に戻る＝保守側）
+    benefit_years_sens: 50       # 感度: 50 年続く（PCS 交換・撤去費なし＝楽観）
+    configs: [B65, B60, B100, C3]
+    mus: [0.03, 0.04, 0.05]
+    kokuho_mode: 中
+    n: 100000
+    variants: [base, plan, plan_high, plan_l50]
+  pending: [U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13, U15]   # v8.1 の未確認番号（11 章）。確定したらここから外す

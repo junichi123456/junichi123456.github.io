@@ -1,0 +1,20 @@
+項目,既存（v6.9 本番）,本計画（v8.2）,差,単位,出どころ
+モジュール枚数,25,35,10,枚,pv_carport_v81.gens
+公称出力,10.25,14.35,4.1,kWp,pv_carport_v81.gens（410W×枚数）
+追加屋根,0.0,31.192,31.192,m²,pv_carport_v81.roofs
+年間発電,10644.1,14923.3,4279.1,kWh/年,pv_carport_v81.gens（影損失込み）
+買電（方式 A・P95 の S2 同条件）,12721.8,11237.2,-1484.6,kWh/年,pv_carport_v81.collect s2c
+売電（余剰）,0.0,4993.6,4993.6,kWh/年,pv_carport_v81.evaluate（B・PH）
+出力抑制（売れない分）,2217.8,0.0,-2217.8,kWh/年,既存は余剰を抑制、本計画は売電に回り 0（PH で頭打ちも 0）
+自家消費率（(発電−余剰)÷発電）,79.2,66.5,-12.6,%,pv_carport_v81.sims
+PCS,柱 9.5kW・蓄電 9.9kW の 2 台,同じ 2 台（増設 10 枚の直流は OB-1a の PV 入力へ）,,,spec pv_self.pcs_kw・PH
+PV の AC 上限,9.5,9.5＋9.9（PH）,,kW,pv_carport_v81 pcs_options
+PCS 合計（低圧 49.5kW 未満）,19.4 ≦ 49.5,19.4 ≦ 49.5,,kW,spec pv_self.pcs_limit_kw
+逆潮流,なし,あり（余剰売電）,,,supersedes pv_self.export
+売電単価,—,8.5,,円/kWh,pv_carport_v81 export.price
+停電時の台数（日射ゼロ／曇天／晴天平均）,0／2／6,0／2／9,,台,pv_carport_v81.outage81
+48 時間後の蓄え h48,56.3,56.3,0.0,h,pv_carport_v81.outage81（売電は停電時の運転に影響しない）
+20 年正味 税引前（PV の増分）,—（基準）,111.1,,万円,pv_carport_v81.evaluate
+20 年正味 税引後（PV の増分）,—（基準）,95.1,,万円,pv_carport_v81.evaluate（限界税率 中）
+回収年（税引前／税引後）,—,8.2／9.0,,年,pv_carport_v81.evaluate
+建蔽率（カーポート含む）,48.69,55.47,6.77,%,pv_carport_v81.legal81

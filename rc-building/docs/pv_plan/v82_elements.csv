@@ -1,0 +1,33 @@
+区分,ID,x0,y0,x1,y1,面積 m²,z mm（パネル面南端／屋根は下端）,出どころ
+屋根矩形,BN,145,-5595,4990,-4345,6.05625,3204.2,pv_carport_v81.roofs / spec area_rects
+屋根矩形,BW,145,-10745,1890,-5595,8.98675,2934.3,pv_carport_v81.roofs / spec area_rects
+屋根矩形,BS,1890,-10745,4990,-10295,1.395,2934.3,pv_carport_v81.roofs / spec area_rects
+屋根矩形,SS,4990,-10745,13790,-10445,2.64,2934.3,pv_carport_v81.roofs / spec area_rects
+屋根矩形,S1,4990,-4345,7990,-2245,6.3,3269.7,pv_carport_v81.roofs / spec area_rects
+屋根矩形,S2,145,-4345,4990,-3145,5.814,3269.7,pv_carport_v81.roofs / spec area_rects
+パネル,BN-1,835.5,-5537.0,2557.5,-4403.0,1.9527,3307.2,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,BN-2,2577.5,-5537.0,4299.5,-4403.0,1.9527,3307.2,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,BW-1,156.5,-10468.0,1878.5,-9334.0,1.9527,3048.8,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,BW-2,156.5,-9314.0,1878.5,-8180.0,1.9527,3109.3,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,BW-3,156.5,-8160.0,1878.5,-7026.0,1.9527,3169.8,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,BW-4,156.5,-7006.0,1878.5,-5872.0,1.9527,3230.2,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,S1-1,5356.0,-4156.0,6490.0,-2434.0,1.9527,3379.6,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,S1-2,6490.0,-4156.0,7624.0,-2434.0,1.9527,3379.6,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,S2-1,845.5,-4312.0,2567.5,-3178.0,1.9527,3371.4,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+パネル,S2-2,2567.5,-4312.0,4289.5,-3178.0,1.9527,3371.4,pv_carport_v81.case_blocks / pv_walkway_v80.segments
+柱,W-1,45,-10400,45,-10400,,,pv_carport_v81.posts81（移動 0）
+柱,W-2,45,-7400,45,-7400,,,pv_carport_v81.posts81（移動 0）
+柱,W-3,45,-4400,45,-4400,,,pv_carport_v81.posts81（移動 0）
+柱,W-4,1845,-10445,1845,-10445,,,pv_carport_v81.posts81（移動 0）
+柱,W-5,1845,-7400,1845,-7400,,,pv_carport_v81.posts81（移動 0）
+柱,W-6,1845,-4445,1845,-4445,,,pv_carport_v81.posts81（移動 0）
+柱,W-7,3400,-10445,3400,-10445,,,pv_carport_v81.posts81（移動 0）
+柱,W-8,3400,-4445,3400,-4445,,,pv_carport_v81.posts81（移動 0）
+柱,W-9,5190,-10445,5190,-10445,,,pv_carport_v81.posts81（移動 0）
+柱,W-10,5190,-4445,5190,-4445,,,pv_carport_v81.posts81（移動 0）
+柱,S1-11,5000,-2345,5000,-2345,,,pv_carport_v81.posts81（移動 0）
+柱,S1-12,7880,-2345,7880,-2345,,,pv_carport_v81.posts81（移動 0）
+柱,S2-13,300,-3045,300,-3045,,,pv_carport_v81.posts81（移動 0）
+柱,S2-14,2600,-3045,2600,-3045,,,pv_carport_v81.posts81（移動 0）
+柱,S2-15,4900,-3045,4900,-3045,,,pv_carport_v81.posts81（移動 0）
+穴,HOLE,1890,-10295,4990,-5595,14.57,,"OB-1 パッドの周り 1,000（屋根を架けない）"
