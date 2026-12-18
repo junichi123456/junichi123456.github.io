@@ -133,7 +133,7 @@ def test_t02_existing_src_untouched():
     now = {p.relative_to(ROOT).as_posix() for p in (ROOT / "src").rglob("*.py")}
     extra = now - set(SHA)
     assert "src/pv_walkway_v80.py" in extra
-    assert all(e == "src/pv_walkway_v80.py" or re.fullmatch(r"src/pv_[a-z]+_v8[1-9]\.py", e) for e in extra), extra
+    assert all(e in ("src/pv_walkway_v80.py", "src/best_plan_v84.py") or re.fullmatch(r"src/pv_[a-z]+_v8[1-9]\.py", e) for e in extra), extra
 
 
 def test_t03_spec_append_only():

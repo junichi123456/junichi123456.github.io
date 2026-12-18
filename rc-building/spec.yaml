@@ -1667,3 +1667,39 @@ pv_plan_v82:
     n: 100000
     variants: [base, plan, plan_high, plan_l50]
   pending: [U1, U2, U3, U4, U5, U6, U7, U8, U9, U10, U11, U12, U13, U15]   # v8.1 の未確認番号（11 章）。確定したらここから外す
+best_plan_v84:
+  version: v8.4
+  status: 横断の集計（既存の試算の再利用。本番データ・図面・3D・finance は変えない。v8.3 は欠番）
+  layout: {main: M0, strict: M1}          # M0: 室の配置・面積（v6.9）を維持。建具・LGS 撤去は候補に残す【仮定 A4】
+  views: [V1, V2]                          # V1 世帯の現金（屋根も費用）・V2 増分（C5b の屋根は採用済み）
+  horizons: [20, 30, 50]
+  main_cell: {view: V1, years: 30, tax: after, judge: J1, layout: M0}
+  base_plan: {hvac: A0, laundry_machine: L1, laundry_layout: LD69, pv: {case: C0, mode: A, pcs: P95, dB: 0}, ops: S66}
+  options:
+    hvac: [S0o, S1, S2, S3, A0]
+    laundry_machine: [L2a, L2b]
+    laundry_layout: [LD69, LD78B, LD79A, LD79C]
+    pv_cases: [C0, C3, C4a, C4b, C5a, C5b]
+    ops: [S66, AL66, AM66, AH66]
+  judges: {J1: H3, J2: H3c}
+  layout_strict_allows: {hvac: [S0o, A0], laundry_layout: [LD69]}
+  laundry_layout:
+    LD69: {cost_man: 0.0, dryer_share: 0.25, c8: null, c9: null}
+    LD78B: {cost_man: 12.95, dryer_share: 0.25, c8: 450, c9: 14.4}
+    LD79A: {cost_man: 17.20, dryer_share: 0.60, c8: 750, c9: 9.6}
+    LD79C: {cost_man: 17.20, dryer_share: 0.60, c8: 650, c9: 9.6}
+  laundry_gates: {c8_min: 600}
+  base_params: {export_price: 8.5, battery_unit: 15.0, tax_level: 中}
+  kwh_yen: 35.0
+  kwh_yen_sens: 8.5
+  pv_extend:                               # 20 年を超える年の PV（4.4）
+    main: mid                              # 中: 31 年目に増設モジュール・PCS 案を 1 回再投資
+    variants: [cons, mid, opt]
+    reinvest_year: 31
+    pv_per_kwp: 20.0
+    pcs_man: {P95: 0.0, P99: 5.0, PH: 10.0}
+    dep_years: 17
+  hvac_extend: {repeat: true}              # 50 年は更新を同じ周期で繰り返す【仮定 A6】
+  i1_self_share: 0.35                      # I1 の幅に使う増設分の自家消費率（v8.1 6 章）
+  decide: {tie_man: 1.0, resilience_zero_min: 1, cloudy_min: 2, h48_min: 48}
+  fallbacks: [F1, F2, F3, F4, F5, F6, F7]

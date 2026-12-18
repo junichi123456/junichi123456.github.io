@@ -1,0 +1,136 @@
+プラン,成分,候補,ID,ファイル,物理行,列,元の値,使い方
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,初期 万円,742.0,初期
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,電気代 S66'比 円/年,49539.0,電気代差
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,維持 万円/年,9.1,維持
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,デシカ台数,2,デシカ台数
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,30年 万円,1767.6,30年（再現の基準）
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,初期 万円,698.0,初期
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,電気代 S66'比 円/年,-23350.0,電気代差
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,維持 万円/年,5.8,維持
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,デシカ台数,1,デシカ台数
+E1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,30年 万円,1511.9,30年（再現の基準）
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,初期 万円,40.0,初期
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,更新 万円（10・20 年）,80.0,更新（2 回分）
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,維持 万円/年,0.0,維持
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,電気代差（L1 比）万円/年,0.0,電気代差
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,初期 万円,60.0,初期
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,更新 万円（10・20 年）,120.0,更新（2 回分）
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,維持 万円/年,0.0,維持
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,電気代差（L1 比）万円/年,0.0,電気代差
+E1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E1,ΔLD,LD79A,LDC,docs/laundry/v79_costs.csv,11,万円,+17.20,合計（v7.9）
+E1,ΔLD,LD79A,LE,docs/laundry/v79_share.csv,5,0.25 との正味差 kWh/年,−88.4,乾燥機の割合 0.60 の差（符号反転）
+E1,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,20,冬の対策（ランドリー・収納）,1F ランドリー 0.382kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 217kWh/年,基準（S2 の合併なし）
+E1,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,21,冬の対策（ランドリー・収納）,1F ランドリー 0.090kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 51kWh/年,S2 の合併あり
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年正味(税引前)万円,22.7,20 年正味（税引前）
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年正味(税引後)万円,15.29,20 年正味（税引後）
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,年の利得円,18851.0,年の利得（一定）
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年の税万円,7.41,20 年の税
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,追加費用(20年)万円,15.0,追加費用
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,売電量kWh,2217.8,売電量
+E1,ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,電池寿命年,15.0,電池寿命
+E1,ΔP,C0・B・P95,PT,docs/pv_carport/v81_tax.csv,579,税合計円,13863.0,τ の分子（C5b・B・PH・8.5・18 年目）
+E1,ΔP,C0・B・P95,PT,docs/pv_carport/v81_tax.csv,579,売電収入円,42446.0,τ の分母
+E1,ΔP,C0・B・P95,PG,docs/pv_carport/v81_cases.csv,2,増設kWp,0,増設 kWp（再投資の量）
+E1,ΔO,S66,O,docs/lifeline/v66_compare.csv,5,net_vs_s66_yen,0,運用の正味（S66 比・円/年）
+E1',ΔH,A0,H,docs/hvac/v77_cases.csv,7,初期 万円,698.0,初期
+E1',ΔH,A0,H,docs/hvac/v77_cases.csv,7,電気代 S66'比 円/年,-23350.0,電気代差
+E1',ΔH,A0,H,docs/hvac/v77_cases.csv,7,維持 万円/年,5.8,維持
+E1',ΔH,A0,H,docs/hvac/v77_cases.csv,7,デシカ台数,1,デシカ台数
+E1',ΔH,A0,H,docs/hvac/v77_cases.csv,7,30年 万円,1511.9,30年（再現の基準）
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,初期 万円,40.0,初期
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,更新 万円（10・20 年）,80.0,更新（2 回分）
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,維持 万円/年,0.0,維持
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,電気代差（L1 比）万円/年,0.0,電気代差
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,初期 万円,60.0,初期
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,更新 万円（10・20 年）,120.0,更新（2 回分）
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,維持 万円/年,0.0,維持
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,電気代差（L1 比）万円/年,0.0,電気代差
+E1',ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E1',ΔLD,LD79A,LDC,docs/laundry/v79_costs.csv,11,万円,+17.20,合計（v7.9）
+E1',ΔLD,LD79A,LE,docs/laundry/v79_share.csv,5,0.25 との正味差 kWh/年,−88.4,乾燥機の割合 0.60 の差（符号反転）
+E1',ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,24,冬の対策（ランドリー・収納）,1F ランドリー 0.077kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 44kWh/年,基準（A0 の合併なし）
+E1',ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,25,冬の対策（ランドリー・収納）,1F ランドリー 0.109kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 62kWh/年,A0 の合併あり
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年正味(税引前)万円,22.7,20 年正味（税引前）
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年正味(税引後)万円,15.29,20 年正味（税引後）
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,年の利得円,18851.0,年の利得（一定）
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,20年の税万円,7.41,20 年の税
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,追加費用(20年)万円,15.0,追加費用
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,売電量kWh,2217.8,売電量
+E1',ΔP,C0・B・P95,P,docs/pv_carport/v81_surplus.csv,5,電池寿命年,15.0,電池寿命
+E1',ΔP,C0・B・P95,PT,docs/pv_carport/v81_tax.csv,579,税合計円,13863.0,τ の分子（C5b・B・PH・8.5・18 年目）
+E1',ΔP,C0・B・P95,PT,docs/pv_carport/v81_tax.csv,579,売電収入円,42446.0,τ の分母
+E1',ΔP,C0・B・P95,PG,docs/pv_carport/v81_cases.csv,2,増設kWp,0,増設 kWp（再投資の量）
+E1',ΔO,S66,O,docs/lifeline/v66_compare.csv,5,net_vs_s66_yen,0,運用の正味（S66 比・円/年）
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,5,初期 万円,742.0,初期
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,5,電気代 S66'比 円/年,49539.0,電気代差
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,5,維持 万円/年,9.1,維持
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,5,デシカ台数,2,デシカ台数
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,5,30年 万円,1767.6,30年（再現の基準）
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,7,初期 万円,698.0,初期
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,7,電気代 S66'比 円/年,-23350.0,電気代差
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,7,維持 万円/年,5.8,維持
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,7,デシカ台数,1,デシカ台数
+E2,ΔH,S2,H,docs/hvac/v77_cases.csv,7,30年 万円,1511.9,30年（再現の基準）
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,初期 万円,40.0,初期
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,更新 万円（10・20 年）,80.0,更新（2 回分）
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,維持 万円/年,0.0,維持
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,電気代差（L1 比）万円/年,0.0,電気代差
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,初期 万円,60.0,初期
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,更新 万円（10・20 年）,120.0,更新（2 回分）
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,維持 万円/年,0.0,維持
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,電気代差（L1 比）万円/年,0.0,電気代差
+E2,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+E2,ΔLD,LD79A,LDC,docs/laundry/v79_costs.csv,11,万円,+17.20,合計（v7.9）
+E2,ΔLD,LD79A,LE,docs/laundry/v79_share.csv,5,0.25 との正味差 kWh/年,−88.4,乾燥機の割合 0.60 の差（符号反転）
+E2,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,20,冬の対策（ランドリー・収納）,1F ランドリー 0.382kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 217kWh/年,基準（S2 の合併なし）
+E2,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,21,冬の対策（ランドリー・収納）,1F ランドリー 0.090kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 51kWh/年,S2 の合併あり
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,20年正味(税引前)万円,111.1,20 年正味（税引前）
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,20年正味(税引後)万円,95.13,20 年正味（税引後）
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,年の利得円,94406.0,年の利得（一定）
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,20年の税万円,15.97,20 年の税
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,追加費用(20年)万円,77.71,追加費用
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,売電量kWh,4993.6,売電量
+E2,ΔP,C5b・B・PH,P,docs/pv_carport/v81_surplus.csv,491,電池寿命年,15.0,電池寿命
+E2,ΔP,C5b・B・PH,PT,docs/pv_carport/v81_tax.csv,579,税合計円,13863.0,τ の分子（C5b・B・PH・8.5・18 年目）
+E2,ΔP,C5b・B・PH,PT,docs/pv_carport/v81_tax.csv,579,売電収入円,42446.0,τ の分母
+E2,ΔP,C5b・B・PH,PG,docs/pv_carport/v81_cases.csv,7,増設kWp,4.1,増設 kWp（再投資の量）
+E2,ΔO,S66,O,docs/lifeline/v66_compare.csv,5,net_vs_s66_yen,0,運用の正味（S66 比・円/年）
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,初期 万円,742.0,初期
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,電気代 S66'比 円/年,49539.0,電気代差
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,維持 万円/年,9.1,維持
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,デシカ台数,2,デシカ台数
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,5,30年 万円,1767.6,30年（再現の基準）
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,初期 万円,698.0,初期
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,電気代 S66'比 円/年,-23350.0,電気代差
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,維持 万円/年,5.8,維持
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,デシカ台数,1,デシカ台数
+F1,ΔH,S2,H,docs/hvac/v77_cases.csv,7,30年 万円,1511.9,30年（再現の基準）
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,初期 万円,40.0,初期
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,更新 万円（10・20 年）,80.0,更新（2 回分）
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,維持 万円/年,0.0,維持
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,電気代差（L1 比）万円/年,0.0,電気代差
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,4,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,初期 万円,60.0,初期
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,更新 万円（10・20 年）,120.0,更新（2 回分）
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,維持 万円/年,0.0,維持
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,電気代差（L1 比）万円/年,0.0,電気代差
+F1,ΔLM,L2a,L,docs/hvac/v77_laundry_cases.csv,3,空調 kWh 差（空調への影響）,-41.1,空調 kWh 差
+F1,ΔLD,LD79A,LDC,docs/laundry/v79_costs.csv,11,万円,+17.20,合計（v7.9）
+F1,ΔLD,LD79A,LE,docs/laundry/v79_share.csv,5,0.25 との正味差 kWh/年,−88.4,乾燥機の割合 0.60 の差（符号反転）
+F1,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,20,冬の対策（ランドリー・収納）,1F ランドリー 0.382kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 217kWh/年,基準（S2 の合併なし）
+F1,ΔLD,LD79A,I2,docs/laundry/v78_hvac.csv,21,冬の対策（ランドリー・収納）,1F ランドリー 0.090kW 隣接ゾーンの室内機の容量余裕で賄う（専用機器なし） 51kWh/年,S2 の合併あり
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,20年正味(税引前)万円,0.0,20 年正味（税引前）
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,20年正味(税引後)万円,0.0,20 年正味（税引後）
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,年の利得円,0.0,年の利得（一定）
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,20年の税万円,0.0,20 年の税
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,追加費用(20年)万円,0.0,追加費用
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,売電量kWh,0.0,売電量
+F1,ΔP,C0・A・P95,P,docs/pv_carport/v81_surplus.csv,2,電池寿命年,15.0,電池寿命
+F1,ΔP,C0・A・P95,PT,docs/pv_carport/v81_tax.csv,579,税合計円,13863.0,τ の分子（C5b・B・PH・8.5・18 年目）
+F1,ΔP,C0・A・P95,PT,docs/pv_carport/v81_tax.csv,579,売電収入円,42446.0,τ の分母
+F1,ΔP,C0・A・P95,PG,docs/pv_carport/v81_cases.csv,2,増設kWp,0,増設 kWp（再投資の量）
+F1,ΔO,S66,O,docs/lifeline/v66_compare.csv,5,net_vs_s66_yen,0,運用の正味（S66 比・円/年）

@@ -1,0 +1,28 @@
+ID,ファイル,SHA256（先頭 12 桁）,行数,使う列・内容
+SRC-H,docs/hvac/v77_cases.csv,f98bedb08a74,7,初期・維持・電気代差・30年・台数・停電・H1〜H8・H3c
+SRC-H,docs/hvac/v75_cases.csv,abead22cf043,5,D 持続h（A0 の h48）
+SRC-HG,docs/hvac_conditions_v77.md,7729ebc801a1,493,5 章の H1〜H8 の表
+SRC-HP,spec.yaml,27e1908c3908,1705,hvac_v75.costs（desica_each・maint_year・replace・years）
+SRC-L,docs/hvac/v77_laundry_cases.csv,2b6eb4d16f9a,6,初期・更新・維持・電気代差・空調 kWh 差・30年・F1〜F3
+SRC-LS,spec.yaml,27e1908c3908,1705,hvac_v77.laundry（更新周期 10 年）
+SRC-LD,docs/laundry/v79_costs.csv,1fed3c702bc3,14,合計（v7.9）
+SRC-LD,docs/laundry/v78_costs.csv,e03113d4fa94,10,合計（v7.8）
+SRC-LC,docs/laundry/v79_checks.csv,84db58f3feb9,65,C1〜C16（2A・2C）
+SRC-LC,docs/laundry/v78_checks.csv,d2f4c1459ba9,53,C8・C9（v7.8 案 B）
+SRC-LE,docs/laundry/v79_share.csv,ce8018adf6c3,7,0.25 との正味差 kWh/年・円/年
+SRC-I2,docs/laundry/v78_hvac.csv,33526f109073,25,冬の対策（ランドリー・収納）kWh/年
+SRC-P,docs/pv_carport/v81_surplus.csv,486a5d0edd8f,577,買電減・売電量・年の利得・追加費用・20年正味・20年の税・停電・h48
+SRC-PC,docs/pv_carport/v81_costs.csv,7a15b1e79fcb,6,ポリカ屋根・PV 屋根の費用
+SRC-PG,docs/pv_carport/v81_cases.csv,36227072a338,7,G1〜G8・建蔽率・増設 kWp・停電
+SRC-PT,docs/pv_carport/v81_tax.csv,16ae36873ede,721,年次の税（C0・C4b・C5b）
+SRC-PB,docs/pv_carport/v81_battery.csv,3f1e3b024e9e,25,蓄電池増設の寿命・停電
+SRC-Q,docs/pv_plan/v82_finance_annual.csv,457afcc3cbd0,51,v8.2 の累計の差（検算）
+SRC-QC,docs/pv_plan/v82_finance_cost.csv,2b741f4cde2a,22,予備費（検算）
+SRC-QC,docs/pv_plan/v82_pending.csv,1f0a5edc64ba,13,要確認（U 番号）
+SRC-O,docs/lifeline/v66_compare.csv,07f3c583fd27,8,運用 S66・AL66・AM66・AH66
+SRC-F,finance/cash_v74_results.csv,7d14a1e70c54,160,固定の前提の表示だけ
+SRC-F,finance/land_option.py,3c2152a70783,586,UTILITY 11.8（表示だけ）
+SRC-D,docs/pv_plan_v82.md,3c7e31b0030b,313,結論の行（出典欄）
+SRC-D,docs/pv_carport_v81.md,4ca4e99dbd52,546,同上
+SRC-D,docs/laundry_v79.md,0aa0e9db4422,280,同上
+SRC-D,docs/lifeline_v66_rule_standard.md,e108c935e43c,131,同上
