@@ -1741,3 +1741,50 @@ swr_discount_v85:
     V82: {source: docs/pv_plan/v82_finance_mc.csv, configs: [B65, B60, B100, C3], variants: [base, plan, plan_high, plan_l50], mode: 中}
     V84: {source: docs/best_plan/v84_plans.csv, configs: [B65, B60, B100, C3], mode: 中, plans: [E1, "E1'", E2, F1], interp: piecewise}   # 【仮定】Q7・Q8
   compare: {config: B65, mus: [0.03, 0.04, 0.05], mode: 中, plans: [C0, C5b, E1]}
+
+surplus_v86:
+  version: v8.6
+  status: 試算（ユーザーの前提 B100・取り崩し率 1.5%）。finance は変更していない。既存の MC と同じ乱数・同じ式で取り崩し規則だけを定率に替えた
+  premise:                       # ユーザーの原文: 株式100%のとき取り崩し率1.5%で経済が最良となる場合、生活費360万をふくむ余剰
+    config: B100
+    rate: 0.015                  # 【仮定】A2 期初時価総額（実質）に対する手取りの取り崩し
+    net: true                    # 感度 S5 で税込み
+    policy: G1                   # 【仮定】A4 WD=max(rate·V, 支出)、余剰=WD−支出（運用の外へ出す）
+    spend: SP4                   # 【仮定】A3 生活費 360 を削らない（R3 の削減なし）
+    d0: 360.0
+  main: {case: X01, mu: 0.04, mode: 中, quantile: 50}   # 【仮定】A5
+  years: [1, 8, 16, 24, 32, 40, 48, 50]
+  quantiles: [10, 50, 90]
+  mc: {n: 100000, seed_from: portfolio_mc.SEED, mus: [0.03, 0.04, 0.05], modes: [中], sens_modes: [楽観, 悲観]}
+  cases:
+    X00: {plan: B0, H: A0, LM: L1, LD: LD69, pv: C0, mode: A, pcs: P95, dB: 0, O: S66, src: t0}
+    X01: {plan: E1, H: S2, LM: L2a, LD: LD79A, pv: C0, mode: B, pcs: P95, dB: 0, O: S66, src: v84_plans}
+    X02: {plan: "E1'", H: A0, LM: L2a, LD: LD79A, pv: C0, mode: B, pcs: P95, dB: 0, O: S66, src: v84_plans}
+    X03: {plan: F1, H: S2, LM: L2a, LD: LD79A, pv: C0, mode: A, pcs: P95, dB: 0, O: S66, src: v84_plans}
+    X04: {plan: F7, H: S2, LM: L2a, LD: LD69, pv: C0, mode: B, pcs: P95, dB: 0, O: S66, src: v84_plans}
+    X05: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C3, mode: B, pcs: P95, dB: 0, O: S66, src: v84_combos}
+    X06: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C4b, mode: B, pcs: PH, dB: 0, O: S66, src: v84_combos}
+    X07: {plan: E2, H: S2, LM: L2a, LD: LD79A, pv: C5b, mode: B, pcs: PH, dB: 0, O: S66, src: v84_plans}
+    X08: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C5b, mode: A, pcs: P95, dB: 0, O: S66, src: v84_combos}
+    X09: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C0, mode: C, pcs: P95, dB: 42, O: S66, src: v84_combos}
+    X10: {plan: R, H: S2, LM: L2a, LD: LD79A, pv: C0, mode: D, pcs: P95, dB: 42, O: S66, src: v84_plans}
+    X11: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C0, mode: D, pcs: P95, dB: 84, O: S66, src: v84_combos}
+    X12: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C0, mode: D, pcs: P95, dB: 126, O: S66, src: v84_combos}
+    X13: {plan: "-", H: S2, LM: L2a, LD: LD79A, pv: C5b, mode: D, pcs: PH, dB: 42, O: S66, src: v84_combos}
+    X14: {plan: PLAN82, pv: C5b, mode: B, pcs: PH, dB: 0, src: v82_plan}
+  excluded: {C4a: v8.4 PG1, C5a: v8.4 PG1}
+  battery_base_kwh: 42
+  sens:
+    S0: {}
+    S1: {policy: G0}
+    S2: {policy: G2}
+    S3: {policy: G1s}
+    S4: {spend: SP1}
+    S5: {net: false}
+    S6: {mode: 楽観}
+    S7: {mode: 悲観}
+    S8: {rate: 0.010}
+    S9: {rate: 0.020}
+    S10: {rate: 0.030}
+  sens_cases: [X00, X01]
+  swr: {interps: [K0, K3], from: swr_discount_v85}

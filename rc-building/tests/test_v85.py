@@ -226,7 +226,9 @@ def test_t12_brief():
         S.update_brief(f, D)
         a = f.read_bytes()
         S.update_brief(f, D)
-        assert f.read_bytes() == a and a == (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_bytes()
+        j = src.find(f"\n## {N + 1}. ")  # v8.6 以降の章はこの章の後ろに足される
+        real = src if j < 0 else src[:j].rstrip("\n") + "\n"
+        assert f.read_bytes() == a and a == real.encode("utf-8")
         g = Path(t) / "b2.md"
         g.write_text(old.rstrip("\n") + f"\n\n## {N}. {title}\n\nOLD\n\n## {N + 1}. 次\n\n続き\n", encoding="utf-8", newline="\n")
         S.update_brief(g, D)
@@ -262,9 +264,12 @@ def test_t13_readme_render_log():
         Q.update_render_log(r)
         B84.update_render_log(r)
         S.update_render_log(r)
+        import surplus_v86 as S86  # v8.6 が末尾に stale_note_v86 を足す
+        S86.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v85"] == S.STALE_V85 and d["stale_since"] == "v7.0"
+    d = {k: v for k, v in d.items() if k != "stale_note_v86"}  # v8.6 が末尾に足す
     keys = list(d)
     assert keys[-1] == "stale_note_v85"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))
@@ -285,8 +290,11 @@ def test_t14_deterministic(D):
         for n in names:
             ba, bb = (Path(a) / "docs" / n).read_bytes(), (Path(b) / "docs" / n).read_bytes()
             assert ba == bb == (ROOT / "docs" / n).read_bytes() and b"\r" not in ba, n
-        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md", "dist/render/render_log.json"):
+        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md"):
             assert (Path(a) / n).read_bytes() == (Path(b) / n).read_bytes() == (ROOT / n).read_bytes(), n
+        rl = "dist/render/render_log.json"  # v8.6 の stale_note_v86 が末尾にあるため、キーの順は問わず内容で比べる
+        assert (Path(a) / rl).read_bytes() == (Path(b) / rl).read_bytes()
+        assert json.loads((Path(a) / rl).read_text(encoding="utf-8")) == json.loads((ROOT / rl).read_text(encoding="utf-8"))
         for n in ("rates", "ruin"):
             assert (Path(a) / "docs" / f"swr_discount_v85_{n}.png").stat().st_size > 10000
 

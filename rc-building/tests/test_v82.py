@@ -69,7 +69,7 @@ def test_t02_existing_src_untouched():
     now = {q.relative_to(ROOT).as_posix() for q in (ROOT / "src").rglob("*.py")}
     extra = now - set(old)
     assert "src/pv_plan_v82.py" in extra
-    assert all(e in ("src/pv_plan_v82.py", "src/best_plan_v84.py", "src/swr_discount_v85.py") or re.fullmatch(r"src/pv_[a-z]+_v8[3-9]\.py", e) for e in extra), extra
+    assert all(e in ("src/pv_plan_v82.py", "src/best_plan_v84.py", "src/swr_discount_v85.py", "src/surplus_v86.py") or re.fullmatch(r"src/pv_[a-z]+_v8[3-9]\.py", e) for e in extra), extra
 
 
 def test_t03_spec_append_only():
@@ -238,7 +238,7 @@ def test_t13_brief_readme_render_log():
     src = (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_text(encoding="utf-8")
     assert src.count("\n## 88. ") == 1
     heads = re.findall(r"\n## (\d+)\. ", src)
-    assert int(heads[-1]) in (88, 89, 90)  # v8.4・v8.5 が 89・90 章を足す
+    assert int(heads[-1]) in (88, 89, 90, 91)  # v8.4・v8.5・v8.6 が 89・90・91 章を足す
     old = _git_show("docs/kawazanyo_design_brief_v3.md").decode("utf-8")
     i = src.index("\n## 88. ")
     assert src[:i].rstrip("\n") == old.rstrip("\n")
@@ -285,10 +285,10 @@ def test_t13_brief_readme_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v82"] == Q.STALE_V82 and d["stale_since"] == "v7.0" and d["stale_note_v81"] == P.STALE_V81 and "stale_note_v80" in d and "prev_stale_since" in d
     keys = list(d)
-    keys = [k for k in keys if k != "stale_note_v85"]  # v8.5 が末尾に足す
+    keys = [k for k in keys if k not in ("stale_note_v85", "stale_note_v86")]  # v8.5・v8.6 が末尾に足す
     assert keys[-1] == "stale_note_v84" and keys[-2] == "stale_note_v82" and keys[-3] == "stale_note_v81"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))
-    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85")} == o
+    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85", "stale_note_v86")} == o
 
 
 def test_t14_deterministic(D):
