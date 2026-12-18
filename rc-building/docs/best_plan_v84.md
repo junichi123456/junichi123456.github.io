@@ -296,4 +296,4 @@ J1・M0 の V1 のセルで主の判定セルと勝者が違うセル: V1・50 �
 | K17 | 見込みの値 | E1 20/30/50 年 +98.1／-158.2／+501.3・E1' 30 年 +78.2・F1 30 年 -186.1 | E1 ＝ +98.1／−158.2／+501.3（各 ±1.0）・E1' 30 年 +78.2±1.0・F1 30 年 −186.2±1.0 | 合格 |
 | K18 | 感度の表 | 18 行・X1,X2,X3,X4,X5,X6,X7,X8,X9 | X1〜X9 が全行そろい、各行に勝者と逆転の有無 | 合格 |
 | K19 | 決定的 | CSV 8 本を 2 回出力して一致・\r なし True | 2 回の write でバイト一致（試験 T17 で write を 2 回実行）・LF のみ | 合格 |
-| K20 | 既存の不変 | finance 1cde4a835d8d（26 ファイル）・src 既存 72 本の変更 0・新規 ['src/best_plan_v84.py']・spec.yaml 追記のみ True | finance のハッシュ ＝ FINANCE_SHA（26 ファイル）・src の既存 .py は HEAD と一致・spec.yaml は追記のみ | 合格 |
+| K20 | 既存の不変 | finance 1cde4a835d8d（26 ファイル）・src 既存 72 本の変更 0・新規 ['src/best_plan_v84.py', 'src/swr_discount_v85.py']・spec.yaml 追記のみ True | finance のハッシュ ＝ FINANCE_SHA（26 ファイル）・src の既存 .py は HEAD と一致・spec.yaml は追記のみ | 合格 |

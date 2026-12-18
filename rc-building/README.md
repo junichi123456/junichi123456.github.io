@@ -34,6 +34,8 @@
 
 **v8.4**（最も経済的な総合プラン）: 既存の試算を横断して組合せから選んだ集計。経済最良 E1＝S2・L2a・LD79A・C0・B・P95・S66（世帯の現金 V1・税引後 20/30/50 年 +98／-158／+501 万円）。参考判定 E1'（A0）は 30 年 +78 万円、本計画（C5b）を続ける E2 は C5b・B・PH。レジリエンス重視 R・フォールバック F1〜F7・感度は md。finance は変更していない（読むだけ）。v8.3 は欠番。本版は提案で、E1 を本計画にするかは施主の決定。`dist/render/render_log.json` に `stale_note_v84`。`python3 src/best_plan_v84.py --write` で生成（v7.8〜v8.1 の `--write` は再実行しない）、`python3 -m pytest tests/test_v84.py -q` で試験。
 
+**v8.5**（取り崩し率 3% 未満の 50 年破綻率の割引）: ユーザー指定の評価ルール「毎年の取り崩し額が年率で時価総額の 3% 未満なら 50 年破綻率を半分に割り引く」を既存の MC の再実行に当てはめた評価（統計的な実測ではない。生の値と併記）。この家計の取り崩し率は初年度 1.12〜1.26% で、既定の解釈（年ごとの中央値）では全 168 行中 168 行が条件を満たして半分になる。保守（90% 点）では 109 行。公式の足切り（枯渇 ≦ 1.0%）で割引だけで反転する行は無く（K0 0・K3 0 件）、配分の選択（B65）は不変。C0・C5b・E1 の順位も変わらない。finance は変更していない（MC の再実行のみ）。`dist/render/render_log.json` に `stale_note_v85`。`python3 src/swr_discount_v85.py --write` で生成（v7.8〜v8.1 の `--write` は再実行しない）、`python3 -m pytest tests/test_v85.py -q` で試験。
+
 
 
 
@@ -171,6 +173,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/pv_carport_v81.md`・`docs/pv_carport/v81_*.csv`・`docs/pv_carport_v81_{plan,monthly,balance,breakeven}.png`（v8.1：赤枠のソーラーカーポートと売電・蓄電の比較。`src/pv_carport_v81.py`）
 - `docs/pv_plan_v82.md`・`docs/pv_plan/v82_*.csv`・`docs/pv_plan_v82_{site,finance}.png`（v8.2：C5b の売電案の本計画への反映。`src/pv_plan_v82.py`）
 - `docs/best_plan_v84.md`・`docs/best_plan/v84_*.csv`・`docs/best_plan_v84_{breakdown,horizon,resilience}.png`（v8.4：最も経済的な総合プラン。`src/best_plan_v84.py`）
+- `docs/swr_discount_v85.md`・`docs/swr_discount/v85_*.csv`・`docs/swr_discount_v85_{rates,ruin}.png`（v8.5：取り崩し率 3% 未満の 50 年破綻率の割引。`src/swr_discount_v85.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -217,6 +220,8 @@ python3 src/pv_plan_v82.py --write               # v8.2 C5b の売電案の本�
 python3 -m pytest tests/test_v82.py -q           # v8.2 の試験
 python3 src/best_plan_v84.py --write             # v8.4 最も経済的な総合プラン（CSV 9 本・PNG 3 枚・md。決定的。v7.8〜v8.1 の --write は再実行しない）
 python3 -m pytest tests/test_v84.py -q           # v8.4 の試験
+python3 src/swr_discount_v85.py --write          # v8.5 取り崩し率 3% 未満の割引（CSV 8 本・PNG 2 枚・md。決定的。v7.8〜v8.1 の --write は再実行しない）
+python3 -m pytest tests/test_v85.py -q           # v8.5 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

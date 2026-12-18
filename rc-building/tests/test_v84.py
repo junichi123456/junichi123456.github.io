@@ -337,6 +337,7 @@ def test_t15_docs(D):
 def test_t16_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v84"] == B.STALE_V84 and d["stale_since"] == "v7.0"
+    d = {k: v for k, v in d.items() if k != "stale_note_v85"}  # v8.5 が末尾に足す
     keys = list(d)
     assert keys[-1] == "stale_note_v84"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))
@@ -357,8 +358,11 @@ def test_t17_deterministic(D):
         for n in names:
             ba, bb = (Path(a) / "docs" / n).read_bytes(), (Path(b) / "docs" / n).read_bytes()
             assert ba == bb == (ROOT / "docs" / n).read_bytes() and b"\r" not in ba, n
-        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md", "dist/render/render_log.json"):
+        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md"):
             assert (Path(a) / n).read_bytes() == (Path(b) / n).read_bytes() == (ROOT / n).read_bytes(), n
+        rl = "dist/render/render_log.json"  # v8.5 の stale_note_v85 が末尾にあるため、キーの順は問わず内容で比べる
+        assert (Path(a) / rl).read_bytes() == (Path(b) / rl).read_bytes()
+        assert json.loads((Path(a) / rl).read_text(encoding="utf-8")) == json.loads((ROOT / rl).read_text(encoding="utf-8"))
         for n in ("breakdown", "horizon", "resilience"):
             assert (Path(a) / "docs" / f"best_plan_v84_{n}.png").stat().st_size > 10000
 

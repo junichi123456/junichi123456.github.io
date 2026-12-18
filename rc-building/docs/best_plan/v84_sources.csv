@@ -2,9 +2,9 @@ ID,ファイル,SHA256（先頭 12 桁）,行数,使う列・内容
 SRC-H,docs/hvac/v77_cases.csv,f98bedb08a74,7,初期・維持・電気代差・30年・台数・停電・H1〜H8・H3c
 SRC-H,docs/hvac/v75_cases.csv,abead22cf043,5,D 持続h（A0 の h48）
 SRC-HG,docs/hvac_conditions_v77.md,7729ebc801a1,493,5 章の H1〜H8 の表
-SRC-HP,spec.yaml,27e1908c3908,1705,hvac_v75.costs（desica_each・maint_year・replace・years）
+SRC-HP,spec.yaml,2f49ee678c1b,1743,hvac_v75.costs（desica_each・maint_year・replace・years）
 SRC-L,docs/hvac/v77_laundry_cases.csv,2b6eb4d16f9a,6,初期・更新・維持・電気代差・空調 kWh 差・30年・F1〜F3
-SRC-LS,spec.yaml,27e1908c3908,1705,hvac_v77.laundry（更新周期 10 年）
+SRC-LS,spec.yaml,2f49ee678c1b,1743,hvac_v77.laundry（更新周期 10 年）
 SRC-LD,docs/laundry/v79_costs.csv,1fed3c702bc3,14,合計（v7.9）
 SRC-LD,docs/laundry/v78_costs.csv,e03113d4fa94,10,合計（v7.8）
 SRC-LC,docs/laundry/v79_checks.csv,84db58f3feb9,65,C1〜C16（2A・2C）
