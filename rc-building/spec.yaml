@@ -1788,3 +1788,33 @@ surplus_v86:
     S10: {rate: 0.030}
   sens_cases: [X00, X01]
   swr: {interps: [K0, K3], from: swr_discount_v85}
+hist_mc_v87:
+  version: v8.7
+  status: 試算（実データで MC を作り直して現行の確率モデル MC と比較）。finance・既存 src は変更していない。世界株の長期は米国で代理
+  data:
+    dir: data/hist_v87
+    main: raw/spx_data.csv           # datasets/s-and-p-500（Shiller）ODC-PDDL-1.0
+    monthly_last: "2026-09"
+    annual_years: [1871, 2025]
+    bond: us10y_par                  # 【仮定】H1 Shiller の長期金利から 10 年パー債の 1 年保有
+    world_proxy: us                  # 【仮定】H2
+    fx: ppp                          # 【仮定】H3
+  household: {cases: [X00, X01], main_case: X01, mode: 中, configs: [B65, B100], policies: [R3, G1], g1_rates: [0.015, 0.03]}
+  methods:
+    model: {mus: [0.03, 0.04, 0.05], n: 100000, seed_from: portfolio_mc.SEED}
+    hist: {start: monthly, full_years: 50, truncated: jan}
+    boot: {kind: circular_block, L: [1, 5, 10], main_L: 10, n: 100000, seed: portfolio_mc.SEED+L}
+    adj: {kind: arith_mean, mus: [0.03, 0.04, 0.05], L: [5, 10], sens: [AG10-4, SX10-4]}
+    stress: [ST-J, ST-D, ST-X, ST-Y]
+  stagnation: {cost: 0.002, threshold_years: 13}
+  judge:
+    ref_R: B10
+    ref_A: A10
+    J1: {abs_pt: 0.10, ratio: [0.80, 1.25]}
+    J2: {abs_pt: 10.0}
+    J3: {abs_years: 2}
+    J4: {abs: 0.05}
+    J5: {ratio: [0.80, 1.25]}
+    headline: {metric: J1, config: B100, policy: R3, mu: 0.04}
+  swr: {interps: [K0, K3], from: swr_discount_v85}
+  layout: {code: study/hist_mc_v87.py, out: study/hist_mc_v87}   # 【仮定】L0

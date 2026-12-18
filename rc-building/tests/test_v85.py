@@ -266,10 +266,13 @@ def test_t13_readme_render_log():
         S.update_render_log(r)
         import surplus_v86 as S86  # v8.6 が末尾に stale_note_v86 を足す
         S86.update_render_log(r)
+        sys.path.insert(0, str(ROOT / "study"))
+        import hist_mc_v87 as H87  # v8.7 が末尾に stale_note_v87 を足す
+        H87.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v85"] == S.STALE_V85 and d["stale_since"] == "v7.0"
-    d = {k: v for k, v in d.items() if k != "stale_note_v86"}  # v8.6 が末尾に足す
+    d = {k: v for k, v in d.items() if k not in ("stale_note_v86", "stale_note_v87")}  # v8.6・v8.7 が末尾に足す
     keys = list(d)
     assert keys[-1] == "stale_note_v85"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))

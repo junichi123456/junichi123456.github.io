@@ -1,0 +1,334 @@
+{
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/actions.yml"
+  },
+  "name": "s-and-p-500",
+  "title": "S&P 500 index, dividends, earnings and P/E ratio since 1871",
+  "description": "US shares cost about 38 times their average earnings of the past ten years, more than twice the long-run average of about 18. In August 2026 they reached 41, the priciest since the dot-com bubble of 1999–2000. Monthly S&P 500 prices, dividends, earnings and Shiller's CAPE ratio since 1871, from Robert Shiller.",
+  "licenses": [
+    {
+      "name": "ODC-PDDL-1.0",
+      "path": "https://opendatacommons.org/licenses/pddl/",
+      "title": "Open Data Commons Public Domain Dedication and License v1.0"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Robert Shiller",
+      "path": "https://shillerdata.com/",
+      "title": "Robert Shiller"
+    }
+  ],
+  "contributors": [
+    {
+      "title": "Rufus Pollock",
+      "email": "rufus.pollock@okfn.org",
+      "role": "maintainer"
+    }
+  ],
+  "keywords": [
+    "Indicator",
+    "Economics",
+    "Prices",
+    "Stocks",
+    "Stock Market",
+    "US"
+  ],
+  "resources": [
+    {
+      "path": "data/data.csv",
+      "schema": {
+        "fields": [
+          {
+            "type": "date",
+            "name": "Date",
+            "format": "default",
+            "description": "First day of each month in ISO 8601 format (YYYY-MM-DD). All dates are set to the 1st of the month."
+          },
+          {
+            "type": "number",
+            "description": "Level ('price') of the S&P 500 index",
+            "name": "SP500"
+          },
+          {
+            "type": "number",
+            "description": "Dividend per share (monthly, annualised)",
+            "name": "Dividend"
+          },
+          {
+            "type": "number",
+            "description": "Earnings per share (monthly, annualised)",
+            "name": "Earnings"
+          },
+          {
+            "type": "number",
+            "description": "Consumer Price Index (CPI-U); pre-1913 spliced from Warren-Pearson price index",
+            "name": "Consumer Price Index"
+          },
+          {
+            "type": "number",
+            "description": "10 year interest rate (gov bonds)",
+            "name": "Long Interest Rate"
+          },
+          {
+            "type": "number",
+            "description": "Inflation-adjusted S&P 500 price, in dollars of the latest month in the file (Shiller rebases real values at each update)",
+            "name": "Real Price"
+          },
+          {
+            "type": "number",
+            "description": "Inflation-adjusted dividend per share, in dollars of the latest month in the file (Shiller rebases real values at each update)",
+            "name": "Real Dividend"
+          },
+          {
+            "type": "number",
+            "description": "Inflation-adjusted earnings per share, in dollars of the latest month in the file (Shiller rebases real values at each update)",
+            "name": "Real Earnings"
+          },
+          {
+            "type": "number",
+            "description": "Cyclically Adjusted Price Earnings Ratio P/E10 or CAPE. Blank for 1871-01 through 1880-12 (the first 120 months), because computing PE10 requires 10 years of trailing real earnings history.",
+            "name": "PE10"
+          }
+        ]
+      },
+      "name": "data",
+      "description": "Monthly S&P 500 index data from 1871 to present, including price, dividend, earnings, CPI, interest rate, inflation-adjusted values, and the Shiller CAPE (PE10) ratio. Shiller publishes dividends and earnings with a lag, so for the latest months those columns (and the values derived from them) are blank until he fills them in."
+    }
+  ],
+  "related": [
+    {
+      "title": "S&P 500 Companies",
+      "path": "/core/s-and-p-500-companies",
+      "publisher": "core",
+      "formats": [
+        "CSV",
+        "JSON"
+      ]
+    },
+    {
+      "title": "S&P 500 Companies with Financial Information",
+      "path": "/core/s-and-p-500-companies-financials",
+      "publisher": "core",
+      "formats": [
+        "CSV",
+        "JSON"
+      ]
+    },
+    {
+      "title": "VIX - CBOE Volatility Index",
+      "path": "/core/finance-vix",
+      "publisher": "core",
+      "formats": [
+        "CSV",
+        "JSON"
+      ]
+    },
+    {
+      "title": "NYSE and Other Listings",
+      "path": "/core/nyse-other-listings",
+      "publisher": "core",
+      "formats": [
+        "CSV",
+        "JSON"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "name": "cape-ratio",
+      "title": "US shares reached their priciest since the dot-com bubble in 2026",
+      "description": "Shiller's CAPE ratio: the S&P 500's price divided by its average inflation-adjusted earnings over the previous ten years. The long-run average is about 18.",
+      "resources": [
+        "data"
+      ],
+      "specType": "plot",
+      "spec": {
+        "dateFields": [
+          "Date"
+        ],
+        "filter": {
+          "field": "PE10",
+          "gte": 1
+        },
+        "height": 400,
+        "marginLeft": 56,
+        "x": {
+          "label": null
+        },
+        "y": {
+          "label": "Price ÷ 10-year average earnings",
+          "grid": true,
+          "domain": [
+            0,
+            50
+          ]
+        },
+        "marks": [
+          {
+            "type": "ruleY",
+            "staticData": [
+              {
+                "y": 18
+              }
+            ],
+            "y": "y",
+            "stroke": "#8b929d",
+            "strokeDasharray": "4,4",
+            "tip": false
+          },
+          {
+            "type": "line",
+            "x": "Date",
+            "y": "PE10",
+            "stroke": "#111827",
+            "tip": true
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "2026-12-01",
+                "y": 18,
+                "label": "Long-run average: 18"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "end",
+            "dy": 14
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "1929-09-01",
+                "y": 32.56,
+                "label": "1929: 33"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "middle",
+            "dy": -10
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "1999-12-01",
+                "y": 44.2,
+                "label": "1999: 44"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "end",
+            "dx": -6,
+            "dy": -4
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "2026-08-01",
+                "y": 41.09,
+                "label": "2026: 41"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "end",
+            "dy": -10
+          }
+        ]
+      }
+    },
+    {
+      "name": "real-vs-nominal",
+      "title": "After inflation, the S&P 500 is worth 60 times its 1871 level",
+      "description": "S&P 500 index level, in dollars of the day (grey) and adjusted for inflation to dollars of the latest month (black). Log scale, so equal steps are equal percentage changes.",
+      "resources": [
+        "data"
+      ],
+      "specType": "plot",
+      "spec": {
+        "dateFields": [
+          "Date"
+        ],
+        "filter": {
+          "field": "Real Price",
+          "gte": 1
+        },
+        "height": 400,
+        "marginLeft": 56,
+        "x": {
+          "label": null
+        },
+        "y": {
+          "label": "Index level (log scale)",
+          "type": "log",
+          "tickFormat": ",.0f",
+          "grid": true
+        },
+        "marks": [
+          {
+            "type": "line",
+            "x": "Date",
+            "y": "SP500",
+            "stroke": "#8b929d",
+            "tip": true
+          },
+          {
+            "type": "line",
+            "x": "Date",
+            "y": "Real Price",
+            "stroke": "#111827",
+            "tip": true
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "1960-01-01",
+                "y": 10,
+                "label": "In dollars of the day"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "start"
+          },
+          {
+            "type": "text",
+            "staticData": [
+              {
+                "x": "1900-01-01",
+                "y": 700,
+                "label": "Adjusted for inflation"
+              }
+            ],
+            "x": "x",
+            "y": "y",
+            "text": "label",
+            "fontSize": 11,
+            "textAnchor": "start"
+          }
+        ]
+      }
+    }
+  ],
+  "collection": "stock-market-data"
+}

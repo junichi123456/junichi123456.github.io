@@ -218,7 +218,9 @@ def test_t12_brief(D):
         S.update_brief(f, D)
         a = f.read_bytes()
         S.update_brief(f, D)
-        assert f.read_bytes() == a and a == (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_bytes()
+        j = new.find(f"\n## {N + 1}. ")  # v8.7 以降の章はこの章の後ろに足される
+        real = new if j < 0 else new[:j].rstrip("\n") + "\n"
+        assert f.read_bytes() == a and a == real.encode("utf-8")
         g = Path(t) / "b2.md"
         g.write_text(old.rstrip("\n") + f"\n\n## {N}. {title}\n\nOLD\n\n## {N + 1}. 次\n\n続き\n", encoding="utf-8", newline="\n")
         S.update_brief(g, D)
@@ -256,6 +258,9 @@ def test_t13_readme_render_log(D):
         B84.update_render_log(r)
         S85.update_render_log(r)
         S.update_render_log(r)
+        sys.path.insert(0, str(ROOT / "study"))
+        import hist_mc_v87 as H87  # v8.7 が末尾に stale_note_v87 を足す
+        H87.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v86"] == S.STALE_V86 and d["stale_since"] == "v7.0"
@@ -279,8 +284,11 @@ def test_t14_deterministic(D):
         for n in names:
             ba, bb = (Path(a) / "docs" / n).read_bytes(), (Path(b) / "docs" / n).read_bytes()
             assert ba == bb == (ROOT / "docs" / n).read_bytes() and b"\r" not in ba, n
-        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md", "dist/render/render_log.json"):
+        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md"):
             assert (Path(a) / n).read_bytes() == (Path(b) / n).read_bytes() == (ROOT / n).read_bytes(), n
+        rl = "dist/render/render_log.json"  # v8.7 の stale_note_v87 が末尾にあるため、キーの順は問わず内容で比べる
+        assert (Path(a) / rl).read_bytes() == (Path(b) / rl).read_bytes()
+        assert json.loads((Path(a) / rl).read_text(encoding="utf-8")) == json.loads((ROOT / rl).read_text(encoding="utf-8"))
         for n in ("paths", "cases"):
             assert (Path(a) / "docs" / f"surplus_v86_{n}.png").stat().st_size > 10000
 
