@@ -1745,5 +1745,6 @@
  "stale_note_v84": "v8.4: 最も経済的な総合プラン（best_plan_v84）は既存の試算の横断の集計。図面・3D・CG・IFC は再生成していない（本番の間取り v6.9 は不変）",
  "stale_note_v85": "v8.5: 取り崩し率 3% 未満の 50 年破綻率の割引（swr_discount_v85）は評価ルールの適用。MC・finance・図面・3D・CG・IFC は変更・再生成していない",
  "stale_note_v86": "v8.6: 株式 100%・取り崩し率 1.5% の年ごとの余剰（surplus_v86）は試算。MC の規則を写した再計算のみで、finance・図面・3D・CG・IFC は変更・再生成していない",
- "stale_note_v87": "v8.7: 実データ（米国株 1871〜・ヒストリカルとブロックブートストラップ）で MC を作り直した比較（hist_mc_v87）は試算。finance・図面・3D・CG・IFC は変更・再生成していない"
+ "stale_note_v87": "v8.7: 実データ（米国株 1871〜・ヒストリカルとブロックブートストラップ）で MC を作り直した比較（hist_mc_v87）は試算。finance・図面・3D・CG・IFC は変更・再生成していない",
+ "stale_note_v88": "v8.8: 簡易な 3D 風の図（preview3d_v88）は matplotlib の平行投影による確認用の簡易図（CG ではない）。3D・CG・IFC（dist の model.glb など）は旧状態（v7.0）のまま再生成していない（本計画 C5b の追加屋根・増設 10 枚・柱 15 本は 3D・CG・IFC に無い）"
 }

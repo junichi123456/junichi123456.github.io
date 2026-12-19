@@ -1,0 +1,133 @@
+区分,ID,要素,x0,y0,z0,x1,y1,z1,値・寸法,出典,描画,色キー,備考
+建物,B01,外装面（外断熱 125＋外装 20 込み）,-245.0,-245.0,450.0,12945.0,12545.0,8900.0,"13,190×12,790（壁芯 12,700×12,300）",src/house.py: House.outer_dims()・House.W・House.D,はい,rc,
+建物,B02,腰壁（FGL〜1FL）,-245.0,-245.0,450.0,12945.0,12545.0,1500.0,FGL〜1FL,spec.yaml: finish.exterior（タイル帯）,はい,rc_low,
+建物,B03,本体（1FL〜パラペット天端）,-245.0,-245.0,1500.0,12945.0,12545.0,8900.0,RC 壁式,src/house.py: House.fl・House.parapet_top,はい,rc,
+建物,B04,パラペット,100.0,100.0,8300.0,12600.0,12200.0,8900.0,H600・厚さ RC 200＋外装 145,spec.yaml: building.parapet,はい,rc,
+建物,B05,陸屋根（RF スラブ・シート防水）,100.0,100.0,8300.0,12600.0,12200.0,8300.0,"GL+8,300・太陽光なし",spec.yaml: finish.roof,はい,roof,
+建物,B-1FL,階高 1FL,,,,,,,"GL+1,500（階高 3,400）",src/house.py: House.fl,いいえ,,寸法・値のみ（描画する要素ではない）
+建物,B-2FL,階高 2FL,,,,,,,"GL+4,900（階高 3,400）",src/house.py: House.fl,いいえ,,寸法・値のみ（描画する要素ではない）
+建物,B-RFL,階高 RFL,,,,,,,"GL+8,300（階高 3,400）",src/house.py: House.fl,いいえ,,寸法・値のみ（描画する要素ではない）
+建物,B06,最高高さ,,,,,,,"8.9m（GL+8,900）",src/house_legal.py: summary(h)['height'],いいえ,,寸法・値のみ（描画する要素ではない）
+開口,O01,1F S 玄関ドア,6250.0,-245.0,1500.0,7350.0,-245.0,3800.0,"1,100×2,300",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,door,玄関ドア（断熱・防犯CP）
+開口,O02,1F S FIX窓,900.0,-245.0,2200.0,2700.0,-245.0,4200.0,"1,800×2,000",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（LDK・南）
+開口,O03,1F S FIX高窓,9950.0,-245.0,3500.0,11450.0,-245.0,4150.0,"1,500×650",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX高窓（ジム・南）
+開口,O04,1F N FIX高窓,1150.0,12545.0,3000.0,2350.0,12545.0,3800.0,"1,200×800",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX高窓（浴室）
+開口,O05,1F N FIX窓,10550.0,12545.0,2300.0,12150.0,12545.0,3400.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（主寝室）
+開口,O06,1F W FIX窓,-245.0,900.0,2200.0,-245.0,3000.0,4200.0,"2,100×2,000",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（LDK・西）
+開口,O07,1F W FIX窓,-245.0,4325.0,2600.0,-245.0,5825.0,3600.0,"1,500×1,000",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（キッチン）
+開口,O08,1F W FIX高窓,-245.0,7425.0,3000.0,-245.0,8325.0,3800.0,900×800,src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX高窓（ランドリー）
+開口,O09,1F E FIX高窓,12945.0,2212.0,3500.0,12945.0,4412.0,4150.0,"2,200×650",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX高窓（ジム）
+開口,O10,1F E FIX高窓,12945.0,4975.0,3500.0,12945.0,6375.0,4150.0,"1,400×650",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX高窓（ジム）
+開口,O11,2F S FIX窓,500.0,-245.0,5700.0,2100.0,-245.0,6800.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（図書室）
+開口,O12,2F S 避難用開閉窓,3350.0,-245.0,5700.0,4550.0,-245.0,6800.0,"1,200×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,"避難用開閉窓（図書室の東寄り、内開き・有効 W1,000×H1,100、避難はしご格納・補助錠）"
+開口,O13,2F S FIX窓,5950.0,-245.0,5700.0,7550.0,-245.0,6800.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（居室A）
+開口,O14,2F N FIX窓,525.0,12545.0,5700.0,2125.0,12545.0,6800.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（居室B）
+開口,O15,2F N FIX窓,3275.0,12545.0,5700.0,4875.0,12545.0,6800.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（居室C）
+開口,O16,2F N FIX窓,10600.0,12545.0,5700.0,12200.0,12545.0,6800.0,"1,600×1,100",src/layout_v69.py: WINDOWS・OPENINGS（House.rc_walls の exterior=True）,はい,glass,FIX窓（居室D）
+建物,C01,"庇 南 B（出 2,000）",-1245.0,-2245.0,4400.0,10400.0,-245.0,4550.0,"下端 GL+4,400・厚 150",src/house.py: House.canopies・canopy_z・canopy_t,はい,canopy,
+建物,C02,"庇 南 アクセント部（x 5,300〜8,300）",5300.0,-2245.0,4400.0,8300.0,-245.0,4550.0,南 B の一部,spec.yaml: exterior.canopy.accent_x,はい,canopy,色は庇と同じ（アクセント色の専用キーが無い）
+建物,C03,"庇 西（出 1,000）",-1245.0,-245.0,4400.0,-245.0,4500.0,4550.0,"下端 GL+4,400・厚 150",src/house.py: House.canopies,はい,canopy,
+建物,D1,縦樋 □80,-1140.0,4410.0,450.0,-1060.0,4490.0,4400.0,FGL〜庇下端,src/house.py: House.boxes（tag 縦樋）,はい,post,
+建物,D2,縦樋 □80,10310.0,-340.0,450.0,10390.0,-260.0,4400.0,FGL〜庇下端,src/house.py: House.boxes（tag 縦樋）,はい,post,
+建物,P01,玄関ポーチ,5950.0,-2245.0,450.0,7650.0,-245.0,1120.0,"天端 GL+1,120",src/house.py: House.boxes（tag 玄関ポーチ）,はい,rc_low,
+建物,P02,外部階段 1 段目,6200.0,-3145.0,450.0,7400.0,-2845.0,617.5,天端 GL+617.5,src/house.py: House.boxes（tag 外部階段）,はい,rc_low,
+建物,P03,外部階段 2 段目,6200.0,-2845.0,450.0,7400.0,-2545.0,785.0,天端 GL+785.0,src/house.py: House.boxes（tag 外部階段）,はい,rc_low,
+建物,P04,外部階段 3 段目,6200.0,-2545.0,450.0,7400.0,-2245.0,952.5,天端 GL+952.5,src/house.py: House.boxes（tag 外部階段）,はい,rc_low,
+建物,V01,ベランダ・バルコニー,,,,,,,該当なし,src/layout_v69.py・src/house.py・spec.yaml に該当なし,いいえ,,該当なし・描画なし
+建物,V02,床下ピット,,,,,,,GL±0〜1FL の床下,spec.yaml: long_life.pit・House.pit_cells,いいえ,,外から見えない
+建物,V03,基礎スラブ,-600.0,-600.0,-350.0,13300.0,12900.0,0.0,GL−350〜0（地中）,src/house.py: House.boxes（tag 基礎スラブ）,いいえ,,地中
+外構,S01,敷地,-2245.0,-12245.0,450.0,14945.0,14545.0,450.0,460.5201m²（S0 所在不定）,src/house.py: House.site,はい,ground,
+外構,F01,"塀 1（RC t150・H2,200）",-2245.0,-12240.0,450.0,-2245.0,-10745.0,2650.0,折れ線 2 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,F02,"塀 2（RC t150・H2,200）",-2245.0,-10745.0,450.0,140.0,-10745.0,2650.0,折れ線 2 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,F03,"塀 3（RC t150・H2,200）",-2245.0,-10745.0,450.0,14945.0,14545.0,2650.0,折れ線 4 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,F04,"塀 4（RC t150・H2,200）",1350.0,-10745.0,450.0,5185.0,-10745.0,2650.0,折れ線 2 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,F05,"塀 5（RC t150・H2,200）",13595.0,-10745.0,450.0,14945.0,-10745.0,2650.0,折れ線 2 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,F06,"塀 6（RC t150・H2,200）",14945.0,-12240.0,450.0,14945.0,-10745.0,2650.0,折れ線 2 点,src/house.py: House.fence_lines・fence_t・fence_h,はい,fence,
+外構,G1,車両門扉,5190.0,-10770.0,450.0,13590.0,-10720.0,2650.0,"x 5,190〜13,590・H2,200",src/house.py: House.gate_leaves,はい,gate,
+外構,G2,門扉（人）,145.0,-10770.0,450.0,1345.0,-10720.0,2650.0,"x 145〜1,345・H2,200",src/house.py: House.gate_leaves,はい,gate,
+外構,G3,門柱 300×300,4890.0,-10820.0,450.0,5190.0,-10520.0,2650.0,"高さは塀と同じ 2,200（仮定 V5）",src/house.py: House.gate_piers,はい,fence,
+外構,G4,門柱 300×300,13590.0,-10820.0,450.0,13890.0,-10520.0,2650.0,"高さは塀と同じ 2,200（仮定 V5）",src/house.py: House.gate_piers,はい,fence,
+外構,G5,門柱 300×300,-155.0,-10820.0,450.0,145.0,-10520.0,2650.0,"高さは塀と同じ 2,200（仮定 V5）",src/house.py: House.gate_piers,はい,fence,
+外構,G6,門柱 300×300,1345.0,-10820.0,450.0,1645.0,-10520.0,2650.0,"高さは塀と同じ 2,200（仮定 V5）",src/house.py: House.gate_piers,はい,fence,
+外構,X01,宅配ボックス,2445.0,-10970.0,850.0,3045.0,-10370.0,1750.0,"GL+850〜1,750",src/house.py: House.boxes（tag 宅配ボックス）,はい,box,
+外構,X02,ゴミ収集ボックス,-1855.0,-11945.0,450.0,-255.0,-11145.0,1650.0,"GL+450〜1,650",src/house.py: House.boxes（tag ゴミ収集ボックス）,はい,box,
+外構,X03,駐車場の土間,4990.0,-10595.0,450.0,13790.0,-4345.0,450.0,h.dotcon の多角形,src/house.py: House.dotcon,はい,pave,
+外構,X04,アプローチ,145.0,-10645.0,450.0,7400.0,-3145.0,450.0,h.approach の多角形（L 字を多角形のまま描く）,src/house.py: House.approach,はい,approach,仕様 V9 の外接矩形でなく多角形で描いた
+外構,OB0,OB-1 パッド,2890.0,-9295.0,450.0,3890.0,-6595.0,500.0,FGL〜FGL+50,spec.yaml: battery.pad,はい,rc_low,
+外構,OB-1a,OB-1 ユニット OB-1a（21kWh）,3040.0,-9195.0,1650.0,3790.0,-8095.0,3100.0,"天端 GL+3,100",spec.yaml: battery.units・base_z・height,はい,ob1,
+外構,OB-1aS,OB-1 架台 OB-1a,3040.0,-9195.0,500.0,3790.0,-8095.0,1650.0,"FGL+50〜FGL+1,200",spec.yaml: battery.base_z,はい,post,
+外構,OB-1b,OB-1 ユニット OB-1b（21kWh）,3040.0,-7795.0,1650.0,3790.0,-6695.0,3100.0,"天端 GL+3,100",spec.yaml: battery.units・base_z・height,はい,ob1,
+外構,OB-1bS,OB-1 架台 OB-1b,3040.0,-7795.0,500.0,3790.0,-6695.0,1650.0,"FGL+50〜FGL+1,200",spec.yaml: battery.base_z,はい,post,
+外構,OB3,OB-1 点検ステップ,2290.0,-9195.0,450.0,2890.0,-6695.0,450.0,,spec.yaml: battery.step,いいえ,,簡易化
+外構,OB4,"OB-1 ガード（x 4,440・H800）",4440.0,-9545.0,450.0,4440.0,-6345.0,1250.0,,spec.yaml: battery.guard,いいえ,,簡易化
+カーポート,R0,既存カーポート R0,4990.0,-10445.0,2950.0,13790.0,-4345.0,3269.7,"8,800×6,100＝53.68m²",src/house.py: House.carport・spec.yaml: exterior.carport,はい,poly,ポリカ（仮定 V7）
+カーポート,R0z,屋根下端 z_u(y),,,,,,,"FGL+2,500＋(y−(-10,445))·tan3°（南 GL+2,950.0・北 GL+3,269.7）",src/pv_walkway_v80.py: carport_prism・TAN3（式を再実装）,いいえ,,寸法・値のみ（描画する要素ではない）
+カーポート,E-1,既設 PV パネル 410W,5085.0,-10230.0,3061.3,6807.0,-9096.0,3120.7,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-2,既設 PV パネル 410W,6807.0,-10230.0,3061.3,8529.0,-9096.0,3120.7,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-3,既設 PV パネル 410W,8529.0,-10230.0,3061.3,10251.0,-9096.0,3120.7,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-4,既設 PV パネル 410W,10251.0,-10230.0,3061.3,11973.0,-9096.0,3120.7,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-5,既設 PV パネル 410W,11973.0,-10230.0,3061.3,13695.0,-9096.0,3120.7,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-6,既設 PV パネル 410W,5085.0,-9096.0,3120.7,6807.0,-7962.0,3180.1,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-7,既設 PV パネル 410W,6807.0,-9096.0,3120.7,8529.0,-7962.0,3180.1,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-8,既設 PV パネル 410W,8529.0,-9096.0,3120.7,10251.0,-7962.0,3180.1,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-9,既設 PV パネル 410W,10251.0,-9096.0,3120.7,11973.0,-7962.0,3180.1,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-10,既設 PV パネル 410W,11973.0,-9096.0,3120.7,13695.0,-7962.0,3180.1,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-11,既設 PV パネル 410W,5085.0,-7962.0,3180.1,6807.0,-6828.0,3239.6,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-12,既設 PV パネル 410W,6807.0,-7962.0,3180.1,8529.0,-6828.0,3239.6,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-13,既設 PV パネル 410W,8529.0,-7962.0,3180.1,10251.0,-6828.0,3239.6,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-14,既設 PV パネル 410W,10251.0,-7962.0,3180.1,11973.0,-6828.0,3239.6,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-15,既設 PV パネル 410W,11973.0,-7962.0,3180.1,13695.0,-6828.0,3239.6,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-16,既設 PV パネル 410W,5085.0,-6828.0,3239.6,6807.0,-5694.0,3299.0,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-17,既設 PV パネル 410W,6807.0,-6828.0,3239.6,8529.0,-5694.0,3299.0,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-18,既設 PV パネル 410W,8529.0,-6828.0,3239.6,10251.0,-5694.0,3299.0,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-19,既設 PV パネル 410W,10251.0,-6828.0,3239.6,11973.0,-5694.0,3299.0,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-20,既設 PV パネル 410W,11973.0,-6828.0,3239.6,13695.0,-5694.0,3299.0,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-21,既設 PV パネル 410W,5085.0,-5694.0,3299.0,6807.0,-4560.0,3358.4,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-22,既設 PV パネル 410W,6807.0,-5694.0,3299.0,8529.0,-4560.0,3358.4,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-23,既設 PV パネル 410W,8529.0,-5694.0,3299.0,10251.0,-4560.0,3358.4,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-24,既設 PV パネル 410W,10251.0,-5694.0,3299.0,11973.0,-4560.0,3358.4,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,E-25,既設 PV パネル 410W,11973.0,-5694.0,3299.0,13695.0,-4560.0,3358.4,"1,722×1,134 横置き 5×5",spec.yaml: exterior.carport.modules・src/pv_walkway_v80.py: graph_plan の配置式,はい,pv,
+カーポート,X-1,既存の柱 □200（仮定）,4990.0,-10445.0,450.0,5190.0,-10245.0,2955.2,4 隅,src/model3d.py: 406〜412 行（既存カーポートの柱）,はい,post,仮定 V2（本番データに無い。U4）
+カーポート,X-2,既存の柱 □200（仮定）,13590.0,-10445.0,450.0,13790.0,-10245.0,2955.2,4 隅,src/model3d.py: 406〜412 行（既存カーポートの柱）,はい,post,仮定 V2（本番データに無い。U4）
+カーポート,X-3,既存の柱 □200（仮定）,4990.0,-4545.0,450.0,5190.0,-4345.0,3264.4,4 隅,src/model3d.py: 406〜412 行（既存カーポートの柱）,はい,post,仮定 V2（本番データに無い。U4）
+カーポート,X-4,既存の柱 □200（仮定）,13590.0,-4545.0,450.0,13790.0,-4345.0,3264.4,4 隅,src/model3d.py: 406〜412 行（既存カーポートの柱）,はい,post,仮定 V2（本番データに無い。U4）
+C5b,BN,追加屋根 BN,145.0,-5595.0,3204.2,4990.0,-4345.0,3269.7,6.05625m²・z(南端) 3204.2,docs/pv_plan/v82_elements.csv: 屋根矩形 BN,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,BW,追加屋根 BW,145.0,-10745.0,2934.3,1890.0,-5595.0,3204.2,8.98675m²・z(南端) 2934.3,docs/pv_plan/v82_elements.csv: 屋根矩形 BW,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,BS,追加屋根 BS,1890.0,-10745.0,2934.3,4990.0,-10295.0,2957.9,1.39500m²・z(南端) 2934.3,docs/pv_plan/v82_elements.csv: 屋根矩形 BS,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,SS,追加屋根 SS,4990.0,-10745.0,2934.3,13790.0,-10445.0,2950.0,2.64000m²・z(南端) 2934.3,docs/pv_plan/v82_elements.csv: 屋根矩形 SS,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,S1,追加屋根 S1,4990.0,-4345.0,3269.7,7990.0,-2245.0,3379.7,6.30000m²・z(南端) 3269.7,docs/pv_plan/v82_elements.csv: 屋根矩形 S1,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,S2,追加屋根 S2,145.0,-4345.0,3269.7,4990.0,-3145.0,3332.6,5.81400m²・z(南端) 3269.7,docs/pv_plan/v82_elements.csv: 屋根矩形 S2,はい,poly,照合先 spec.pv_plan_v82.area_rects
+C5b,HOLE,"穴（OB-1 の周り 1,000。屋根なし）",1890.0,-10295.0,450.0,4990.0,-5595.0,450.0,14.57m²,docs/pv_plan/v82_elements.csv: 穴 HOLE,はい,,屋根を描かない。照合先 spec.pv_plan_v82.hole
+C5b,BN-1,増設 PV パネル 410W,835.5,-5537.0,3307.2,2557.5,-4403.0,3366.6,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BN-1,はい,pv_add,
+C5b,BN-2,増設 PV パネル 410W,2577.5,-5537.0,3307.2,4299.5,-4403.0,3366.6,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BN-2,はい,pv_add,
+C5b,BW-1,増設 PV パネル 410W,156.5,-10468.0,3048.8,1878.5,-9334.0,3108.2,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BW-1,はい,pv_add,
+C5b,BW-2,増設 PV パネル 410W,156.5,-9314.0,3109.3,1878.5,-8180.0,3168.7,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BW-2,はい,pv_add,
+C5b,BW-3,増設 PV パネル 410W,156.5,-8160.0,3169.8,1878.5,-7026.0,3229.2,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BW-3,はい,pv_add,
+C5b,BW-4,増設 PV パネル 410W,156.5,-7006.0,3230.2,1878.5,-5872.0,3289.7,1.9527m²,docs/pv_plan/v82_elements.csv: パネル BW-4,はい,pv_add,
+C5b,S1-1,増設 PV パネル 410W,5356.0,-4156.0,3379.6,6490.0,-2434.0,3469.8,1.9527m²,docs/pv_plan/v82_elements.csv: パネル S1-1,はい,pv_add,
+C5b,S1-2,増設 PV パネル 410W,6490.0,-4156.0,3379.6,7624.0,-2434.0,3469.8,1.9527m²,docs/pv_plan/v82_elements.csv: パネル S1-2,はい,pv_add,
+C5b,S2-1,増設 PV パネル 410W,845.5,-4312.0,3371.4,2567.5,-3178.0,3430.8,1.9527m²,docs/pv_plan/v82_elements.csv: パネル S2-1,はい,pv_add,
+C5b,S2-2,増設 PV パネル 410W,2567.5,-4312.0,3371.4,4289.5,-3178.0,3430.8,1.9527m²,docs/pv_plan/v82_elements.csv: パネル S2-2,はい,pv_add,
+C5b,W-1,新設の柱 □125（仮定 V8）,-17.5,-10462.5,450.0,107.5,-10337.5,2952.4,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-2,新設の柱 □125（仮定 V8）,-17.5,-7462.5,450.0,107.5,-7337.5,3109.6,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-3,新設の柱 □125（仮定 V8）,-17.5,-4462.5,450.0,107.5,-4337.5,3266.8,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-4,新設の柱 □125（仮定 V8）,1782.5,-10507.5,450.0,1907.5,-10382.5,2950.0,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-5,新設の柱 □125（仮定 V8）,1782.5,-7462.5,450.0,1907.5,-7337.5,3109.6,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-6,新設の柱 □125（仮定 V8）,1782.5,-4507.5,450.0,1907.5,-4382.5,3264.4,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-7,新設の柱 □125（仮定 V8）,3337.5,-10507.5,450.0,3462.5,-10382.5,2950.0,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-8,新設の柱 □125（仮定 V8）,3337.5,-4507.5,450.0,3462.5,-4382.5,3264.4,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-9,新設の柱 □125（仮定 V8）,5127.5,-10507.5,450.0,5252.5,-10382.5,2950.0,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,W-10,新設の柱 □125（仮定 V8）,5127.5,-4507.5,450.0,5252.5,-4382.5,3264.4,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,S1-11,新設の柱 □125（仮定 V8）,4937.5,-2407.5,450.0,5062.5,-2282.5,3374.5,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,S1-12,新設の柱 □125（仮定 V8）,7817.5,-2407.5,450.0,7942.5,-2282.5,3374.5,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,S2-13,新設の柱 □125（仮定 V8）,237.5,-3107.5,450.0,362.5,-2982.5,3337.8,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,S2-14,新設の柱 □125（仮定 V8）,2537.5,-3107.5,450.0,2662.5,-2982.5,3337.8,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+C5b,S2-15,新設の柱 □125（仮定 V8）,4837.5,-3107.5,450.0,4962.5,-2982.5,3337.8,,docs/pv_plan/v82_elements.csv: 柱・docs/pv_carport/v81_posts.csv: C5b,はい,post,照合先 v81_posts
+面積,A01,建物の建築面積,,,,,,,170.5655m²,src/house_legal.py: summary(h)['building_area'],いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A02,R0 既存カーポート,,,,,,,53.68m²,docs/pv_plan/v82_area.csv: R0,いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A03,追加屋根の計,,,,,,,31.192m²,docs/pv_plan/v82_area.csv: 追加の計,いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A04,建築面積 C0,,,,,,,224.2455m²,建物＋R0,いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A05,建築面積 C5b,,,,,,,255.4375m²,docs/pv_plan/v82_area.csv: 合計,いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A06,敷地,,,,,,,460.5201m²（S0 所在不定）,src/house_legal.py: summary(h)['site_area'],いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A07,建蔽率 C0,,,,,,,48.69%,建築面積 C0÷敷地,いいえ,,寸法・値のみ（描画する要素ではない）
+面積,A08,建蔽率 C5b,,,,,,,55.47%,docs/pv_plan/v82_area.csv: 建蔽率,いいえ,上限 60%,寸法・値のみ（描画する要素ではない）

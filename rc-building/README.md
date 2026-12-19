@@ -40,6 +40,8 @@
 
 **v8.7**（実データでモンテカルロを作り直して比較）: 米国株の 1871 年からの実データ（Shiller、PDDL）のヒストリカルとブロックブートストラップで MC を作り直し、現行の確率モデル MC と比べた試算（世界株は米国で代理）。実質の最長停滞は S&P500 で 12.8 年。現行 MC（μ4%）は最長停滞 13 年以上が 72%（実データは 16%）。B100 R3 の 50 年破綻率（生の値）は現行 2.23%・実績そのまま 0.003%・平均をそろえた形 3.45%で、参照 R（実績そのまま）に対して悲観、参照 A（平均をそろえた形）に対して楽観。finance は変更していない。`dist/render/render_log.json` に `stale_note_v87`。`python3 study/hist_mc_v87.py --write` で生成（v7.8〜v8.1 の `--write` は再実行しない）、`python3 -m pytest tests/test_v87.py -q` で試験。
 
+**v8.8**（簡易な 3D 風の図）: 現在の建物（本番 v6.9）と本計画 C5b の外構を、matplotlib の平行投影で描いた確認用の簡易図（CG ではない）6 枚（南東・北西・南面・配置全体の 4 ビューと、現状 C0 と本計画 C5b の比較 2 枚）。最高高さ GL+8,900、建蔽率は C0 48.69% → C5b 55.47%、PV 25 → 35 枚、柱 15 本（新設）。3D・CG・IFC は旧状態（v7.0）のまま再生成していない。finance は変更していない。`dist/render/render_log.json` に `stale_note_v88`。`python3 study/preview3d_v88.py --write` で生成（v7.8〜v8.1 の `--write` は再実行しない）、`python3 -m pytest tests/test_v88.py -q` で試験。
+
 
 
 
@@ -180,6 +182,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `docs/swr_discount_v85.md`・`docs/swr_discount/v85_*.csv`・`docs/swr_discount_v85_{rates,ruin}.png`（v8.5：取り崩し率 3% 未満の 50 年破綻率の割引。`src/swr_discount_v85.py`）
 - `docs/surplus_v86.md`・`docs/surplus/v86_*.csv`・`docs/surplus_v86_{paths,cases}.png`（v8.6：株式 100%・取り崩し率 1.5% の年ごとの余剰。`src/surplus_v86.py`）
 - `study/hist_mc_v87/hist_mc_v87.md`・`study/hist_mc_v87/v87_*.csv`・`study/hist_mc_v87/v87_{underwater,compare,stagnation}.png`・`data/hist_v87/`（v8.7：実データ MC の比較。`study/hist_mc_v87.py`）
+- `study/preview3d_v88/preview3d_v88.md`・`study/preview3d_v88/v88_*.png`（6 枚）・`study/preview3d_v88/v88_{sources,pixels,checks}.csv`（v8.8：簡易な 3D 風の図。`study/preview3d_v88.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -232,6 +235,8 @@ python3 src/surplus_v86.py --write          # v8.6 株式 100%・取り崩し率
 python3 -m pytest tests/test_v86.py -q           # v8.6 の試験
 python3 study/hist_mc_v87.py --write          # v8.7 実データで MC を作り直した比較（CSV 7 本・PNG 3 枚・md。決定的。v7.8〜v8.1 の --write は再実行しない）
 python3 -m pytest tests/test_v87.py -q           # v8.7 の試験
+python3 study/preview3d_v88.py --write        # v8.8 簡易な 3D 風の図（PNG 6 枚・CSV 3 本・md。決定的。v7.8〜v8.1 の --write は再実行しない）
+python3 -m pytest tests/test_v88.py -q           # v8.8 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

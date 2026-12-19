@@ -1818,3 +1818,31 @@ hist_mc_v87:
     headline: {metric: J1, config: B100, policy: R3, mu: 0.04}
   swr: {interps: [K0, K3], from: swr_discount_v85}
   layout: {code: study/hist_mc_v87.py, out: study/hist_mc_v87}   # 【仮定】L0
+preview3d_v88:
+  version: v8.8
+  status: 簡易図（CG ではない。matplotlib の平行投影と面の明暗のみ）。3D・CG・IFC は旧状態（v7.0）のまま。finance・既存 src は変更していない
+  cases: [C0, C5b]                # C0＝本番データ（既設 25 枚）、C5b＝v8.2 本計画（前提付き）
+  main_case: C5b                  # 単独 4 ビューのケース【仮定 V3】
+  sources:
+    plan_elements: docs/pv_plan/v82_elements.csv
+    plan_area: docs/pv_plan/v82_area.csv
+    posts_v81: docs/pv_carport/v81_posts.csv
+  views:                          # az（建物の北から時計回り）・el（仰角）、度
+    se: [135, 30]
+    nw: [315, 30]
+    south: [180, 5]
+    site: [160, 55]
+  compare: [se, site]
+  sun: [0.35, -0.55, 0.76]        # 太陽方向（建物座標、正規化して使う）
+  shade: {ambient: 0.55, diffuse: 0.45}
+  tile_mm: 700
+  figure: {single: [16, 10], compare: [18, 9], dpi: 100}
+  tilt_deg: 3
+  carport_h: 2500                 # 屋根下端 FGL+2,500（R0 の南端）
+  panel_offset: 100               # パネル面＝屋根下端＋100
+  panel_inset: 15
+  posts: {new_mm: 125, existing_mm: 200}   # 【仮定 V2・V8】
+  colors: {rc: "#A8A49B", rc_low: "#8E8A82", roof: "#7F95A8", glass: "#4E7FA6", door: "#73614D", canopy: "#B8892D", poly: "#9ECBF0", pv: "#1F3A5F", pv_add: "#2F2B70", post: "#3C3B37", ob1: "#5FB572", gate: "#D03030", fence: "#E3DCC6", ground: "#ECE9E2", pave: "#D2CEC6", approach: "#C9B79A", box: "#6E6A60"}
+  poly_alpha: 0.40
+  checks: {resid: 0.02, s_range: [0.50, 1.06], nonwhite: [0.15, 0.80], png_min_bytes: 30000, pv_ratio: [1.25, 1.60], probe_px: 7}
+  layout: {code: study/preview3d_v88.py, out: study/preview3d_v88}

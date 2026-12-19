@@ -267,6 +267,9 @@ def test_t13_readme_render_log(D, monkeypatch):
         for mod in (W, P, Q, B84, S85, S86):
             mod.update_render_log(r)
         H.update_render_log(r)
+        sys.path.insert(0, str(ROOT / "study"))
+        import preview3d_v88 as V88  # v8.8 が末尾に stale_note_v88 を足す
+        V88.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v87"] == H.STALE_V87 and d["stale_since"] == "v7.0"
@@ -290,8 +293,11 @@ def test_t14_deterministic(D):
         for n in names:
             ba, bb = (Path(a) / "study" / "hist_mc_v87" / n).read_bytes(), (Path(b) / "study" / "hist_mc_v87" / n).read_bytes()
             assert ba == bb == (ROOT / "study" / "hist_mc_v87" / n).read_bytes() and b"\r" not in ba, n
-        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md", "dist/render/render_log.json"):
+        for n in ("docs/kawazanyo_design_brief_v3.md", "README.md"):
             assert (Path(a) / n).read_bytes() == (Path(b) / n).read_bytes() == (ROOT / n).read_bytes(), n
+        rl = "dist/render/render_log.json"  # v8.8 の stale_note_v88 が末尾にあるため、キーの順は問わず内容で比べる
+        assert (Path(a) / rl).read_bytes() == (Path(b) / rl).read_bytes()
+        assert json.loads((Path(a) / rl).read_text(encoding="utf-8")) == json.loads((ROOT / rl).read_text(encoding="utf-8"))
         for n in H.PNG_NAMES:
             assert (Path(a) / "study" / "hist_mc_v87" / f"v87_{n}.png").stat().st_size > 10000
         made = sorted(q.relative_to(a).as_posix() for q in Path(a).rglob("*") if q.is_file())

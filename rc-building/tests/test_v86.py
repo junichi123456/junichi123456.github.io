@@ -261,6 +261,8 @@ def test_t13_readme_render_log(D):
         sys.path.insert(0, str(ROOT / "study"))
         import hist_mc_v87 as H87  # v8.7 が末尾に stale_note_v87 を足す
         H87.update_render_log(r)
+        import preview3d_v88 as V88  # v8.8 が末尾に stale_note_v88 を足す
+        V88.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v86"] == S.STALE_V86 and d["stale_since"] == "v7.0"
