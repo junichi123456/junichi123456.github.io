@@ -4999,3 +4999,29 @@ C0 → C5b: パネル 25 → 35 枚、カーポート屋根 53.68 → 84.872m²�
 ### 93.6 生成物・未確認
 
 `study/preview3d_v88.py`・`study/preview3d_v88/`（PNG 6 枚・CSV 3 本・md）・`spec.yaml` の `preview3d_v88`（追記のみ）・`tests/test_v88.py`・`dist/render/render_log.json` の `stale_note_v88`。配置が study/ なのは v8.6 の K16 を守るため。未確認: U4・U5・U6（カーポートの柱・構造・穴の縁）、U16（3D・CG・IFC の再生成。要判断）、U17（外装の実際の色の反映）。v7.8〜v8.1 の `--write` は再実行しない。
+
+## 94. 室内の簡易 3D 風図（v8.9）
+
+### 94.1 依頼と解釈
+
+施主の依頼: 「内装をお願いします」。成果物は室内の簡易 3D 風図（コーディネータ確認済み）。内装 CG（dist/render/interior）は bpy が無く再生成できず、カメラ座標も旧間取りのため、本番の間取り v6.9 を直接読んで描く確認用の簡易図で応える。
+
+### 94.2 描き方（カッタウェイ＋断面・平行投影・CG ではない）
+
+matplotlib の 2D ポリゴンで描く簡易図（CG ではない）。v8.8 と同じ平行投影・画家のアルゴリズム・固定の光による面の明暗。天井と手前の壁を省略するカッタウェイを主方式とし、水回りの内部の壁と階全体の 2 枚は FL+1,200 で切る断面（黒）を併用する。壁の配色は interior_shell.wall_plan、色は spec interior_palette、家具は furniture.meshes（本番 v6.9）を読む。
+
+### 94.3 図（11 枚）と対象室
+
+`study/interior_v89/v89_{ldk_ne,ldk_sw,gym_nw,gym_sw,theater_n,master_sw,wet_se,wet_sw,library_nw,floor1_se,floor2_se}.png`。対象 10 室: リビング・ダイニング 15.86m²・キッチン 20.02・ジム 27.63（直天井 CH 3,180）・主寝室 14.405・ランドリー 7.02・収納（脱衣）3.30・浴室 8.09・洗面・脱衣 6.39・図書室 18.85・シアター 22.47（CH 2,800）。窓 11 か所 Σ 19.135m²。
+
+### 94.4 寸法・色・家具の出典
+
+寸法は layout_v69.ROOMS（House.rooms）、床の高さは building.fl_1f・story_heights、壁の上端は interior_shell._wall_top（ジムのみ GL+4,680）。色は interior_palette・interior_color_plan（stainless だけ materials.stainless→colors）。家具は furniture.items（61 件）・meshes・kitchen_open.props・gym_layout.equipment。仮定の家具 F1（洗面の鏡）・F2（プロジェクター）は本番データに形が無い。
+
+### 94.5 機械検査と限界
+
+画像は目視せず、色グループの割合・既知の 3D 点の画素の色（プローブ 25 点）・投影した頂点の範囲・2 回の描画の一致で確認（K01〜K18 のうち 18 件が合格）。限界: 簡易図で寸法・納まりの根拠にしない。家具は仮置き。画家のアルゴリズムの近似で稀に前後が入れ替わる。照明・カーテン・植栽・影は描かない。
+
+### 94.6 生成物・未確認
+
+`study/interior_v89.py`・`study/interior_v89/`（PNG 11 枚・CSV 3 本・md）・`spec.yaml` の `interior_v89`（追記のみ）・`tests/test_v89.py`・`dist/render/render_log.json` の `stale_note_v89`。配置が study/ なのは v8.6・v8.8 の K16 を守るため。未確認: U18（内装の実際の色・材）、U19（内装 CG の再生成。要判断）、F1・F2（施主確認）。内装 CG・3D・IFC は旧状態（v7.0）のまま。v7.8〜v8.8 の `--write` は再実行しない。

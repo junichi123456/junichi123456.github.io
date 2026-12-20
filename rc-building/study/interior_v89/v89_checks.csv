@@ -1,0 +1,19 @@
+番号,項目,値,基準,判定
+K01,DEFAULTS ＝ spec.yaml の interior_v89,version v8.9,完全一致,合格
+K02,データの読み取り,items 61・meshes の ID 68（GYM01〜06・None を含む）・ジム機器 6 件一致 True・対象 10 室が一意 True・矩形一致 True,items 61・GYM 6・None・機器一致・10 室一意・矩形一致,合格
+K03,室の内法と面積,"10 室の W×D 一致・面積の照合値との差 最大 0.0050m²・シアター 22.4675（範囲 [22.19, 23.17]）",W×D 完全一致・差 ≤0.005（収納（脱衣）は 1e-9）・床の面の面積＝矩形,合格
+K04,床・天井高,"床 1F 1,500・2F 4,900、壁の上端: ldk_ne 4,300・ldk_sw 4,300・gym_nw 4,680・gym_sw 4,680・theater_n 7,700・master_sw 4,300・wet_se 4,300・wet_sw 4,300・library_nw 7,700","1F 室 1,500・2F 室 4,900・上端 ジム 4,680・他の 1F 4,300・2F 7,700",合格
+K05,開口,窓 11 か所・Σ 19.135m²・各ビューの窓の面積＝奥の辺の窓 True・扉の違反 0・ガラス戸の違反 0,11 か所・Σ 19.135（±1e-6）・面積一致・扉の面は正しい開口の内側,合格
+K06,家具・設備,"ID 集合の不一致 []・足跡の最大はみ出し 75mm・足跡の違反 []・高さの違反 []・F1・F2 一致 True・KB-W (True, True)","3.4 の集合一致・足跡 ±100mm・z は [FL, 壁の上端]・F1・F2 完全一致・KB-W は ldk_ne に無く ldk_sw に有る",合格
+K07,色の出典,面の key 63 種すべて colors にある・palette 一致・stainless #B8B8B4・仮定色は window・cut だけ・床と壁の色が interior_color_plan と一致,出典どおり,合格
+K08,配色の再現,対象 10 室 最大差 1.11e-16・全 39 室 最大差 0.0000,≤1e-06・≤0.002,合格
+K09,投影,11 視点の M は正規直交 True・ldk_ne 8.5560・gym_nw 7.5837・theater_n 5.8277,正規直交・det+1・床の投影幅 ±1e-9,合格
+K10,PNG の形式,11 枚とも 1600×1000・最小 102KB・軸の非白率 0.30〜0.38,"署名・1600×1000・>15,000 バイト・非白 0.15〜0.80・凡例 >0.02",合格
+K11,色グループの割合,下限の不足 0 件・未分類 最大 0.0229,min_ratio 全部・absent <0.0005・未分類 ≤0.05,合格
+K12,はみ出しなし,11 枚で範囲外の頂点 0,0,合格
+K13,プローブ IP01〜IP25,IP01○window・IP02○pale_wood・IP03○door・IP04○light・IP05○window・IP06○dark・IP07○light・IP08○gray_blue・IP09○light・IP10○dark・IP11○carpet・IP12○window・IP13○dark_blue・IP14○window・IP15○gray_blue・IP16○dark・IP17○door・IP18○light・IP19○window・IP20○pale_wood・IP21○gray_blue・IP22○pale_wood・IP23○dark・IP24○carpet・IP25○dark,25 点とも見えて期待どおり（置換は記録）,合格
+K14,文字,全図に「簡易図（CG ではない）」「旧状態（v7.0）」・室名・m²・CH・仮定 True,3.2・7 章の文字,合格
+K15,決定性,2 回の描画で 11 枚がバイト一致 True・CSV に CR なし True,一致・LF のみ,合格
+K16,書き出し先,18 件（study/interior_v89/ 15 件＋ブリーフ・README・render_log）,src/・docs/ 直下・dist/ に新規ファイルを作らない,合格
+K17,既存の不変,(a) 0 件・(b) 0 件・(c) 許可外 0 件,(a)(b)(c) とも 0 件,合格
+K18,finance,1cde4a835d8d…（26 ファイル）,SHA 一致・26 ファイル,合格

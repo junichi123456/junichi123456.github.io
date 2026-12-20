@@ -1,0 +1,205 @@
+区分,ID,要素,階,室,x0,y0,z0,x1,y1,z1,値・寸法,色キー,色（sRGB）,出典,描画,備考
+室,R01,リビング・ダイニング,1F,リビング・ダイニング,100.0,100.0,1500.0,5300.0,3150.0,4300.0,"5,200×3,050＝15.86m²（9.8 畳）・CH 2,800",floor_oak,#F7E4C4,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R02,キッチン,1F,キッチン,100.0,3150.0,1500.0,5300.0,7000.0,4300.0,"5,200×3,850＝20.02m²（12.4 畳）・CH 2,800",floor_oak,#F7E4C4,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R03,ジム,1F,ジム,8300.0,100.0,1500.0,12600.0,6525.0,4680.0,"4,300×6,425＝27.6275m²（17.1 畳）・CH 3,180（直天井）",floor_rubber,#9BA3A8,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R04,主寝室,1F,主寝室,8300.0,8850.0,1500.0,12600.0,12200.0,4300.0,"4,300×3,350＝14.405m²（8.9 畳）・CH 2,800",floor_oak,#F7E4C4,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R05,ランドリー,1F,ランドリー,100.0,7200.0,1500.0,5300.0,8550.0,4300.0,"5,200×1,350＝7.02m²（4.3 畳）・CH 2,800",floor_sheet,#CED9E2,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R06,収納（脱衣）,1F,収納（脱衣）,100.0,8650.0,1500.0,3400.0,9650.0,4300.0,"3,300×1,000＝3.3m²（2.0 畳）・CH 2,800",floor_oak,#F7E4C4,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R07,浴室,1F,浴室,100.0,9750.0,1500.0,3400.0,12200.0,4300.0,"3,300×2,450＝8.085m²（5.0 畳）・CH 2,800",floor_sheet,#CED9E2,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R08,洗面・脱衣,1F,洗面・脱衣,3500.0,8650.0,1500.0,5300.0,12200.0,4300.0,"1,800×3,550＝6.39m²（3.9 畳）・CH 2,800",floor_sheet,#CED9E2,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R09,図書室,2F,図書室,100.0,100.0,4900.0,5300.0,3725.0,7700.0,"5,200×3,625＝18.85m²（11.6 畳）・CH 2,800",floor_oak,#F7E4C4,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+室,R10,シアター,2F,シアター,8300.0,100.0,4900.0,12600.0,5325.0,7700.0,"4,300×5,225＝22.4675m²（13.9 畳）・CH 2,800",floor_carpet,#917440,src/layout_v69.py: ROOMS／src/interior_shell.py: cells・_wall_top,はい,
+壁,W001,"リビング・ダイニング x=5,300",1F,リビング・ダイニング,5300.0,100.0,1500.0,5300.0,3180.0,4300.0,light IV1 #F5F1E6／dark W3 #3E4C58・faces,wall_paint・wall_w3,#F5F1E6・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: ldk_sw
+壁,W002,リビング・ダイニング x=100,1F,リビング・ダイニング,100.0,100.0,1500.0,100.0,3180.0,4300.0,light IV1 #F5F1E6／dark W3 #3E4C58・faces,wall_paint・wall_w3,#F5F1E6・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: ldk_ne・floor1_se
+壁,W003,リビング・ダイニング y=100,1F,リビング・ダイニング,100.0,100.0,1500.0,5300.0,100.0,4300.0,light IV1 #F5F1E6／dark W3 #3E4C58・faces,wall_paint・wall_w3,#F5F1E6・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: ldk_ne
+壁,W004,キッチン x=100,1F,キッチン,100.0,3120.0,1500.0,100.0,7000.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: ldk_ne・floor1_se
+壁,W005,"キッチン x=5,300",1F,キッチン,5300.0,3120.0,1500.0,5300.0,7000.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: ldk_sw
+壁,W006,"キッチン y=7,000",1F,キッチン,100.0,7000.0,1500.0,5300.0,7000.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: ldk_sw・floor1_se
+壁,W007,"ジム x=8,300",1F,ジム,8300.0,100.0,1500.0,8300.0,6525.0,4680.0,light IV1 #F5F1E6／dark W5 #383B3D・wainscot,wall_paint・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: floor1_se
+壁,W008,ジム y=100,1F,ジム,8300.0,100.0,1500.0,12600.0,100.0,4680.0,light IV1 #F5F1E6／dark W5 #383B3D・wainscot,wall_paint・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: gym_nw
+壁,W009,"ジム x=12,600",1F,ジム,12600.0,100.0,1500.0,12600.0,6525.0,4680.0,light IV1 #F5F1E6／dark W5 #383B3D・wainscot,wall_paint・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: gym_nw・gym_sw
+壁,W010,"ジム y=6,525",1F,ジム,8300.0,6525.0,1500.0,12600.0,6525.0,4680.0,light IV1 #F5F1E6／dark W5 #383B3D・wainscot,wall_paint・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: gym_sw・floor1_se
+壁,W011,"主寝室 x=12,600",1F,主寝室,12600.0,8850.0,1500.0,12600.0,12200.0,4300.0,light IV2 #F3EEDD／dark W2 #212A31・faces,wall_iv2・wall_w2,#F3EEDD・#212A31,src/interior_shell.py: wall_plan,はい,奥: master_sw
+壁,W012,"主寝室 y=12,200",1F,主寝室,8300.0,12200.0,1500.0,12600.0,12200.0,4300.0,light IV2 #F3EEDD／dark W2 #212A31・faces,wall_iv2・wall_w2,#F3EEDD・#212A31,src/interior_shell.py: wall_plan,はい,奥: master_sw・floor1_se
+壁,W013,"主寝室 x=8,300",1F,主寝室,8300.0,8850.0,1500.0,8300.0,12200.0,4300.0,light IV2 #F3EEDD／dark W2 #212A31・faces,wall_iv2・wall_w2,#F3EEDD・#212A31,src/interior_shell.py: wall_plan,はい,奥: floor1_se
+壁,W014,"主寝室 y=8,850",1F,主寝室,8300.0,8850.0,1500.0,9850.0,8850.0,4300.0,light IV2 #F3EEDD／dark W2 #212A31・faces,wall_iv2・wall_w2,#F3EEDD・#212A31,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W015,"主寝室 y=8,850",1F,主寝室,9850.0,8850.0,1500.0,12600.0,8850.0,4300.0,light IV2 #F3EEDD／dark W2 #212A31・faces,wall_iv2・wall_w2,#F3EEDD・#212A31,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W016,ランドリー x=100,1F,ランドリー,100.0,7200.0,1500.0,100.0,8550.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・floor1_se
+壁,W017,"ランドリー y=7,200",1F,ランドリー,100.0,7200.0,1500.0,5300.0,7200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W018,"ランドリー x=5,300",1F,ランドリー,5300.0,7200.0,1500.0,5300.0,8550.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_sw
+壁,W019,"ランドリー y=8,550",1F,ランドリー,100.0,8550.0,1500.0,5300.0,8550.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・wet_sw・floor1_se
+壁,W020,収納（脱衣） x=100,1F,収納（脱衣）,100.0,8650.0,1500.0,100.0,9650.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: wet_se・floor1_se
+壁,W021,"収納（脱衣） y=8,650",1F,収納（脱衣）,100.0,8650.0,1500.0,3400.0,8650.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W022,"収納（脱衣） x=3,400",1F,収納（脱衣）,3400.0,8650.0,1500.0,3400.0,9650.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: wet_sw
+壁,W023,"収納（脱衣） y=9,650",1F,収納（脱衣）,100.0,9650.0,1500.0,3400.0,9650.0,4300.0,light IV1 #F5F1E6／dark W4 #43433F・faces,wall_paint・wall_w4,#F5F1E6・#43433F,src/interior_shell.py: wall_plan,はい,奥: wet_se・wet_sw・floor1_se
+壁,W024,浴室 x=100,1F,浴室,100.0,9750.0,1500.0,100.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・floor1_se
+壁,W025,"浴室 y=9,750",1F,浴室,100.0,9750.0,1500.0,3400.0,9750.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W026,"浴室 x=3,400",1F,浴室,3400.0,9750.0,1500.0,3400.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_sw
+壁,W027,"浴室 y=12,200",1F,浴室,100.0,12200.0,1500.0,3400.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・wet_sw・floor1_se
+壁,W028,"洗面・脱衣 x=5,300",1F,洗面・脱衣,5300.0,8650.0,1500.0,5300.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_sw
+壁,W029,"洗面・脱衣 y=12,200",1F,洗面・脱衣,3500.0,12200.0,1500.0,5300.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・wet_sw・floor1_se
+壁,W030,"洗面・脱衣 x=3,500",1F,洗面・脱衣,3500.0,8650.0,1500.0,3500.0,12200.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,はい,奥: wet_se・floor1_se
+壁,W031,"洗面・脱衣 y=8,650",1F,洗面・脱衣,3500.0,8650.0,1500.0,5300.0,8650.0,4300.0,light IV1 #F5F1E6／dark W5 #383B3D・faces,wet_panel・wall_w5,#F5F1E6・#383B3D,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+壁,W032,"図書室 x=5,300",2F,図書室,5300.0,100.0,4900.0,5300.0,3725.0,7700.0,light IV2 #F3EEDD／dark W3 #3E4C58・faces,wall_iv2・wall_w3,#F3EEDD・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: library_nw
+壁,W033,"図書室 y=3,725",2F,図書室,100.0,3725.0,4900.0,5300.0,3725.0,7700.0,light IV2 #F3EEDD／dark W3 #3E4C58・faces,wall_iv2・wall_w3,#F3EEDD・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: floor2_se
+壁,W034,図書室 x=100,2F,図書室,100.0,100.0,4900.0,100.0,3725.0,7700.0,light IV2 #F3EEDD／dark W3 #3E4C58・faces,wall_iv2・wall_w3,#F3EEDD・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: floor2_se
+壁,W035,図書室 y=100,2F,図書室,100.0,100.0,4900.0,5300.0,100.0,7700.0,light IV2 #F3EEDD／dark W3 #3E4C58・faces,wall_iv2・wall_w3,#F3EEDD・#3E4C58,src/interior_shell.py: wall_plan,はい,奥: library_nw
+壁,W036,"シアター y=5,325",2F,シアター,8300.0,5325.0,4900.0,12600.0,5325.0,7700.0,light IV2 #F3EEDD／dark W1 #080C0F・faces,wall_iv2・wall_w1,#F3EEDD・#080C0F,src/interior_shell.py: wall_plan,はい,奥: floor2_se
+壁,W037,"シアター x=8,300",2F,シアター,8300.0,100.0,4900.0,8300.0,5325.0,7700.0,light IV2 #F3EEDD／dark W1 #080C0F・faces,wall_iv2・wall_w1,#F3EEDD・#080C0F,src/interior_shell.py: wall_plan,はい,奥: theater_n・floor2_se
+壁,W038,シアター y=100,2F,シアター,8300.0,100.0,4900.0,12600.0,100.0,7700.0,light IV2 #F3EEDD／dark W1 #080C0F・faces,wall_iv2・wall_w1,#F3EEDD・#080C0F,src/interior_shell.py: wall_plan,はい,奥: theater_n
+壁,W039,"シアター x=12,600",2F,シアター,12600.0,100.0,4900.0,12600.0,5325.0,7700.0,light IV2 #F3EEDD／dark W1 #080C0F・faces,wall_iv2・wall_w1,#F3EEDD・#080C0F,src/interior_shell.py: wall_plan,いいえ（手前の壁・V2）,
+窓,A01,AW-LS,1F,リビング・ダイニング,,,,,,,"1,800×2,000・u 900〜2,700・z GL+2,200〜4,200（S 面）・3.600m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A02,AW-LW,1F,リビング・ダイニング,,,,,,,"2,100×2,000・u 900〜3,000・z GL+2,200〜4,200（W 面）・4.200m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A03,AW-7,1F,キッチン,,,,,,,"1,500×1,000・u 4,325〜5,825・z GL+2,600〜3,600（W 面）・1.500m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A04,AW-13,1F,ジム,,,,,,,"1,500×650・u 9,950〜11,450・z GL+3,500〜4,150（S 面）・0.975m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A05,AW-11,1F,ジム,,,,,,,"2,200×650・u 2,212〜4,412・z GL+3,500〜4,150（E 面）・1.430m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A06,AW-15,1F,ジム,,,,,,,"1,400×650・u 4,975〜6,375・z GL+3,500〜4,150（E 面）・0.910m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A07,AW-14,1F,ランドリー,,,,,,,"900×800・u 7,425〜8,325・z GL+3,000〜3,800（W 面）・0.720m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A08,AW-16,1F,浴室,,,,,,,"1,200×800・u 1,150〜2,350・z GL+3,000〜3,800（N 面）・0.960m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A09,AW-1,1F,主寝室,,,,,,,"1,600×1,100・u 10,550〜12,150・z GL+2,300〜3,400（N 面）・1.760m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A10,AW-2,2F,図書室,,,,,,,"1,600×1,100・u 500〜2,100・z GL+5,700〜6,800（S 面）・1.760m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+窓,A11,AW-12,2F,図書室,,,,,,,"1,200×1,100・u 3,350〜4,550・z GL+5,700〜6,800（S 面）・1.320m²",window,#8FB8D8,src/layout_v69.py: WINDOWS（House.walls の openings）,はい,ガラス面を仮の空色で塗る（V5）。サッシ・ZIP スクリーンは描かない
+扉,D001,GD-1,1F,リビング・ダイニング,5300.0,2250.0,1500.0,5300.0,3180.0,3700.0,"930×2,200・sliding・ガラス上吊り引戸（合わせ強化）",glass_door,#EBF2F0,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: ldk_sw
+扉,D002,GD-1,1F,キッチン,5300.0,3120.0,1500.0,5300.0,3450.0,3700.0,"330×2,200・sliding・ガラス上吊り引戸（合わせ強化）",glass_door,#EBF2F0,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: ldk_sw
+扉,D003,WD-2,1F,キッチン,4300.0,7000.0,1500.0,5200.0,7000.0,3500.0,"900×2,000・sliding・木製引戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: ldk_sw・floor1_se
+扉,D004,SSD-1,1F,ジム,8300.0,2700.0,1500.0,8300.0,3900.0,3800.0,"1,200×2,300・swing・遮音ドア（Ts-45・搬入兼用）",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: floor1_se
+扉,D005,WD-3,1F,主寝室,8600.0,8850.0,1500.0,9400.0,8850.0,3500.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（手前の壁・V2）,
+扉,D006,WD-2,1F,ランドリー,4300.0,7200.0,1500.0,5200.0,7200.0,3500.0,"900×2,000・sliding・木製引戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（手前の壁・V2）,
+扉,D007,WD-2,1F,ランドリー,5300.0,7300.0,1500.0,5300.0,8200.0,3500.0,"900×2,000・sliding・木製引戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: wet_sw
+扉,D008,WD-3,1F,ランドリー,1200.0,8550.0,1500.0,2000.0,8550.0,3500.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: wet_se・wet_sw・floor1_se
+扉,D009,WD-4,1F,ランドリー,4200.0,8550.0,1500.0,5000.0,8550.0,3500.0,"800×2,000・sliding・木製引戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: wet_se・wet_sw・floor1_se
+扉,D010,WD-3,1F,収納（脱衣）,1200.0,8650.0,1500.0,2000.0,8650.0,3500.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（手前の壁・V2）,
+扉,D011,WD-3,1F,浴室,3400.0,10300.0,1500.0,3400.0,11100.0,3500.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: wet_sw
+扉,D012,WD-3,1F,洗面・脱衣,3500.0,10300.0,1500.0,3500.0,11100.0,3500.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: wet_se・floor1_se
+扉,D013,WD-4,1F,洗面・脱衣,4200.0,8650.0,1500.0,5000.0,8650.0,3500.0,"800×2,000・sliding・木製引戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（手前の壁・V2）,
+扉,D014,WD-3,2F,図書室,1200.0,3725.0,4900.0,2000.0,3725.0,6900.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: floor2_se
+扉,D015,WD-3,2F,図書室,3400.0,3725.0,4900.0,4200.0,3725.0,6900.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: floor2_se
+扉,D016,SSD-4,2F,シアター,8600.0,5325.0,4900.0,9600.0,5325.0,6900.0,"1,000×2,000・swing・遮音ドア（Ts-50・シアター側へ）",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: floor2_se
+扉,D017,WD-3,2F,シアター,11300.0,5325.0,4900.0,12100.0,5325.0,6900.0,"800×2,000・swing・木製片開き戸",door_oak,#C8B394,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,はい,奥: floor2_se
+扉,D018,開口,1F,廊下（中央）,7000.0,7000.0,1500.0,8100.0,7000.0,3700.0,"1,100×2,200・opening・開口（廊下（中央）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D019,開口,1F,廊下（北）,7000.0,7200.0,1500.0,8100.0,7200.0,3700.0,"1,100×2,200・opening・開口（廊下（中央）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D020,開口,1F,廊下（北）,8100.0,7200.0,1500.0,8100.0,8200.0,3700.0,"1,000×2,200・opening・開口（廊下（北）↔廊下（東））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D021,開口,1F,廊下（東）,8300.0,7200.0,1500.0,8300.0,8200.0,3700.0,"1,000×2,200・opening・開口（廊下（北）↔廊下（東））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D022,開口,2F,廊下（西）,5300.0,3825.0,4900.0,5300.0,4825.0,7100.0,"1,000×2,200・opening・開口（廊下（西）↔ホール（2F））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D023,開口,2F,廊下（北西）,5300.0,7200.0,4900.0,5300.0,8200.0,7100.0,"1,000×2,200・opening・開口（廊下（北西）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D024,開口,2F,ホール（2F）,7050.0,4825.0,4900.0,8050.0,4825.0,7100.0,"1,000×2,200・opening・開口（ホール（2F）↔廊下（中央））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D025,開口,2F,ホール（2F）,5500.0,3825.0,4900.0,5500.0,4825.0,7100.0,"1,000×2,200・opening・開口（廊下（西）↔ホール（2F））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D026,開口,2F,廊下（中央）,7050.0,5025.0,4900.0,8050.0,5025.0,7100.0,"1,000×2,200・opening・開口（ホール（2F）↔廊下（中央））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D027,開口,2F,廊下（中央）,7050.0,7000.0,4900.0,8050.0,7000.0,7100.0,"1,000×2,200・opening・開口（廊下（中央）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D028,開口,2F,廊下（北）,5500.0,7200.0,4900.0,5500.0,8200.0,7100.0,"1,000×2,200・opening・開口（廊下（北西）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D029,開口,2F,廊下（北）,7050.0,7200.0,4900.0,8050.0,7200.0,7100.0,"1,000×2,200・opening・開口（廊下（中央）↔廊下（北））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D030,開口,2F,廊下（北）,8100.0,7200.0,4900.0,8100.0,8200.0,7100.0,"1,000×2,200・opening・開口（廊下（北）↔廊下（東））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+扉,D031,開口,2F,廊下（東）,8300.0,7200.0,4900.0,8300.0,8200.0,7100.0,"1,000×2,200・opening・開口（廊下（北）↔廊下（東））",,,src/layout_v69.py: WINDOWS・OPENINGS（House.walls の openings）,いいえ（扉なし）,対象 10 室の外（階全体の図の壁にある。面を作らない）
+家具,L-T1,マテリア ダイニングテーブル OSB 170cm ロの字脚 ブラック(スチール),1F,リビング・ダイニング,1900.0,1475.0,1500.0,3600.0,2325.0,2220.0,"W1,700×D850×H720",glide・osb・stainless・steel_black,#2A2A2A・#C9A878・#B8B8B4・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,L-C1,ペッパー スクールチェア チャコールブラウン,1F,リビング・ダイニング,3690.0,1660.0,1500.0,4110.0,2140.0,2280.0,W420×D480×H780,chair_frame・chair_wood・glide,#2B2622・#4A3F38・#2A2A2A,src/furniture.py: items・meshes,はい,
+家具,L-S1,サイドボード,1F,リビング・ダイニング,4850.0,350.0,1500.0,5300.0,2150.0,2200.0,"W450×D1,800×H700",case_ash・joint・plinth,#DCCFB9・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,L-K1,リビング収納,1F,キッチン,100.0,3150.0,1500.0,550.0,4050.0,4300.0,"W450×D900×H2,800",case_ash・joint・plinth,#DCCFB9・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,LDK-C1,窓辺の造作収納 南,1F,リビング・ダイニング,100.0,100.0,1500.0,3000.0,700.0,2200.0,"W2,900×D600×H700",joint・sill_oak・sill_panel,#8A7F70・#B89670・#383B3D,src/furniture.py: items・meshes,はい,
+家具,LDK-C2,窓辺の造作収納 西,1F,リビング・ダイニング,100.0,700.0,1500.0,700.0,3150.0,2200.0,"W600×D2,450×H700",joint・sill_oak・sill_panel,#8A7F70・#B89670・#383B3D,src/furniture.py: items・meshes,はい,
+家具,L-A1,アートパネル,1F,リビング・ダイニング,5270.0,500.0,2200.0,5300.0,1400.0,2840.0,W30×D900×H640,art・art_bg・art_olive,#B8892D・#E7E0D2・#4F5B2A,src/furniture.py: items・meshes,はい,
+家具,K-I1,"アイランドキッチン W2,400",1F,キッチン,1300.0,4150.0,1500.0,3700.0,5150.0,2400.0,"W2,400×D1,000×H900",countertop・ih_glass・joint・olive_case・plinth・stainless,#ECE7DD・#16171A・#8A7F70・#5E6A3C・#6E665A・#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,KB-P,トール収納,1F,キッチン,100.0,6350.0,1500.0,700.0,7000.0,4300.0,"W600×D650×H2,800",case_ash・joint・plinth,#DCCFB9・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,KB-F,冷蔵庫＋上部ふさぎ板,1F,キッチン,700.0,6300.0,1500.0,1600.0,6950.0,4300.0,"W900×D650×H2,800",joint・stainless,#8A7F70・#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,KB-W,背面のふかし壁,1F,キッチン,700.0,6950.0,1500.0,4200.0,7000.0,4300.0,"W3,500×D50×H2,800",stainless・wall_paint,#B8B8B4・#F5F1E6,src/furniture.py: items・meshes,はい,
+家具,KB-C,背面カウンター,1F,キッチン,1600.0,6350.0,1500.0,4200.0,6950.0,2400.0,"W2,600×D600×H900",stainless,#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,KB-R,壁付けレール φ12,1F,キッチン,1800.0,6900.0,2800.0,4000.0,6950.0,2812.0,"W2,200×D50×H12",stainless,#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,KB-N,施錠式ナイフケース W450×H300×D80,1F,キッチン,1900.0,6870.0,2750.0,2350.0,6950.0,3050.0,W450×D80×H300,glass_clear・stainless・steel_black,#F2F5F4・#B8B8B4・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,KB-S,吊り棚 1 段,1F,キッチン,2600.0,6650.0,3038.0,4000.0,6950.0,3110.0,"W1,400×D300×H72",stainless,#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,J-M1,鏡,1F,ジム,8400.0,6465.0,1800.0,11200.0,6525.0,3800.0,"W2,800×D60×H2,000",mirror・steel_black,#E8ECEC・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,J-K1,測定コーナーのカウンター,1F,ジム,12225.0,4600.0,1500.0,12600.0,5400.0,2400.0,W375×D800×H900,case_ash・countertop・joint・plinth,#DCCFB9・#ECE7DD・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,W1-C,"洗面カウンター W1,800",1F,洗面・脱衣,4750.0,9250.0,1500.0,5300.0,11050.0,2350.0,"W550×D1,800×H850",solid_surface・stainless,#EEEAE2・#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,B1-U,ユニットバスの浴槽,1F,浴室,900.0,11400.0,1500.0,2700.0,12200.0,2050.0,"W1,800×D800×H550",tub,#F1EFEA,src/furniture.py: items・meshes,はい,
+家具,R-WD,ドラム式洗濯乾燥機 ×2,1F,ランドリー,100.0,7200.0,1500.0,820.0,8550.0,2560.0,"W720×D1,350×H1,060",appliance_white・glass_dark・steel_black,#EDEDEA・#1A1C1F・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,R-SK,作業カウンター＋スロップシンク,1F,ランドリー,2300.0,7200.0,1500.0,3500.0,7650.0,2400.0,"W1,200×D450×H900",case_ash・countertop・joint・plinth,#DCCFB9・#ECE7DD・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,R-DK,掃除ロボットのドック,1F,ランドリー,3500.0,7200.0,1500.0,3950.0,7650.0,2100.0,W450×D450×H600,appliance_white・steel_black,#EDEDEA・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,R-HP,物干しパイプ,1F,ランドリー,1000.0,7600.0,3850.0,4200.0,8200.0,3880.0,"W3,200×D600×H30",stainless,#B8B8B4,src/furniture.py: items・meshes,はい,
+家具,1MB-B1,ベッド セミダブル 1400×2000,1F,主寝室,11200.0,10200.0,1500.0,12600.0,12200.0,2020.0,"W1,400×D2,000×H520",case_oak・duvet・mattress・pillow・throw,#C2A07A・#E7E0D2・#F2EFE8・#F4F1EA・#B8892D,src/furniture.py: items・meshes,はい,
+家具,1MB-N1,ナイトテーブル,1F,主寝室,10750.0,11750.0,1500.0,11200.0,12200.0,1950.0,W450×D450×H450,case_ash・plinth,#DCCFB9・#6E665A,src/furniture.py: items・meshes,はい,
+家具,1MB-C1,チェスト,1F,主寝室,10000.0,8850.0,1500.0,10800.0,9300.0,2200.0,W800×D450×H700,case_ash・joint・plinth,#DCCFB9・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,1MB-W1,ワードローブ,1F,主寝室,8300.0,10000.0,1500.0,8900.0,11800.0,3500.0,"W600×D1,800×H2,000",case_ash・joint・plinth,#DCCFB9・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,TH-S,スクリーン 120型,2F,シアター,9122.0,100.0,5600.0,11778.0,200.0,7300.0,"W2,656×D100×H1,700",screen・steel_black,#F4F4F2・#1F1E1C,src/furniture.py: items・meshes,はい,
+家具,TH-A,AV ボード,2F,シアター,8950.0,100.0,4900.0,11950.0,550.0,5350.0,"W3,000×D450×H450",joint・plinth・theater_case,#8A7F70・#6E665A・#4E4A44,src/furniture.py: items・meshes,はい,
+家具,TH-F,箱型ソファ 4人掛け 前列,2F,シアター,8850.0,2250.0,4900.0,12050.0,3150.0,5680.0,"W3,200×D900×H780",cushion・plinth・sofa_olive・throw,#C29A3E・#6E665A・#56603A・#B8892D,src/furniture.py: items・meshes,はい,
+家具,TH-F2,箱型ソファ 4人掛け 後列,2F,シアター,8850.0,3400.0,4900.0,12050.0,4350.0,5680.0,"W3,200×D950×H780",cushion・plinth・sofa_olive・throw,#C29A3E・#6E665A・#56603A・#B8892D,src/furniture.py: items・meshes,はい,
+家具,LB-S1,本棚,2F,図書室,4950.0,100.0,4900.0,5300.0,3725.0,7700.0,"W350×D3,625×H2,800",book_a・book_b・book_c・book_d・book_e・case_oak・plinth,#E3D9C3・#4F5B2A・#B8892D・#8C3B2E・#3E4A5A・#C2A07A・#6E665A,src/furniture.py: items・meshes,はい,
+家具,LB-S3,本棚,2F,図書室,100.0,1700.0,4900.0,450.0,2900.0,7700.0,"W350×D1,200×H2,800",book_a・book_b・book_c・book_d・book_e・case_oak・plinth,#E3D9C3・#4F5B2A・#B8892D・#8C3B2E・#3E4A5A・#C2A07A・#6E665A,src/furniture.py: items・meshes,はい,
+家具,LB-B1,窓下の造作ベンチ,2F,図書室,600.0,100.0,4900.0,1800.0,550.0,5320.0,"W1,200×D450×H420",case_oak・cushion・joint・plinth,#C2A07A・#C29A3E・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,LB-T1,閲覧台,2F,図書室,900.0,1500.0,4900.0,1700.0,2100.0,5850.0,W800×D600×H950,case_oak・joint・plinth,#C2A07A・#8A7F70・#6E665A,src/furniture.py: items・meshes,はい,
+家具,KO-PROPS,台所小物（キッチンの露出する小物）,1F,キッチン,,,,,,,kitchen_open.props,appliance_white・case_oak・ceramic・glass_clear・glass_dark・stainless・steel_black,#EDEDEA・#C2A07A・#F5F4F0・#F2F5F4・#1A1C1F・#B8B8B4・#1F1E1C,src/kitchen_open.py: props,はい,
+家具,GYM01,パワーラック＋デッドリフト台,1F,ジム,8300.0,3900.0,1500.0,10250.0,6200.0,3800.0,"H2,300",gym_frame・gym_pad・steel_black,#7D828A・#56603A・#1F1E1C,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+家具,GYM02,トレッドミル,1F,ジム,9900.0,100.0,1500.0,10800.0,2200.0,3000.0,"H1,500",gym_frame・steel_black,#7D828A・#1F1E1C,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+家具,GYM03,ラットプル・ロー,1F,ジム,8300.0,100.0,1500.0,9050.0,1900.0,3700.0,"H2,200",gym_frame・gym_pad・steel_black,#7D828A・#56603A・#1F1E1C,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+家具,GYM04,ダンベルラック,1F,ジム,11300.0,4525.0,1500.0,11900.0,6525.0,2500.0,"H1,000",gym_frame・steel_black,#7D828A・#1F1E1C,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+家具,GYM05,ストレッチマット,1F,ジム,11600.0,100.0,1500.0,12400.0,1600.0,1520.0,H20,gym_pad,#56603A,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+家具,GYM06,ベンチ,1F,ジム,11600.0,2400.0,1500.0,12200.0,3700.0,2000.0,H500,gym_frame・gym_pad,#7D828A・#56603A,spec.yaml: gym_layout.equipment（src/furniture_shapes.py: gym_equipment）,はい,
+仮定,F1,洗面の鏡（突っ張り枠・天井まで）,1F,洗面・脱衣,5270.0,9250.0,2500.0,5300.0,11050.0,4300.0,"30×1,800×1,800",mirror,#E8ECEC,spec.yaml: interior_v89.assumed_items,はい,【仮定】本番データに形が無い（md 2 章）
+仮定,F2,シアターのプロジェクター（天吊り）,2F,シアター,10225.0,4475.0,7250.0,10675.0,4925.0,7430.0,450×450×180,steel_black,#1F1E1C,spec.yaml: interior_v89.assumed_items,はい,【仮定】本番データに形が無い（md 2 章）
+仮定,V5,窓のガラス面の色（仮の空色）,,,,,,,,,,window,#8FB8D8,spec.yaml: interior_v89.colors_assumed,はい,【仮定】V5
+仮定,V10,断面（切断面）の色,,,,,,,,,,cut,#2B2B2B,spec.yaml: interior_v89.colors_assumed,はい,【仮定】V10
+色,K01,appliance_white,,,,,,,,,,appliance_white,#EDEDEA,spec.yaml: interior_palette.appliance_white,はい,
+色,K02,art,,,,,,,,,,art,#B8892D,spec.yaml: interior_palette.art,はい,
+色,K03,art_bg,,,,,,,,,,art_bg,#E7E0D2,spec.yaml: interior_palette.art_bg,はい,
+色,K04,art_olive,,,,,,,,,,art_olive,#4F5B2A,spec.yaml: interior_palette.art_olive,はい,
+色,K05,book_a,,,,,,,,,,book_a,#E3D9C3,spec.yaml: interior_palette.book_a,はい,
+色,K06,book_b,,,,,,,,,,book_b,#4F5B2A,spec.yaml: interior_palette.book_b,はい,
+色,K07,book_c,,,,,,,,,,book_c,#B8892D,spec.yaml: interior_palette.book_c,はい,
+色,K08,book_d,,,,,,,,,,book_d,#8C3B2E,spec.yaml: interior_palette.book_d,はい,
+色,K09,book_e,,,,,,,,,,book_e,#3E4A5A,spec.yaml: interior_palette.book_e,はい,
+色,K10,case_ash,,,,,,,,,,case_ash,#DCCFB9,spec.yaml: interior_palette.case_ash,はい,
+色,K11,case_oak,,,,,,,,,,case_oak,#C2A07A,spec.yaml: interior_palette.case_oak,はい,
+色,K12,ceramic,,,,,,,,,,ceramic,#F5F4F0,spec.yaml: interior_palette.ceramic,はい,
+色,K13,chair_frame,,,,,,,,,,chair_frame,#2B2622,spec.yaml: interior_palette.chair_frame,はい,
+色,K14,chair_wood,,,,,,,,,,chair_wood,#4A3F38,spec.yaml: interior_palette.chair_wood,はい,
+色,K15,countertop,,,,,,,,,,countertop,#ECE7DD,spec.yaml: interior_palette.countertop,はい,
+色,K16,cushion,,,,,,,,,,cushion,#C29A3E,spec.yaml: interior_palette.cushion,はい,
+色,K17,cut,,,,,,,,,,cut,#2B2B2B,spec.yaml: interior_v89.colors_assumed,はい,
+色,K18,door_oak,,,,,,,,,,door_oak,#C8B394,spec.yaml: interior_palette.door_oak,はい,
+色,K19,duvet,,,,,,,,,,duvet,#E7E0D2,spec.yaml: interior_palette.duvet,はい,
+色,K20,floor_carpet,,,,,,,,,,floor_carpet,#917440,spec.yaml: interior_palette.floor_carpet,はい,
+色,K21,floor_machine,,,,,,,,,,floor_machine,#C2C9CC,spec.yaml: interior_palette.floor_machine,はい,
+色,K22,floor_oak,,,,,,,,,,floor_oak,#F7E4C4,spec.yaml: interior_palette.floor_oak,はい,
+色,K23,floor_rubber,,,,,,,,,,floor_rubber,#9BA3A8,spec.yaml: interior_palette.floor_rubber,はい,
+色,K24,floor_sheet,,,,,,,,,,floor_sheet,#CED9E2,spec.yaml: interior_palette.floor_sheet,はい,
+色,K25,floor_tile_genkan,,,,,,,,,,floor_tile_genkan,#9BA3A8,spec.yaml: interior_palette.floor_tile_genkan,はい,
+色,K26,glass_clear,,,,,,,,,,glass_clear,#F2F5F4,spec.yaml: interior_palette.glass_clear,はい,
+色,K27,glass_dark,,,,,,,,,,glass_dark,#1A1C1F,spec.yaml: interior_palette.glass_dark,はい,
+色,K28,glass_door,,,,,,,,,,glass_door,#EBF2F0,spec.yaml: interior_palette.glass_door,はい,
+色,K29,glide,,,,,,,,,,glide,#2A2A2A,spec.yaml: interior_palette.glide,はい,
+色,K30,gym_frame,,,,,,,,,,gym_frame,#7D828A,spec.yaml: interior_palette.gym_frame,はい,
+色,K31,gym_pad,,,,,,,,,,gym_pad,#56603A,spec.yaml: interior_palette.gym_pad,はい,
+色,K32,ih_glass,,,,,,,,,,ih_glass,#16171A,spec.yaml: interior_palette.ih_glass,はい,
+色,K33,joint,,,,,,,,,,joint,#8A7F70,spec.yaml: interior_palette.joint,はい,
+色,K34,machine,,,,,,,,,,machine,#C9C8C2,spec.yaml: interior_palette.machine,はい,
+色,K35,mattress,,,,,,,,,,mattress,#F2EFE8,spec.yaml: interior_palette.mattress,はい,
+色,K36,mirror,,,,,,,,,,mirror,#E8ECEC,spec.yaml: interior_palette.mirror,はい,
+色,K37,olive_case,,,,,,,,,,olive_case,#5E6A3C,spec.yaml: interior_palette.olive_case,はい,
+色,K38,osb,,,,,,,,,,osb,#C9A878,spec.yaml: interior_palette.osb,はい,
+色,K39,pillow,,,,,,,,,,pillow,#F4F1EA,spec.yaml: interior_palette.pillow,はい,
+色,K40,plinth,,,,,,,,,,plinth,#6E665A,spec.yaml: interior_palette.plinth,はい,
+色,K41,screen,,,,,,,,,,screen,#F4F4F2,spec.yaml: interior_palette.screen,はい,
+色,K42,seat,,,,,,,,,,seat,#F1F0EC,spec.yaml: interior_palette.seat,はい,
+色,K43,sill_oak,,,,,,,,,,sill_oak,#B89670,spec.yaml: interior_palette.sill_oak,はい,
+色,K44,sill_panel,,,,,,,,,,sill_panel,#383B3D,spec.yaml: interior_palette.sill_panel,はい,
+色,K45,skirt,,,,,,,,,,skirt,#383B3D,spec.yaml: interior_palette.skirt,はい,
+色,K46,skirt_theater,,,,,,,,,,skirt_theater,#F3EEDD,spec.yaml: interior_palette.skirt_theater,はい,
+色,K47,sofa_olive,,,,,,,,,,sofa_olive,#56603A,spec.yaml: interior_palette.sofa_olive,はい,
+色,K48,solid_surface,,,,,,,,,,solid_surface,#EEEAE2,spec.yaml: interior_palette.solid_surface,はい,
+色,K49,stainless,,,,,,,,,,stainless,#B8B8B4,spec.yaml: materials.stainless→colors.stainless,はい,
+色,K50,stair_riser,,,,,,,,,,stair_riser,#383B3D,spec.yaml: interior_palette.stair_riser,はい,
+色,K51,steel_black,,,,,,,,,,steel_black,#1F1E1C,spec.yaml: interior_palette.steel_black,はい,
+色,K52,theater_case,,,,,,,,,,theater_case,#4E4A44,spec.yaml: interior_palette.theater_case,はい,
+色,K53,throw,,,,,,,,,,throw,#B8892D,spec.yaml: interior_palette.throw,はい,
+色,K54,tub,,,,,,,,,,tub,#F1EFEA,spec.yaml: interior_palette.tub,はい,
+色,K55,wall_iv2,,,,,,,,,,wall_iv2,#F3EEDD,spec.yaml: interior_palette.wall_iv2,はい,
+色,K56,wall_paint,,,,,,,,,,wall_paint,#F5F1E6,spec.yaml: interior_palette.wall_paint,はい,
+色,K57,wall_w1,,,,,,,,,,wall_w1,#080C0F,spec.yaml: interior_palette.wall_w1,はい,
+色,K58,wall_w2,,,,,,,,,,wall_w2,#212A31,spec.yaml: interior_palette.wall_w2,はい,
+色,K59,wall_w3,,,,,,,,,,wall_w3,#3E4C58,spec.yaml: interior_palette.wall_w3,はい,
+色,K60,wall_w4,,,,,,,,,,wall_w4,#43433F,spec.yaml: interior_palette.wall_w4,はい,
+色,K61,wall_w5,,,,,,,,,,wall_w5,#383B3D,spec.yaml: interior_palette.wall_w5,はい,
+色,K62,wet_panel,,,,,,,,,,wet_panel,#F5F1E6,spec.yaml: interior_palette.wet_panel,はい,
+色,K63,window,,,,,,,,,,window,#8FB8D8,spec.yaml: interior_v89.colors_assumed,はい,
+該当なし,N01,ベランダ・バルコニー,,,,,,,,,,,,,いいえ,v6.9 に該当なし
+該当なし,N02,天井,,,,,,,,,,,,,いいえ,描かない（V2）
+該当なし,N03,照明器具・コンセント・スイッチ・ZIP・空調の吹出し・点検口,,,,,,,,,,,,,いいえ,描かない（V7）
+該当なし,N04,ソファ・ラグ（LDK）,,,,,,,,,,,,,いいえ,furniture.chair_limit 1（チェアは LDK の 1 脚だけの施主指示）

@@ -1846,3 +1846,90 @@ preview3d_v88:
   poly_alpha: 0.40
   checks: {resid: 0.02, s_range: [0.50, 1.06], nonwhite: [0.15, 0.80], png_min_bytes: 30000, pv_ratio: [1.25, 1.60], probe_px: 7}
   layout: {code: study/preview3d_v88.py, out: study/preview3d_v88}
+interior_v89:
+  version: v8.9
+  status: 簡易図（CG ではない。matplotlib の平行投影と面の明暗のみ）。内装 CG・3D・IFC は旧状態（v7.0）のまま。本番の間取り v6.9・家具・finance・既存 src は変更していない
+  method: 天井と手前の壁を省略（カッタウェイ）。水回りの内部の壁と階全体は FL+1,200 で切る断面を併用
+  views:                          # 名前: [表題, 階, 室（null＝全室）, az, el, cut]
+    ldk_ne: [LDK（LD＋キッチン）を北東から, 1F, [リビング・ダイニング, キッチン], 45, 40, null]
+    ldk_sw: [LDK を南西から, 1F, [リビング・ダイニング, キッチン], 225, 40, null]
+    gym_nw: [ジムを北西から, 1F, [ジム], 315, 40, null]
+    gym_sw: [ジムを南西から, 1F, [ジム], 225, 40, null]
+    theater_n: [シアターを北から, 2F, [シアター], 20, 35, null]
+    master_sw: [主寝室を南西から, 1F, [主寝室], 225, 40, null]
+    wet_se: [水回り（ランドリー・収納（脱衣）・浴室・洗面・脱衣）を南東から, 1F, [ランドリー, 収納（脱衣）, 浴室, 洗面・脱衣], 135, 50, null]
+    wet_sw: [水回りを南西から, 1F, [ランドリー, 収納（脱衣）, 浴室, 洗面・脱衣], 225, 50, null]
+    library_nw: [図書室を北西から, 2F, [図書室], 315, 45, null]
+    floor1_se: [1F 全体（壁を FL+1,200 で切断）, 1F, null, 135, 55, 1200]
+    floor2_se: [2F 全体（壁を FL+1,200 で切断）, 2F, null, 135, 55, 1200]
+  sun: [0.35, -0.55, 0.76]        # 室内の固定の平行光（v8.8 と同じ値）
+  shade: {ambient: 0.55, diffuse: 0.45}
+  tile_mm: 500
+  inner_cut_mm: 1200
+  cap_floor_mm: 5
+  internal_probe_mm: 350
+  side_band_mm: 160
+  region_buffer_mm: 400
+  glass_door_alpha: 0.35
+  wall_like: {KB-W: [キッチン, x, 7000]}            # 【仮定 V9】
+  colors_assumed: {window: "#8FB8D8", cut: "#2B2B2B"}   # 【仮定 V5・V10】
+  assumed_items:                  # 【仮定 F1・F2】(id, 名称, 箱 [x0,y0,z0,x1,y1,z1]（GL）, 色キー, 階, 室)
+    - [F1, 洗面の鏡（突っ張り枠・天井まで）, [5270, 9250, 2500, 5300, 11050, 4300], mirror, 1F, 洗面・脱衣]
+    - [F2, シアターのプロジェクター（天吊り）, [10225, 4475, 7250, 10675, 4925, 7430], steel_black, 2F, シアター]
+  groups:
+    window: [window]
+    door: [door_oak]
+    carpet: [floor_carpet]
+    olive: [sofa_olive, olive_case, gym_pad]
+    wood: [case_oak, osb, sill_oak]
+    pale_wood: [floor_oak, case_ash]
+    gray_blue: [floor_sheet, floor_rubber, gym_frame]
+    dark_blue: [wall_w2, wall_w3]
+    dark: [wall_w1, wall_w4, wall_w5, skirt, sill_panel, cut, steel_black, theater_case]
+    light: [wall_paint, wall_iv2, wet_panel, skirt_theater, appliance_white, tub, ceramic, solid_surface, screen, mirror, stainless, machine, duvet, mattress, pillow, seat, countertop, backpanel]
+  group_order: [window, door, carpet, olive, wood, pale_wood, gray_blue, dark_blue, dark, light]
+  figure: {size: [16, 10], dpi: 100}
+  checks: {resid: 0.02, s_range: [0.50, 1.06], nonwhite: [0.15, 0.80], png_min_bytes: 15000, probe_px: 7, unknown_max: 0.05, absent_max: 0.0005, share_tol_target: 1.0e-6, share_tol_all: 0.002, footprint_mm: 100}
+  min_ratio:                      # 図の軸の中での色グループの割合の下限（試作値の約 1/2）
+    ldk_ne: {window: 0.015, pale_wood: 0.06, olive: 0.005, wood: 0.01, dark_blue: 0.015, light: 0.04}
+    ldk_sw: {door: 0.003, pale_wood: 0.07, olive: 0.004, light: 0.06}
+    gym_nw: {window: 0.007, gray_blue: 0.045, dark: 0.04, olive: 0.01, light: 0.05}
+    gym_sw: {window: 0.005, gray_blue: 0.06, dark: 0.035, olive: 0.015, light: 0.04}
+    theater_n: {carpet: 0.04, olive: 0.03, dark: 0.045, light: 0.05}
+    master_sw: {window: 0.006, pale_wood: 0.06, dark_blue: 0.03, wood: 0.003, light: 0.035}
+    wet_se: {window: 0.003, gray_blue: 0.035, door: 0.005, light: 0.07}
+    wet_sw: {window: 0.0015, gray_blue: 0.035, door: 0.008, light: 0.06}
+    library_nw: {window: 0.008, wood: 0.035, pale_wood: 0.05, dark_blue: 0.003}
+    floor1_se: {gray_blue: 0.03, pale_wood: 0.06, olive: 0.008, dark: 0.03}
+    floor2_se: {carpet: 0.012, pale_wood: 0.05, olive: 0.008, dark: 0.03}
+  absent:                         # 割合が absent_max 未満であること（手前の壁を描かない・窓の無い室の確認）
+    ldk_sw: [window]
+    theater_n: [window, gray_blue]
+    master_sw: [carpet, gray_blue]
+  probes:                         # [ID, 図, 点 (x,y,z) GL mm, 期待グループ, 面の向き xy|xz|yz]
+    - [IP01, ldk_ne, [1800, 100, 3200], window, xz]
+    - [IP02, ldk_ne, [4300, 2700, 1500], pale_wood, xy]
+    - [IP03, ldk_sw, [4750, 7000, 2500], door, xz]
+    - [IP04, ldk_sw, [5300, 1000, 3800], light, yz]
+    - [IP05, gym_nw, [10700, 100, 3825], window, xz]
+    - [IP06, gym_nw, [12600, 1000, 2000], dark, yz]
+    - [IP07, gym_sw, [12000, 6525, 3500], light, xz]
+    - [IP08, gym_sw, [11000, 4200, 1500], gray_blue, xy]
+    - [IP09, theater_n, [10450, 100, 7500], light, xz]
+    - [IP10, theater_n, [8300, 2700, 6500], dark, yz]
+    - [IP11, theater_n, [10450, 1500, 4900], carpet, xy]
+    - [IP12, master_sw, [11350, 12200, 2850], window, xz]
+    - [IP13, master_sw, [12600, 9500, 3500], dark_blue, yz]
+    - [IP14, wet_se, [100, 7875, 3400], window, yz]
+    - [IP15, wet_se, [1700, 10500, 1500], gray_blue, xy]
+    - [IP16, wet_sw, [5300, 11500, 3500], dark, yz]
+    - [IP17, wet_sw, [3400, 10700, 2200], door, yz]
+    - [IP18, wet_sw, [5270, 10150, 3500], light, yz]
+    - [IP19, library_nw, [1300, 100, 6250], window, xz]
+    - [IP20, library_nw, [2600, 2600, 4900], pale_wood, xy]
+    - [IP21, floor1_se, [10450, 3300, 1500], gray_blue, xy]
+    - [IP22, floor1_se, [4300, 1200, 1500], pale_wood, xy]
+    - [IP23, floor1_se, [6800, 0, 2700], dark, xy]
+    - [IP24, floor2_se, [10450, 1500, 4900], carpet, xy]
+    - [IP25, floor2_se, [8200, 2000, 6100], dark, xy]
+  layout: {code: study/interior_v89.py, out: study/interior_v89}
