@@ -82,7 +82,8 @@ def test_t03_spec_append_only():
     old = _git_show("spec.yaml").decode("utf-8")
     cur = (ROOT / "spec.yaml").read_text(encoding="utf-8")
     assert cur.startswith(old)
-    keys = re.findall(r"^([A-Za-z0-9_]+):", cur[len(old):], flags=re.M)
+    later = cur.index("\nlayout_v92:") + 1 if "\nlayout_v92:" in cur else len(cur)  # v9.2 が末尾に足す分は数えない
+    keys = re.findall(r"^([A-Za-z0-9_]+):", cur[len(old):later], flags=re.M)
     assert keys == ["pv_full_v91"]
 
 
@@ -198,6 +199,8 @@ def test_t13_readme_render_log(D, monkeypatch):
         for mod, _ in mods:
             mod.update_render_log(r)
         V.update_render_log(r)
+        import layout_v92 as V92  # v9.2 が末尾に stale_note_v92 を足す
+        V92.update_render_log(r)
         assert r.read_bytes() == (ROOT / RLOG).read_bytes()
     d = json.loads((ROOT / RLOG).read_text(encoding="utf-8"))
     assert d["stale_note_v91"] == V.STALE_V91 and d["stale_since"] == "v7.0"

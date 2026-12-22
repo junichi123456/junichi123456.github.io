@@ -116,7 +116,7 @@ def test_t12(D):
 def test_t13(D):
     _ok(D, "K17", "K18", "K19", "K20")
     rl = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert [k for k in rl if k != "stale_note_v91"][-1] == "stale_note_v90" and rl["stale_note_v90"] == F90.STALE_V90  # v9.1 が末尾に足す
+    assert [k for k in rl if k not in ("stale_note_v91", "stale_note_v92")][-1] == "stale_note_v90" and rl["stale_note_v90"] == F90.STALE_V90  # v9.1 が末尾に足す
     with tempfile.TemporaryDirectory() as t:
         r = Path(t) / "render_log.json"
         shutil.copy(ROOT / "dist" / "render" / "render_log.json", r)
@@ -124,6 +124,8 @@ def test_t13(D):
         F90.update_render_log(r)
         import pv_full_v91 as V91  # v9.1 が末尾に stale_note_v91 を足す
         V91.update_render_log(r)
+        import layout_v92 as V92  # v9.2 が末尾に stale_note_v92 を足す
+        V92.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
         b = Path(t) / "brief.md"
         shutil.copy(ROOT / "docs" / "kawazanyo_design_brief_v3.md", b)

@@ -277,10 +277,12 @@ def test_t13_readme_render_log():
         F90.update_render_log(r)
         import pv_full_v91 as V91  # v9.1 が末尾に stale_note_v91 を足す
         V91.update_render_log(r)
+        import layout_v92 as V92  # v9.2 が末尾に stale_note_v92 を足す
+        V92.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v85"] == S.STALE_V85 and d["stale_since"] == "v7.0"
-    d = {k: v for k, v in d.items() if k not in ("stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91")}  # v8.6・v8.7・v8.8・v8.9 が末尾に足す
+    d = {k: v for k, v in d.items() if k not in ("stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92")}  # v8.6・v8.7・v8.8・v8.9 が末尾に足す
     keys = list(d)
     assert keys[-1] == "stale_note_v85"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))

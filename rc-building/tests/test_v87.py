@@ -276,6 +276,8 @@ def test_t13_readme_render_log(D, monkeypatch):
         F90.update_render_log(r)
         import pv_full_v91 as V91  # v9.1 が末尾に stale_note_v91 を足す
         V91.update_render_log(r)
+        import layout_v92 as V92  # v9.2 が末尾に stale_note_v92 を足す
+        V92.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v87"] == H.STALE_V87 and d["stale_since"] == "v7.0"

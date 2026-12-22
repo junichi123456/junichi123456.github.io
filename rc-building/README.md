@@ -48,6 +48,8 @@
 
 **v9.1**（カーポート屋根の天面をほぼ全面 PV・太い L 字）: 蓄電池 OB-1 を北へ 2,250 移設し、屋根を穴なしの太い L 字＋S1（75.70m²）にした試算 C6（PV 31 枚 12.71kWp・建蔽率 53.48%・庇〜パネル 1,008）と、簡易図（CG ではない）7 枚。C5b との差は 20 年正味 −35.14 万円・屋根の費用 −68.78 万円（OB-1 の移設費は未計算）。本番に反映しない。finance は変更していない。3D・CG・IFC は旧状態（v7.0）のまま（`stale_note_v91`）。`python3 study/pv_full_v91.py --write` で生成、`python3 -m pytest tests/test_v91.py -q` で試験。
 
+**v9.2**（間取りの改訂案）: 施主の箇条書き 8 項目（機械室・図書室・廊下、前室と機材の統合、居室B 前の収納、テーブル 900、ランドリー統合、主寝室キング頭東、玄関内寸 1,300、ジム付室）を、現行 v6.9 を基にした改訂案として試算した。L1（Y2 不動）と L2（Y2 南へ 500。可・要構造確認）。**施主指示で L1 を採用案とし**、L0・L2 は比較の参考。検査の要変更 6 件。本番の間取り・家具・図面・内装 CG・3D・IFC は旧状態のまま（図は matplotlib の 2D で CG ではない）。finance は変更していない。`dist/render/render_log.json` に `stale_note_v92`。`python3 study/layout_v92.py --write` で生成、`python3 -m pytest tests/test_v92.py -q` で試験。
+
 
 
 
@@ -192,6 +194,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `study/interior_v89/interior_v89.md`・`study/interior_v89/v89_*.png`（11 枚）・`study/interior_v89/v89_{sources,pixels,checks}.csv`（v8.9：室内の簡易 3D 風図。`study/interior_v89.py`）
 - `study/furniture_v90/furniture_v90.md`・`study/furniture_v90/v90_*.png`（6 枚）・`study/furniture_v90/v90_{layout,checks_geom,sources,checks}.csv`（v9.0：家具・ジム機器・浴槽の配置案。`study/furniture_v90.py`）
 - `study/pv_full_v91/pv_full_v91.md`・`study/pv_full_v91/v91_*.png`（7 枚）・`study/pv_full_v91/v91_{elements,compare,econ,pixels,checks}.csv`（v9.1：天面ほぼ全面 PV の C6。`study/pv_full_v91.py`）
+- `study/layout_v92/layout_v92.md`・`study/layout_v92/v92_*.png`（6 枚）・`study/layout_v92/v92_{areas,checks,gates,interp,accept}.csv`・`data/layout_v92/L{1,2}.json`（v9.2：間取りの改訂案。`study/layout_v92.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -252,6 +255,8 @@ python3 study/furniture_v90.py --write        # v9.0 家具・ジム機器・浴
 python3 -m pytest tests/test_v90.py -q           # v9.0 の試験
 python3 study/pv_full_v91.py --write        # v9.1 天面ほぼ全面 PV の C6（PNG 7 枚・CSV 5 本・md。決定的。v7.8〜v9.0 の --write は再実行しない）
 python3 -m pytest tests/test_v91.py -q           # v9.1 の試験
+python3 study/layout_v92.py --write        # v9.2 間取りの改訂案（PNG 6 枚・CSV 5 本・JSON 2・md。決定的。v7.8〜v9.1 の --write は再実行しない）
+python3 -m pytest tests/test_v92.py -q           # v9.2 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:
