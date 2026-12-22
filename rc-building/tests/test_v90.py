@@ -25,7 +25,14 @@ import furniture_v90 as F90  # noqa: E402
 
 @pytest.fixture(scope="module")
 def D():
-    return F90.collect()
+    d = F90.collect()
+    # v9.1 が spec.yaml の末尾に pv_full_v91 を追記: K19 の値の追記行数は v9.0 の追記分（pv_full_v91 の手前まで）にする
+    cur = (ROOT / "spec.yaml").read_text(encoding="utf-8")
+    later = cur[cur.index("\npv_full_v91:") + 1:] if "\npv_full_v91:" in cur else ""
+    for c in d["checks"]:
+        if c["no"] == "K19":
+            c["value"] = re.sub(r"追記 (\d+) 行", lambda m: f"追記 {int(m.group(1)) - len(later.splitlines())} 行", c["value"])
+    return d
 
 
 def _ck(D, *nos):
@@ -109,12 +116,14 @@ def test_t12(D):
 def test_t13(D):
     _ok(D, "K17", "K18", "K19", "K20")
     rl = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert list(rl)[-1] == "stale_note_v90" and rl["stale_note_v90"] == F90.STALE_V90
+    assert [k for k in rl if k != "stale_note_v91"][-1] == "stale_note_v90" and rl["stale_note_v90"] == F90.STALE_V90  # v9.1 が末尾に足す
     with tempfile.TemporaryDirectory() as t:
         r = Path(t) / "render_log.json"
         shutil.copy(ROOT / "dist" / "render" / "render_log.json", r)
         F90.update_render_log(r)
         F90.update_render_log(r)
+        import pv_full_v91 as V91  # v9.1 が末尾に stale_note_v91 を足す
+        V91.update_render_log(r)
         assert r.read_bytes() == (ROOT / "dist" / "render" / "render_log.json").read_bytes()
         b = Path(t) / "brief.md"
         shutil.copy(ROOT / "docs" / "kawazanyo_design_brief_v3.md", b)

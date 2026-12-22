@@ -2114,3 +2114,47 @@ furniture_v90:
   figure: {size: [16, 10], dpi: 100, plan_axes: [0.02, 0.06, 0.62, 0.88], legend_axes: [0.66, 0.06, 0.33, 0.88], label_min_px: 50, probe_inset: 0.12}
   checks: {png_min_bytes: 15000, nonwhite: [0.10, 0.90], zone_tol: 3}
   layout: {code: study/furniture_v90.py, out: study/furniture_v90}
+pv_full_v91:
+  version: v9.1
+  status: 試算・簡易図（本番に反映しない・finance 未反映）。3D・CG・IFC は旧状態（v7.0）のまま。finance・既存 src は変更していない
+  base_case: C5b
+  module: {w: 410, size: [1722, 1134]}
+  tilt_deg: 3
+  envelope: {RF: [145, -10745, 13790, -4345], S1: [4990, -4345, 7990, -2245], S2: [145, -4345, 4990, -3145]}   # E0（穴なし）【仮定 A1】
+  canopy_gap_mm: 600                  # 施主指示: 家屋の庇から PV まで
+  ob1:
+    clear_roof_mm: 1000               # v8.1 G2（gates.ob1_carport）
+    top_clear_mm: 600                 # v8.1 G6（gates.ob1_top_clear）
+    building_mm: 3000                 # spec battery.clearances.building
+    fence_mm: 300                     # spec battery.clearances.fence
+    walk_gap_mm: 0                    # 【仮定 L3】アプローチに接してよい
+    move: north                       # 家屋側＝+y。x・向き・並びは不変【仮定 L1・L2】
+  arm_min_mm: 2288                    # 「太い」L 字の最小腕幅（横置き 2 段＋20）【仮定 L5】
+  pack: {gap: 20, margin: 0, keep_existing: true}
+  panels_new:                         # [ID, 向き, x0, y0, x1, y1]（2.5。厳密探索の最大 6 枚）
+    - [N01, P, 145, -10745, 1279, -9023]
+    - [N02, L, 1299, -10745, 3021, -9611]
+    - [N03, L, 3041, -10745, 4763, -9611]
+    - [N04, L, 1299, -9591, 3021, -8457]
+    - [N05, L, 3041, -9591, 4763, -8457]
+    - [N06, L, 4990, -4387, 6712, -3253]
+  posts_new: [[F1, 45, -10400], [F2, 1845, -10445], [F3, 3400, -10445], [F4, 5190, -10445], [F5, 45, -8145], [F6, 1845, -8145], [F7, 3400, -8145], [F8, 5190, -8145], [S1-11, 5000, -2345], [S1-12, 7880, -2345]]
+  views: {se: [135, 30], nw: [315, 30], south: [180, 5], site: [160, 55], plan: [180, 90]}
+  compare: [se, site]
+  figure: {single: [16, 10], compare: [18, 9], dpi: 100}
+  econ: {modes: [[A, P95], [B, P95], [B, PH]], adopted: [B, PH]}
+  checks:
+    png_min_bytes: 30000
+    nonwhite: [0.15, 0.80]
+    ratio_total: [0.85, 0.92]         # C6/C5b の pv＋pv_add 画素（試作 0.885）
+    ratio_add: [0.55, 0.65]           # pv_add（試作 0.601）
+    ratio_pv: [0.98, 1.02]            # 既設 pv（試作 1.000）
+    plan_roof_pv: [0.74, 0.79]        # plan 図で C6 屋根の中の pv＋pv_add（試作 0.763）
+    plan_notch_pv_max: 0.002
+    plan_outside_pv_max: 0.001
+    plan_ob1_min: 0.80                # 移設後 rect の中の ob1（試作 0.883）
+    plan_ob1_old_max: 0.01            # 規定位置のうち移設後と重ならない部分
+    other_chroma_max: 0.003
+    probe_px: 7
+    search_seconds: 300
+  layout: {code: study/pv_full_v91.py, out: study/pv_full_v91}

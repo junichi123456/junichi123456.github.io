@@ -1,0 +1,112 @@
+図,対象,項目,値,基準,判定
+se,画像,大きさ,1600×1000,6.2,合格
+se,画像,バイト,167440,>30000,合格
+se,ax,非白率,0.4273,0.15〜0.80,合格
+se,ax,色クラス pv,0.03028,,
+se,ax,色クラス pv_add,0.00735,,
+se,ax,色クラス ob1,0.00325,,
+se,ax,色クラス roof,0.07853,,
+se,ax,色クラス canopy,0.01557,,
+se,ax,other_chroma,0.00090,≤0.003,合格
+se,画像,決定性（2 回の描画）,一致,一致,合格
+nw,画像,大きさ,1600×1000,6.2,合格
+nw,画像,バイト,158765,>30000,合格
+nw,ax,非白率,0.4254,0.15〜0.80,合格
+nw,ax,色クラス pv,0.01650,,
+nw,ax,色クラス pv_add,0.00611,,
+nw,ax,色クラス ob1,0.00376,,
+nw,ax,色クラス roof,0.08523,,
+nw,ax,色クラス canopy,0.00675,,
+nw,ax,other_chroma,0.00084,≤0.003,合格
+nw,画像,決定性（2 回の描画）,一致,一致,合格
+south,画像,大きさ,1600×1000,6.2,合格
+south,画像,バイト,153095,>30000,合格
+south,ax,非白率,0.4235,0.15〜0.80,合格
+south,ax,色クラス pv,0.01693,,
+south,ax,色クラス pv_add,0.00410,,
+south,ax,色クラス ob1,0.00123,,
+south,ax,色クラス roof,0.01504,,
+south,ax,色クラス canopy,0.01100,,
+south,ax,other_chroma,0.00016,≤0.003,合格
+south,画像,決定性（2 回の描画）,一致,一致,合格
+site,画像,大きさ,1600×1000,6.2,合格
+site,画像,バイト,166022,>30000,合格
+site,ax,非白率,0.3610,0.15〜0.80,合格
+site,ax,色クラス pv,0.03389,,
+site,ax,色クラス pv_add,0.00815,,
+site,ax,色クラス ob1,0.00241,,
+site,ax,色クラス roof,0.09667,,
+site,ax,色クラス canopy,0.01769,,
+site,ax,other_chroma,0.00096,≤0.003,合格
+site,画像,決定性（2 回の描画）,一致,一致,合格
+plan,画像,大きさ,1600×1000,6.2,合格
+plan,画像,バイト,139491,>30000,合格
+plan,ax,非白率,0.3741,0.15〜0.80,合格
+plan,ax,色クラス pv,0.03714,,
+plan,ax,色クラス pv_add,0.00861,,
+plan,ax,色クラス ob1,0.00130,,
+plan,ax,色クラス roof,0.11967,,
+plan,ax,色クラス canopy,0.02197,,
+plan,ax,other_chroma,0.00012,≤0.003,合格
+plan,画像,決定性（2 回の描画）,一致,一致,合格
+compare_se,画像,大きさ,1800×900,6.2,合格
+compare_se,画像,バイト,143553,>30000,合格
+compare_se,L,非白率,0.3419,0.15〜0.80,合格
+compare_se,L,色クラス pv,0.02442,,
+compare_se,L,色クラス pv_add,0.01017,,
+compare_se,L,色クラス ob1,0.00281,,
+compare_se,L,色クラス roof,0.06313,,
+compare_se,L,色クラス canopy,0.01254,,
+compare_se,L,other_chroma,0.00094,≤0.003,合格
+compare_se,R,非白率,0.3419,0.15〜0.80,合格
+compare_se,R,色クラス pv,0.02442,,
+compare_se,R,色クラス pv_add,0.00607,,
+compare_se,R,色クラス ob1,0.00260,,
+compare_se,R,色クラス roof,0.06282,,
+compare_se,R,色クラス canopy,0.01254,,
+compare_se,R,other_chroma,0.00074,≤0.003,合格
+compare_se,画像,決定性（2 回の描画）,一致,一致,合格
+compare_site,画像,大きさ,1800×900,6.2,合格
+compare_site,画像,バイト,151326,>30000,合格
+compare_site,L,非白率,0.5197,0.15〜0.80,合格
+compare_site,L,色クラス pv,0.04923,,
+compare_site,L,色クラス pv_add,0.02004,,
+compare_site,L,色クラス ob1,0.00352,,
+compare_site,L,色クラス roof,0.14080,,
+compare_site,L,色クラス canopy,0.02574,,
+compare_site,L,other_chroma,0.00167,≤0.003,合格
+compare_site,R,非白率,0.5197,0.15〜0.80,合格
+compare_site,R,色クラス pv,0.04923,,
+compare_site,R,色クラス pv_add,0.01204,,
+compare_site,R,色クラス ob1,0.00353,,
+compare_site,R,色クラス roof,0.14002,,
+compare_site,R,色クラス canopy,0.02574,,
+compare_site,R,other_chroma,0.00137,≤0.003,合格
+compare_site,画像,決定性（2 回の描画）,一致,一致,合格
+compare_se,C6/C5b,pv＋pv_add 比,0.8815,0.85〜0.92,合格
+compare_se,C6/C5b,pv_add 比,0.5970,0.55〜0.65,合格
+compare_se,C6/C5b,既設 pv 比,1.0000,0.98〜1.02,合格
+se,C6/C5b,pv＋pv_add 比,0.8786,0.85〜0.92,合格
+se,C6/C5b,pv_add 比,0.5885,0.55〜0.65,合格
+se,C6/C5b,既設 pv 比,0.9979,0.98〜1.02,合格
+compare_site,C6/C5b,pv＋pv_add 比,0.8846,0.85〜0.92,合格
+compare_site,C6/C5b,pv_add 比,0.6011,0.55〜0.65,合格
+compare_site,C6/C5b,既設 pv 比,1.0000,0.98〜1.02,合格
+site,C6/C5b,pv＋pv_add 比,0.8829,0.85〜0.92,合格
+site,C6/C5b,pv_add 比,0.5937,0.55〜0.65,合格
+site,C6/C5b,既設 pv 比,1.0000,0.98〜1.02,合格
+plan,マスク,C6 屋根内の PV,0.7622,0.74〜0.79,合格
+plan,マスク,切り欠き内の PV,0.0000,≤0.002,合格
+plan,マスク,C6 の外の PV,0.0000,≤0.001,合格
+plan,マスク,移設後 rect の ob1,0.8720,≥0.80,合格
+plan,マスク,規定−移設後の ob1,0.0000,≤0.01,合格
+plan,PF01,"プローブ C6 (2160.0, -10178.0, 3064.0)",pv_add,pv_add,合格
+plan,PF02,"プローブ C6 (3415.0, -4995.0, 3100.0)",ob1,ob1,合格
+plan,PF03,"プローブ C6 (2200.0, -7500.0, 450.0)",neutral,not pv/pv_add/ob1,合格
+plan,PF04,"プローブ C6 (9390.0, -7395.0, 3209.8)",pv,pv,合格
+compare_site,PF05,"プローブ C6 (5851.0, -3820.0, 3397.2)",pv_add,pv_add,合格
+compare_site,PF06,"プローブ C5b (2160.0, -10178.0, 3064.0)",neutral,not pv/pv_add,合格
+compare_site,PF07,"プローブ C5b (1696.5, -4970.0, 3336.9)",pv_add,pv_add,合格
+compare_site,PF08,"プローブ C6 (1696.5, -4970.0, 3336.9)",neutral,not pv/pv_add,合格
+site,PF09,"プローブ C6 (3115.0, -8345.0, 3100.0)（置換）",other,not ob1,合格
+se,PF10,"プローブ C6 (2000.0, -1245.0, 4550.0)",canopy,canopy,合格
