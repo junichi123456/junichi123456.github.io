@@ -1751,5 +1751,6 @@
  "stale_note_v90": "v9.0: 家具・ジム機器・浴槽の配置案（furniture_v90）は study の平面図（matplotlib の 2D。CG ではない）。本番の家具（src/furniture.py）・gym_layout・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない",
  "stale_note_v91": "v9.1: カーポート屋根の天面をほぼ全面 PV にした C6（太い L 字・OB-1 を北へ 2,250 移設）は試算と簡易図（CG ではない）。3D・CG・IFC は旧状態（v7.0）のまま再生成していない（C6 の屋根・パネル・柱・OB-1 の移設は 3D・CG・IFC に無い）",
  "stale_note_v92": "v9.2: 間取りの改訂案（layout_v92。L1＝Y2 不動、L2＝Y2 を南へ 500）は study の平面図（matplotlib の 2D。CG ではない）とケースのデータ（data/layout_v92）。本番の間取り（layout_v69・house.py）・家具・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない",
- "stale_note_v93": "v9.3: ジム付室を撤回した改訂案 L1'（layout_v93）は study の平面図（matplotlib の 2D。CG ではない）とケースのデータ（data/layout_v93）。本番の間取り（layout_v69・house.py）・家具・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない"
+ "stale_note_v93": "v9.3: ジム付室を撤回した改訂案 L1'（layout_v93）は study の平面図（matplotlib の 2D。CG ではない）とケースのデータ（data/layout_v93）。本番の間取り（layout_v69・house.py）・家具・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない",
+ "stale_note_v94": "v9.4: 1F ジム北のふかし壁を撤去した改訂案（layout_v94）は study の平面図（matplotlib の 2D。CG ではない）とケースのデータ（data/layout_v94）。本番の間取り（layout_v69・house.py）・家具・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない"
 }

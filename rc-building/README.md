@@ -52,6 +52,8 @@
 
 **v9.3**（ジム付室の撤回）: 施主指示で v9.2 の改訂案 L1 から「ジム（付室）」と X3 の新開口 W700 をやめた L1' を採用案とする（X3 は現行どおり、玄関内寸 1,300 は維持）。余る 1.52m² は【解釈】玄関側の土間収納。本番の間取り・図面・3D・CG・IFC は旧状態のまま（図は matplotlib の 2D で CG ではない）。finance は変更していない。`dist/render/render_log.json` に `stale_note_v93`。`python3 study/layout_v93.py --write` で生成、`python3 -m pytest tests/test_v93.py -q` で試験。
 
+**v9.4**（ジム北のふかし壁の撤去）: 1F ジム北の非構造の余白（LGS＋空隙 375）を撤去し、ジムを 29.67m² にした改訂案（v9.3 の他の内容は維持）。本番の間取り・図面・3D・CG・IFC は旧状態のまま（図は matplotlib の 2D で CG ではない）。finance は変更していない。`dist/render/render_log.json` に `stale_note_v94`。`python3 study/layout_v94.py --write` で生成、`python3 -m pytest tests/test_v94.py -q` で試験。
+
 
 
 
@@ -198,6 +200,7 @@ v4.16: 内装の仮置きと内装CG。リビングのチェアは「ペッパ�
 - `study/pv_full_v91/pv_full_v91.md`・`study/pv_full_v91/v91_*.png`（7 枚）・`study/pv_full_v91/v91_{elements,compare,econ,pixels,checks}.csv`（v9.1：天面ほぼ全面 PV の C6。`study/pv_full_v91.py`）
 - `study/layout_v92/layout_v92.md`・`study/layout_v92/v92_*.png`（6 枚）・`study/layout_v92/v92_{areas,checks,gates,interp,accept}.csv`・`data/layout_v92/L{1,2}.json`（v9.2：間取りの改訂案。`study/layout_v92.py`）
 - `study/layout_v93/layout_v93.md`・`study/layout_v93/v93_{1F,2F}.png`・`study/layout_v93/v93_{areas,checks,interp,accept}.csv`・`data/layout_v93/L1r.json`（v9.3：ジム付室の撤回。`study/layout_v93.py`）
+- `study/layout_v94/layout_v94.md`・`study/layout_v94/v94_{1F,2F}.png`・`study/layout_v94/v94_{areas,checks,accept}.csv`・`data/layout_v94/L1g.json`（v9.4：ジム北のふかし壁の撤去。`study/layout_v94.py`）
 - `docs/lifeline_consumption_v61.md`・`docs/lifeline/`（CSV 5 本）：ライフラインの標準消費シミュレーションの結果（v6.2、**v6.3 で Q1〜Q6・Q8 の回答を反映**。`src/lifeline_sim.py` が生成。ブリーフ 69・70 章。ライフラインは生活費 D に含むとして (D−ライフライン年額)÷13 を併記）
 - `docs/network_ap_plan_v65.md`・`docs/network/`（AP 配置図 PNG 2 枚・CSV 2 本、`src/ap_plan.py` が生成、ブリーフ 72 章）
 - `docs/lifeline_v65_ai_power.md`・`docs/lifeline/v65_*.csv`・`docs/lifeline/graphs/v65_ai_compare.png`（AI 管理モード・停電時の通信継続の撤廃、`src/lifeline_v65.py` が生成）
@@ -262,6 +265,8 @@ python3 study/layout_v92.py --write        # v9.2 間取りの改訂案（PNG 6 
 python3 -m pytest tests/test_v92.py -q           # v9.2 の試験
 python3 study/layout_v93.py --write        # v9.3 ジム付室の撤回（PNG 2 枚・CSV 4 本・JSON 1・md。決定的。v7.8〜v9.2 の --write は再実行しない）
 python3 -m pytest tests/test_v93.py -q           # v9.3 の試験
+python3 study/layout_v94.py --write        # v9.4 ジム北のふかし壁の撤去（PNG 2 枚・CSV 3 本・JSON 1・md。決定的。v7.8〜v9.3 の --write は再実行しない）
+python3 -m pytest tests/test_v94.py -q           # v9.4 の試験
 python3 src/lifeline_graphs.py --write           # ライフラインのグラフ（PNG 6 枚・CSV 2 本・md。決定的、v61 CSV と finance の既存結果を読むだけ）
 ```
 CG はマスター .blend（`dist/export/kawazanyo_master.blend`。build が自動生成。手で編集しない）から撮ります（v4.33。Blender の Python モジュール bpy と Cycles、CPU）。Blender で手を入れるのはオーバーレイ（`data/blend/kawazanyo_overlay.blend`）だけ。使い方は [`docs/export_howto.md`](docs/export_howto.md)、ブリーフ41章:

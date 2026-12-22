@@ -15,7 +15,7 @@ import layout_v93 as W  # noqa: E402
 
 @pytest.fixture(scope="module")
 def D():
-    return W.collect()
+    return W.collect(check_disk=False)  # v9.4 が render_log の末尾に足す。ディスク一致は t04
 
 
 def test_t01_accept(D):
@@ -50,10 +50,12 @@ def test_t03_outputs(D):
 
 def test_t04_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert list(d)[-1] == "stale_note_v93" and d["stale_note_v93"] == W.STALE_V93
+    assert [k for k in d if k != "stale_note_v94"][-1] == "stale_note_v93" and d["stale_note_v93"] == W.STALE_V93  # v9.4 が末尾に足す
 
 
-def test_t05_main_writes_nothing():
+def test_t05_main_writes_nothing(monkeypatch):
+    collect = W.collect
+    monkeypatch.setattr(W, "collect", lambda check_disk=True: collect(check_disk=False))
     files = [ROOT / t for t in W.write_targets()]
     before = [f.stat().st_mtime_ns for f in files]
     assert W.main([]) == 0
