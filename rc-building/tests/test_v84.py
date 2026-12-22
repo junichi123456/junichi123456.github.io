@@ -337,7 +337,7 @@ def test_t15_docs(D):
 def test_t16_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v84"] == B.STALE_V84 and d["stale_since"] == "v7.0"
-    d = {k: v for k, v in d.items() if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92", "stale_note_v93", "stale_note_v94")}  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
+    d = {k: v for k, v in d.items() if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92", "stale_note_v93", "stale_note_v94", "stale_note_v95")}  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
     keys = list(d)
     assert keys[-1] == "stale_note_v84"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))

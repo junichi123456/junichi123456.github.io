@@ -50,7 +50,7 @@ def test_t03_outputs(D):
 
 def test_t04_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
-    assert [k for k in d if k != "stale_note_v94"][-1] == "stale_note_v93" and d["stale_note_v93"] == W.STALE_V93  # v9.4 が末尾に足す
+    assert [k for k in d if k not in ("stale_note_v94", "stale_note_v95")][-1] == "stale_note_v93" and d["stale_note_v93"] == W.STALE_V93  # v9.4 が末尾に足す
 
 
 def test_t05_main_writes_nothing(monkeypatch):

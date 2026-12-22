@@ -2479,3 +2479,42 @@ layout_v94:   # v9.4 ジム北のふかし壁の撤去（試算。本番 v6.9 �
       - [v94_1F, 7400, 1800, changed]
       - [v94_2F, 6000, 4925, rc]
   brief_chapter: 99
+layout_v95:   # v9.5 PS 点検扉を収納から独立させる（試算。本番 v6.9 は不変）。study/layout_v95.py が読む。元は layout_v94
+  version: v9.5
+  title: PS 点検扉を収納から独立させる（v9.5）
+  base: layout_v94
+  adopted: A
+  storage_names: {1F: 収納（PS 東）, 2F: 収納（PS 東）（2F）}
+  wall_x: {1F: [6950, 100], 2F: [6975, 150]}            # 廊下側の LGS（芯, 厚）
+  a:                                                    # 案 A: RC 不動
+    ps_front: [6300, 5025, 6900, 5900]                  # PS の点検前室（PS・DS の室に含める。棚なし）
+    storage: [6400, 6000, 6900, 6900]
+    ps_wall: [6350, 5950, 6900]                         # PS｜収納の LGS（y 軸: 芯, 始, 終）
+    split: [5950, 6300, 6900]                           # 前室｜収納の LGS（x 軸: 芯, 始, 終）
+    ps_door: [5200, 5500, 5800]                         # 両開き 300＋300（現行と同じ幅・高さ位置）を廊下側の壁へ
+    storage_door: [6150, 6750]
+    header: {rect: [6150, 5025, 6850, 5125], front: "+y", note: Y2 の RC 北面（PS 点検前室の南の壁）}
+  b:                                                    # 案 B: Y2 を南へ 500（v9.2 L2）
+    ps_front: [6300, 5950, 6900, 6900]
+    storage: [[6400, 4525, 6900, 5850], [5500, 4525, 6400, 4925]]
+    ps_wall: [6350, 5025, 5900]
+    split: [5900, 6300, 6900]
+    ps_door: [6150, 6450, 6750]
+    storage_door: [4750, 5350]
+    header: {rect: [6150, 6800, 6850, 6900], front: "-y", note: Y3 側ふかしの南面（PS 点検前室の北の壁）}
+  rules: {front: 600, corridor_rest: 600}
+  expected:
+    areas: {1F/PS・DS: 2.025, 2F/PS・DS: 2.025, 1F/収納（PS 東）: 0.45, 2F/収納（PS 東）（2F）: 0.45}
+    storage_b_m2: 1.0225
+    judge_count: {合格: 28, 注意: 11, 要変更: 2, 参考: 4}
+  png:
+    titles: {v95_1F: 1階 平面図（改訂案 v9.5：PS 点検扉を廊下側へ）, v95_2F: 2階 平面図（改訂案 v9.5：PS 点検扉を廊下側へ）}
+    markers: {"⑫": [1F, 7550, 5500], "⑬": [2F, 7550, 5500]}
+    probes:      # [図の名前, 階の点 x, y, 期待の色キー]
+      - [v95_1F, 6600, 5300, changed]
+      - [v95_1F, 6600, 5950, white]
+      - [v95_1F, 6000, 4925, rc]
+      - [v95_2F, 6600, 5300, changed]
+      - [v95_2F, 6000, 4925, rc]
+    detail_window: [5150, 3900, 8450, 7350]
+  brief_chapter: 100

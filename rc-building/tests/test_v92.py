@@ -99,8 +99,9 @@ def test_t13_docs(D, tmp_path):
     _ok(D, "K20")
     import layout_v93 as V93  # v9.3 が末尾に stale_note_v93 を足す
     import layout_v94 as V94  # v9.4 が末尾に stale_note_v94 を足す
+    import layout_v95 as V95  # v9.5 が末尾に stale_note_v95 を足す
     for rel, fns in (("docs/kawazanyo_design_brief_v3.md", [lambda f: V.update_brief(f, D)]), ("README.md", [lambda f: V.update_readme(f, D)]),
-                     ("dist/render/render_log.json", [V.update_render_log, V93.update_render_log, V94.update_render_log])):
+                     ("dist/render/render_log.json", [V.update_render_log, V93.update_render_log, V94.update_render_log, V95.update_render_log])):
         f = tmp_path / Path(rel).name
         f.write_bytes((ROOT / rel).read_bytes())
         for fn in fns:
