@@ -1933,3 +1933,184 @@ interior_v89:
     - [IP24, floor2_se, [10450, 1500, 4900], carpet, xy]
     - [IP25, floor2_se, [8200, 2000, 6100], dark, xy]
   layout: {code: study/interior_v89.py, out: study/interior_v89}
+furniture_v90:
+  version: v9.0
+  status: 配置案（study）。本番の家具（src/furniture.py）・spec の gym_layout・図面・CG・3D・IFC・finance は変更していない
+  sources:                        # [番号, 内容, URL, 取得日, 読み取った値]
+    - [S1, ベッドフレーム ZESTO ローベッド すのこ（棚・コンセント・USB 付き）, "https://item.rakuten.co.jp/ioo-neruco/14013894/", "2026-12-20", "サイズ選択式 S97・SD120・D140・Q160・K180 ×長さ215×高さ45cm、床面高12cm、耐荷重250kg（頁は文字化け。判読値）"]
+    - [S2, ポケットコイルマットレス 厚さ25cm, "https://item.rakuten.co.jp/ioo-neruco/14036182/", "2026-12-20", "サイズ選択式 SS80・SS90・S97・SD120・D140・Q160・K180（90×2枚）、重量 S28.0・SD35.6・K53.4kg（寸法の数字は判読不能）"]
+    - [S3, ARW1616（アルティス）, "https://www.artis.jp/products/_arw1616.html", "2026-12-20", "浴槽（ユニットバスではない）L1600×D1600×H600・深さ480・満水700L・アクリル（FRA）・手すり標準・ポップアップ排水栓標準・N 185万／JB 285万／J 240万／B 240万（税抜）"]
+    - [S4, Life Fitness Integrity Series Treadmill, "https://lifefitness.com/en-us/catalog/cardio/treadmills/integrity-series-treadmill", "2026-12-20", "209×92×142cm・197kg（D ベース）・走行面 56×152cm・踏み台 20cm"]
+    - [S5, Hammer Strength HD Elite iD Power Rack（ELT-PR-STRD）, "https://lifefitness.com/en-us/catalog/strength-training/racks-rigs/hd-elite-id-power-rack", "2026-12-20", "163×185×244cm（8ft 支柱）・308kg・最大使用重量 380kg"]
+    - [S6, Life Fitness Signature Series Dual Adjustable Pulley, "https://www.lifefitness.com.au/commercial/dual-adjustable-pulley-cmdap", "2026-12-20", "112×158×242cm・574kg"]
+    - [S7, Life Fitness Axiom Series Lat Pulldown/Low Row（PH-OPLR）, "https://www.lifefitness.com.au/commercial/axiom-series-lat-pulldown-low-row", "2026-12-20", "200×89×216cm・205kg・推奨ライブエリア 267×211cm（販売店の表記に 231cm もある）"]
+    - [S8, Life Fitness Axiom Series Leg Extension/Leg Curl（PH-OPLCE）, "https://www.lifefitness.com.au/commercial/axiom-series-dual-leg-extension-curl-ph-oplce", "2026-12-20", "142×102×135cm・204kg・推奨ライブエリア 249×163cm"]
+    - [S9, Hammer Strength HD Elite Multi-Adjustable Bench, "https://lifefitness.com/en-us/catalog/strength-training/benches/hd-elite-multi-adjustable-bench", "2026-12-20", "130.3×62.9×45.7cm（Dock'N'Lock なし）・46kg"]
+  products:                       # W＝幅（向きに直交）、D＝前後（ベッドは長さ）、H＝高さ、mm・kg（null は不明）
+    bed_K: {name: ベッドフレーム キング＋マットレス 90×2, model: "ZESTO ローベッド K180（S1）＋25cm ポケットコイル K（S2）", W: 1800, D: 2150, H: 450, deck: 120, mattress: [900, 1950, 250, 2], kg: null, mattress_kg: 53.4, src: [S1, S2]}
+    bed_SD: {name: ベッドフレーム セミダブル＋マットレス, model: "ZESTO ローベッド SD120（S1）＋25cm ポケットコイル SD（S2）", W: 1200, D: 2150, H: 450, deck: 120, mattress: [1200, 1950, 250, 1], kg: null, mattress_kg: 35.6, src: [S1, S2]}
+    bed_S: {name: ベッドフレーム シングル＋マットレス, model: "ZESTO ローベッド S97（S1）＋25cm ポケットコイル S（S2）", W: 970, D: 2150, H: 450, deck: 120, mattress: [970, 1950, 250, 1], kg: null, mattress_kg: 28.0, src: [S1, S2]}
+    nightstand: {name: ナイトテーブル, model: 標準品（A3）, W: 450, D: 400, H: 450, kg: 8, src: [A3]}
+    treadmill: {name: トレッドミル, model: Life Fitness Integrity Series Treadmill（D ベース）, W: 920, D: 2090, H: 1420, kg: 197, src: [S4]}
+    power_rack: {name: パワーラック, model: Hammer Strength HD Elite iD Power Rack 8ft（ELT-PR-STRD）, W: 1850, D: 1630, H: 2440, kg: 308, src: [S5]}
+    dap: {name: デュアルアジャスタブルプーリー, model: Life Fitness Signature Series Dual Adjustable Pulley, W: 1580, D: 1120, H: 2420, kg: 574, src: [S6]}
+    pulldown_row: {name: プルダウン／ロー, model: Life Fitness Axiom Series Lat Pulldown/Low Row（PH-OPLR）, W: 890, D: 2000, H: 2160, kg: 205, src: [S7]}
+    leg_ext_curl: {name: レッグエクステンション／カール, model: Life Fitness Axiom Series Leg Extension/Leg Curl（PH-OPLCE）, W: 1020, D: 1420, H: 1350, kg: 204, src: [S8]}
+    bench: {name: アジャスタブルベンチ, model: Hammer Strength HD Elite Multi-Adjustable Bench, W: 629, D: 1303, H: 457, kg: 46, src: [S9]}
+    counter_ct: {name: 測定カウンター（J-K1 を移設・縮小）, model: 造作（G9）, W: 850, D: 375, H: 900, kg: 40, src: [G9]}
+    tub: {name: 浴槽, model: アルティス ARW1616（ノーマル N）, W: 1600, D: 1600, H: 600, kg: 100, water_l: 700, src: [S3, B1, B3]}
+    linen: {name: リネン・脱衣収納, model: 標準品（B7）, W: 850, D: 450, H: 1800, kg: 30, src: [B7]}
+  items:                          # [ID, 状態, 階, 室, 製品キー, [x0, y0, x1, y1], 向き（ベッドは頭の向き）, 下端 FL+, 旧矩形（null＝新規）]
+    - [1MB-B1, 置換, 1F, 主寝室, bed_K, [9900, 10050, 11700, 12200], "+y", 0, [11200, 10200, 12600, 12200]]
+    - [1MB-N1, 移設, 1F, 主寝室, nightstand, [11700, 11800, 12150, 12200], "-y", 0, [10750, 11750, 11200, 12200]]
+    - [1MB-N2, 新規, 1F, 主寝室, nightstand, [9450, 11800, 9900, 12200], "-y", 0, null]
+    - [D-B1, 置換, 2F, 居室D, bed_SD, [11400, 10050, 12600, 12200], "+y", 0, [11600, 10200, 12600, 12200]]
+    - [A-B1, 置換, 2F, 居室A, bed_S, [7030, 100, 8000, 2250], "-y", 0, [7000, 1725, 8000, 3725]]
+    - [B-B1, 置換, 2F, 居室B, bed_S, [100, 10050, 1070, 12200], "+y", 0, [100, 10200, 1100, 12200]]
+    - [C-B1, 置換, 2F, 居室C, bed_S, [4330, 10050, 5300, 12200], "+y", 0, [4300, 10200, 5300, 12200]]
+    - [G-TM, 置換, 1F, ジム, treadmill, [11180, 2100, 12100, 4190], "+y", 0, [9900, 100, 10800, 2200]]
+    - [G-RK, 置換, 1F, ジム, power_rack, [9150, 4835, 11000, 6465], "-y", 0, [8300, 3900, 10250, 6200]]
+    - [G-DAP, 新規, 1F, ジム, dap, [8300, 100, 9880, 1220], "+y", 0, null]
+    - [G-PR, 置換, 1F, ジム, pulldown_row, [11710, 4525, 12600, 6525], "-y", 0, [8300, 100, 9050, 1900]]
+    - [G-LE, 新規, 1F, ジム, leg_ext_curl, [10160, 100, 11180, 1520], "+y", 0, null]
+    - [G-BN, 置換, 1F, ジム, bench, [9761, 4300, 10390, 5603], "-y", 0, [11600, 2400, 12200, 3700]]
+    - [J-K1, 移設, 1F, ジム, counter_ct, [8300, 6090, 9150, 6465], "-y", 0, [12225, 4600, 12600, 5400]]
+    - [B1-U, 置換, 1F, 浴室, tub, [100, 10600, 1700, 12200], "+x", 0, [900, 11400, 2700, 12200]]
+    - [WS-L1, 新規, 1F, 洗面・脱衣, linen, [3500, 11350, 3950, 12200], "+x", 0, null]
+  removed:                        # [旧 ID, 名称, 矩形, 理由]
+    - [GYM04, ダンベルラック, [11300, 4525, 11900, 6525], 依頼の 6 機種に含まれない（G10・要施主確認）]
+    - [GYM05, ストレッチマット, [11600, 100, 12400, 1600], 依頼の 6 機種に含まれない（G10・要施主確認）]
+  replaces_gym: {GYM01: G-RK, GYM02: G-TM, GYM03: G-PR, GYM06: G-BN}
+  zones:                          # [対象 ID, 種別 hard|soft, 名前, [x0, y0, x1, y1]]（規則は md 6 章。hard は室内に全部入る）
+    - [1MB-B1, soft, 側面 西, [9300, 10050, 9900, 11750]]
+    - [1MB-B1, soft, 側面 東, [11700, 10050, 12300, 11750]]
+    - [D-B1, soft, 側面 西, [10800, 10050, 11400, 11750]]
+    - [A-B1, soft, 側面 西, [6430, 550, 7030, 2250]]
+    - [B-B1, soft, 側面 東, [1070, 10050, 1670, 11750]]
+    - [C-B1, soft, 側面 西, [3730, 10050, 4330, 11750]]
+    - [1MB-W1, soft, 扉前, [8900, 10000, 9500, 11800]]
+    - [1MB-C1, soft, 引出し前, [10000, 9300, 10800, 9900]]
+    - [D-W1, soft, 扉前, [8900, 10000, 9500, 11800]]
+    - [D-C1, soft, 引出し前, [10200, 11150, 11000, 11750]]
+    - [A-C1, soft, 引出し前, [5950, 1200, 6550, 2000]]
+    - [B-C1, soft, 引出し前, [1750, 11150, 2550, 11750]]
+    - [C-C1, soft, 引出し前, [2850, 11150, 3650, 11750]]
+    - [WS-L1, soft, 扉前, [3950, 11350, 4550, 12200]]
+    - [G-TM, hard, 後方安全帯, [11180, 100, 12100, 2100]]
+    - [G-TM, soft, 側面 西, [10680, 2100, 11180, 4190]]
+    - [G-TM, soft, 側面 東, [12100, 2100, 12600, 4190]]
+    - [G-RK, hard, 前方（歩き出し）, [8975, 3735, 11175, 4835]]
+    - [G-RK, hard, バー端 西, [8475, 4235, 9150, 5635]]
+    - [G-RK, hard, バー端 東, [11000, 4235, 11675, 5635]]
+    - [G-DAP, soft, 前方, [8300, 1220, 9880, 2420]]
+    - [G-PR, soft, 側面 西, [11110, 4525, 11710, 6525]]
+    - [G-LE, soft, 前方, [10160, 1520, 11180, 2120]]
+    - [J-K1, soft, 前方, [8300, 5490, 9150, 6090]]
+    - [B1-U, soft, 洗い場, [1700, 9750, 3400, 12200]]
+  zone_rules:                     # 規則から zones を再計算して一致させる（K04・K06）
+    bed_side: 600                 # 長辺の脇。足元から頭の 450 手前まで（A4）
+    bed_head_skip: 450
+    storage_front: 600
+    treadmill: {rear: 2000, side: 500}          # G1
+    rack: {front: 1100, bar: 2200, bar_end: 500, v_from: 830, v_to: 2230}   # G2
+    dap_front: 1200               # G3
+    pulldown_side: 600            # G4
+    leg_front: 600                # G5
+    counter_front: 600
+  entries:                        # 扉から入った点（600 の通路の始点）
+    主寝室: [1F, 9000, 9200]
+    居室D: [2F, 9000, 9200]
+    居室A: [2F, 6600, 3425]
+    居室B: [2F, 1300, 8600]
+    居室C: [2F, 4050, 8600]
+    ジム: [1F, 8650, 3300]
+    浴室: [1F, 3100, 10700]
+    洗面・脱衣: [1F, 3800, 10700]
+  corridor_mm: 600
+  gap_rule: [5, 250]              # 家具どうし・壁とのすき間は 0〜5 か 250 以上（furniture.gap_errors と同じ）
+  exceptions: {G-BN: [G-RK]}      # G8 ベンチの格納位置はラックの内側（足跡・使用域の重なりを許す）
+  bedrooms: {主寝室: bed_K, 居室D: bed_SD, 居室A: bed_S, 居室B: bed_S, 居室C: bed_S}
+  head_windows: {1MB-B1: AW-1, D-B1: AW-6, A-B1: AW-3, B-B1: AW-4, C-B1: AW-5}
+  outlet_reach_mm: 300            # A5 ヘッドボードのコンセント用
+  gym:
+    ceiling_fl: 3180
+    window_sill_fl: 2000
+    window_near_mm: 300
+    overhead: {G-RK: 600, G-DAP: 0, G-PR: 0, G-TM: 300}   # G6・G7（TM は踏み台 200＋身長 1,900 を足して判定）
+    runner_mm: 1900
+    step_up_mm: 200
+    mirror: [8400, 6465, 11200, 6525]
+    tm_outlet_now: [PD1-11, 10950, 100]
+    tm_outlet_new: [PD1-11, 12600, 4190]          # G11 提案（E 面・一般 PW1-GYM-15 の北隣）
+    tm_outlet_max_mm: 1000
+    loads_kg: {G-TM: 197, G-RK: 628, G-DAP: 574, G-PR: 205, G-LE: 204, G-BN: 46, J-K1: 40, users: 160}   # G12（ラックにプレート 300＋バー 20、利用者 80×2）
+    user_on_kg: 100
+    design_load: 5000             # N/m²（ブリーフ 12 章「ジムの床スラブ（積載 5kN/m²）」）
+  bath:
+    drain_tub: [900, 11400]       # B4
+    drain_floor: [2550, 11800]    # B5
+    branch_head: [CO-6, 1700, 11800]
+    drain_max_mm: 1500
+    rim_fl: 600
+    rim_ref: 450                  # B6
+    wash_min: [1200, 1600]
+    person_kg: 80
+    ref_load: 1800                # N/m²（令85条 住宅の居室の床用。参考）
+  delivery:
+    margin: 50
+    clear_minus: 50               # G13 有効幅＝扉幅−50
+    pieces:                       # [ID, 最大の部材 (mm), 仮定]
+      - [1MB-B1, [900, 1950, 250], A6]
+      - [D-B1, [1200, 1950, 250], A6]
+      - [A-B1, [970, 1950, 250], A6]
+      - [B-B1, [970, 1950, 250], A6]
+      - [C-B1, [970, 1950, 250], A6]
+      - [G-TM, [2090, 920, 1420], G14]
+      - [G-RK, [2440, 300, 200], G14]
+      - [G-DAP, [2420, 600, 400], G14]
+      - [G-PR, [2160, 900, 600], G14]
+      - [G-LE, [1420, 900, 1350], G14]
+      - [G-BN, [1303, 629, 457], G14]
+      - [B1-U, [1600, 1600, 600], B8]
+    routes:                       # [行き先 ID, [[階, ラベル（"" は扉の無い開口）, 室 A, 室 B], ...]]（室 A・B の間のその開口を通る。屋外＝外部）
+      - [1MB-B1, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, "", 廊下（北）, 廊下（東）], [1F, WD-3, 廊下（東）, 主寝室]]]
+      - [D-B1, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, WD-3, 廊下（北）, 階段], [2F, "", 廊下（北）, 廊下（東）], [2F, WD-3, 廊下（東）, 居室D]]]
+      - [A-B1, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, WD-3, 廊下（北）, 階段], [2F, "", 廊下（中央）, 廊下（北）], [2F, "", ホール（2F）, 廊下（中央）], [2F, WD-3, 居室A, ホール（2F）]]]
+      - [B-B1, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, WD-3, 廊下（北）, 階段], [2F, "", 廊下（北西）, 廊下（北）], [2F, WD-3, 廊下（北西）, 居室B]]]
+      - [C-B1, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, WD-3, 廊下（北）, 階段], [2F, "", 廊下（北西）, 廊下（北）], [2F, WD-3, 廊下（北西）, 居室C]]]
+      - [GYM, [[1F, SD-1, 屋外, 玄関土間], [1F, SSD-1, 玄関ホール, ジム]]]
+      - [B1-U, [[1F, SD-1, 屋外, 玄関土間], [1F, GD-2, 玄関ホール, 廊下（中央）], [1F, "", 廊下（中央）, 廊下（北）], [1F, WD-2, ランドリー, 廊下（北）], [1F, WD-4, ランドリー, 洗面・脱衣], [1F, WD-3, 浴室, 洗面・脱衣]]]
+  expected:                       # 干渉・動線検査（v90_checks_geom.csv）の合格以外の判定（これ以外は全て合格。参考は C-G-41 だけ）
+    注意: [C-G-17, C-G-36, C-G-37, C-G-38, C-G-39, C-B-09, C-B-10, C-B-13, C-X-01]
+    要変更: [C-G-22, C-G-40, C-B-08]
+    参考: [C-G-41]
+  views:                          # 名前: [表題, 階, 室（null＝階の全室）, 余白 mm]
+    floor1: [1F 全体（寝室・ジム・浴室の配置案）, 1F, null, 400]
+    floor2: [2F 全体（居室A〜D のベッド）, 2F, null, 400]
+    master: [主寝室（キング）, 1F, [主寝室], 600]
+    room_d: [居室D（セミダブル）, 2F, [居室D], 600]
+    gym: [ジム（6 機種・使用域）, 1F, [ジム], 500]
+    bath: [浴室（ARW1616）・洗面・脱衣, 1F, [浴室, 洗面・脱衣, 収納（脱衣）], 400]
+  colors:                         # 【仮定 P1】図の色（形の確認用）
+    floor: "#F2EEE6"
+    wall: "#4D4D4D"
+    existing: "#CFC8B8"
+    bed: "#D9A066"
+    case: "#A9744F"
+    gym: "#3E6FB0"
+    bench: "#6FA0D8"
+    tub: "#8CCBE0"
+    zone_hard: "#E04B3A"
+    zone_soft: "#F2B134"
+    door: "#2E8B57"
+    window: "#3A8FD6"
+    old: "#888888"
+    point: "#1B5E7A"
+  color_of: {bed_K: bed, bed_SD: bed, bed_S: bed, nightstand: case, counter_ct: case, linen: case, treadmill: gym, power_rack: gym, dap: gym, pulldown_row: gym, leg_ext_curl: gym, bench: bench, tub: tub}
+  alpha: {zone_hard: 0.30, zone_soft: 0.25}
+  zone_probes:                    # [図, 点, 種別]（他の使用域・足跡・文字が無い点）
+    - [gym, [11850, 900], zone_hard]
+    - [gym, [9400, 3790], zone_hard]
+  figure: {size: [16, 10], dpi: 100, plan_axes: [0.02, 0.06, 0.62, 0.88], legend_axes: [0.66, 0.06, 0.33, 0.88], label_min_px: 50, probe_inset: 0.12}
+  checks: {png_min_bytes: 15000, nonwhite: [0.10, 0.90], zone_tol: 3}
+  layout: {code: study/furniture_v90.py, out: study/furniture_v90}

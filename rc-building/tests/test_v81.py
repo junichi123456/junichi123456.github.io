@@ -69,7 +69,7 @@ def test_t03_spec_append_only():
     new = (ROOT / "spec.yaml").read_text(encoding="utf-8")
     assert new.startswith(old)
     a, b = yaml.safe_load(old), _spec()
-    for k in [k for k in b if k not in a and (k == "pv_carport_v81" or re.search(r"_v8[2-9]$", k))]:
+    for k in [k for k in b if k not in a and (k == "pv_carport_v81" or re.search(r"_v(8[2-9]|9\d)$", k))]:
         b.pop(k)
     assert a == b
     fh3 = next(f for f in _spec()["long_life"]["floor_hatches"] if f[0] == "FH-3")

@@ -1747,5 +1747,6 @@
  "stale_note_v86": "v8.6: 株式 100%・取り崩し率 1.5% の年ごとの余剰（surplus_v86）は試算。MC の規則を写した再計算のみで、finance・図面・3D・CG・IFC は変更・再生成していない",
  "stale_note_v87": "v8.7: 実データ（米国株 1871〜・ヒストリカルとブロックブートストラップ）で MC を作り直した比較（hist_mc_v87）は試算。finance・図面・3D・CG・IFC は変更・再生成していない",
  "stale_note_v88": "v8.8: 簡易な 3D 風の図（preview3d_v88）は matplotlib の平行投影による確認用の簡易図（CG ではない）。3D・CG・IFC（dist の model.glb など）は旧状態（v7.0）のまま再生成していない（本計画 C5b の追加屋根・増設 10 枚・柱 15 本は 3D・CG・IFC に無い）",
- "stale_note_v89": "v8.9: 室内の簡易 3D 風図（interior_v89）は matplotlib の平行投影による確認用の簡易図（CG ではない）。内装 CG（dist/render/interior）・3D・CG・IFC は旧状態（v7.0）のまま再生成していない（本番の間取り v6.9・家具は不変）"
+ "stale_note_v89": "v8.9: 室内の簡易 3D 風図（interior_v89）は matplotlib の平行投影による確認用の簡易図（CG ではない）。内装 CG（dist/render/interior）・3D・CG・IFC は旧状態（v7.0）のまま再生成していない（本番の間取り v6.9・家具は不変）",
+ "stale_note_v90": "v9.0: 家具・ジム機器・浴槽の配置案（furniture_v90）は study の平面図（matplotlib の 2D。CG ではない）。本番の家具（src/furniture.py）・gym_layout・図面・内装 CG・3D・CG・IFC は旧状態のまま再生成していない"
 }

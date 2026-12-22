@@ -142,7 +142,7 @@ def test_t03_spec_append_only():
     assert new.startswith(old)
     a, b = yaml.safe_load(old), _spec()
     b.pop("pv_walkway_v80")
-    for k in [k for k in b if k not in a and re.search(r"_v8[1-9]$", k)]:
+    for k in [k for k in b if k not in a and re.search(r"_v(8[1-9]|9\d)$", k)]:
         b.pop(k)
     assert a == b
     fh3 = next(f for f in _spec()["long_life"]["floor_hatches"] if f[0] == "FH-3")

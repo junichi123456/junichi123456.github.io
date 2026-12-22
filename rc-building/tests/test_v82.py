@@ -77,7 +77,7 @@ def test_t03_spec_append_only():
     new = (ROOT / "spec.yaml").read_text(encoding="utf-8")
     assert new.startswith(old)
     a, b = yaml.safe_load(old), _spec()
-    for k in [k for k in b if k not in a and (k == "pv_plan_v82" or re.search(r"_v8[3-9]$", k))]:
+    for k in [k for k in b if k not in a and (k == "pv_plan_v82" or re.search(r"_v(8[3-9]|9\d)$", k))]:
         b.pop(k)
     assert a == b
     fh3 = next(f for f in _spec()["long_life"]["floor_hatches"] if f[0] == "FH-3")
@@ -238,7 +238,7 @@ def test_t13_brief_readme_render_log():
     src = (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_text(encoding="utf-8")
     assert src.count("\n## 88. ") == 1
     heads = re.findall(r"\n## (\d+)\. ", src)
-    assert int(heads[-1]) in (88, 89, 90, 91, 92, 93, 94)  # v8.4・v8.5・v8.6・v8.7・v8.8・v8.9 が 89・90・91・92・93・94 章を足す
+    assert int(heads[-1]) in (88, 89, 90, 91, 92, 93, 94, 95)  # v8.4・v8.5・v8.6・v8.7・v8.8・v8.9・v9.0 が 89〜95 章を足す
     old = _git_show("docs/kawazanyo_design_brief_v3.md").decode("utf-8")
     i = src.index("\n## 88. ")
     assert src[:i].rstrip("\n") == old.rstrip("\n")
@@ -285,10 +285,10 @@ def test_t13_brief_readme_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v82"] == Q.STALE_V82 and d["stale_since"] == "v7.0" and d["stale_note_v81"] == P.STALE_V81 and "stale_note_v80" in d and "prev_stale_since" in d
     keys = list(d)
-    keys = [k for k in keys if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89")]  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
+    keys = [k for k in keys if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90")]  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
     assert keys[-1] == "stale_note_v84" and keys[-2] == "stale_note_v82" and keys[-3] == "stale_note_v81"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))
-    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89")} == o
+    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90")} == o
 
 
 def test_t14_deterministic(D):
