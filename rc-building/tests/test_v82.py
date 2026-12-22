@@ -238,7 +238,7 @@ def test_t13_brief_readme_render_log():
     src = (ROOT / "docs" / "kawazanyo_design_brief_v3.md").read_text(encoding="utf-8")
     assert src.count("\n## 88. ") == 1
     heads = re.findall(r"\n## (\d+)\. ", src)
-    assert int(heads[-1]) in (88, 89, 90, 91, 92, 93, 94, 95, 96, 97)  # v8.4・v8.5・v8.6・v8.7・v8.8・v8.9・v9.0・v9.1・v9.2 が 89〜97 章を足す
+    assert int(heads[-1]) in (88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98)  # v8.4・v8.5・v8.6・v8.7・v8.8・v8.9・v9.0・v9.1・v9.2 が 89〜97 章を足す
     old = _git_show("docs/kawazanyo_design_brief_v3.md").decode("utf-8")
     i = src.index("\n## 88. ")
     assert src[:i].rstrip("\n") == old.rstrip("\n")
@@ -285,10 +285,10 @@ def test_t13_brief_readme_render_log():
     d = json.loads((ROOT / "dist" / "render" / "render_log.json").read_text(encoding="utf-8"))
     assert d["stale_note_v82"] == Q.STALE_V82 and d["stale_since"] == "v7.0" and d["stale_note_v81"] == P.STALE_V81 and "stale_note_v80" in d and "prev_stale_since" in d
     keys = list(d)
-    keys = [k for k in keys if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92")]  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
+    keys = [k for k in keys if k not in ("stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92", "stale_note_v93")]  # v8.5・v8.6・v8.7・v8.8・v8.9 が末尾に足す
     assert keys[-1] == "stale_note_v84" and keys[-2] == "stale_note_v82" and keys[-3] == "stale_note_v81"
     o = json.loads(_git_show("dist/render/render_log.json").decode("utf-8"))
-    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92")} == o
+    assert {k: v for k, v in d.items() if k not in ("stale_note_v82", "stale_note_v84", "stale_note_v85", "stale_note_v86", "stale_note_v87", "stale_note_v88", "stale_note_v89", "stale_note_v90", "stale_note_v91", "stale_note_v92", "stale_note_v93")} == o
 
 
 def test_t14_deterministic(D):

@@ -17,7 +17,7 @@ DATA = ROOT / "data" / "layout_v92"
 
 @pytest.fixture(scope="module")
 def D():
-    return V.collect()
+    return V.collect(check_disk=False)  # v9.3 が render_log の末尾に足す。ディスク一致は t13
 
 
 def _ok(D, *ks):
@@ -95,8 +95,16 @@ def test_t12_unchanged(D):
     _ok(D, "K17", "K18", "K19")
 
 
-def test_t13_docs(D):
+def test_t13_docs(D, tmp_path):
     _ok(D, "K20")
+    import layout_v93 as V93  # v9.3 が末尾に stale_note_v93 を足す
+    for rel, fns in (("docs/kawazanyo_design_brief_v3.md", [lambda f: V.update_brief(f, D)]), ("README.md", [lambda f: V.update_readme(f, D)]),
+                     ("dist/render/render_log.json", [V.update_render_log, V93.update_render_log])):
+        f = tmp_path / Path(rel).name
+        f.write_bytes((ROOT / rel).read_bytes())
+        for fn in fns:
+            fn(f)
+        assert f.read_bytes() == (ROOT / rel).read_bytes(), rel
 
 
 def test_t14_accept(D):
@@ -106,7 +114,9 @@ def test_t14_accept(D):
     assert rows[0] == V.HEADS["v92_accept"] and rows[1:] == D["accept"]
 
 
-def test_t15_main_writes_nothing():
+def test_t15_main_writes_nothing(monkeypatch):
+    collect = V.collect
+    monkeypatch.setattr(V, "collect", lambda check_disk=True: collect(check_disk=False))
     files = [ROOT / t for t in V.write_targets()]
     before = [f.stat().st_mtime_ns for f in files]
     assert V.main([]) == 0
