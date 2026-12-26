@@ -1,0 +1,3472 @@
+# 設備・仕上・照明などの数値（v9.6 委託用）。形は model.json が正。食い違うときは SPEC.md 1.3 の優先順位に従う
+requirements:
+  indoor:
+    summer_t:
+    - 25.0
+    - 26.0
+    winter_t:
+    - 20.0
+    - 21.0
+    rh:
+    - 55
+    - 60
+  use: 一戸建ての住宅
+  stories: 2
+  stair:
+    min_width: 750
+    max_riser: 230
+    min_tread: 150
+    min_width_req: 1200
+    count_req: 1
+  corridor_min: 1100
+  daylight_ratio: 0.1529
+  daylight_k: 3.0
+  parking: 3
+  fence_height: 2200
+structure:
+  system: 壁式鉄筋コンクリート造（平13国交告1026号）
+  concrete:
+    Fc: 24
+    Fd: 24
+    wc_max: 0.5
+    nominal: 27〜30（W/C 50%を満たす調合・呼び強度30相当の見込み）
+    cement: 普通ポルトランドセメント（JIS R 5210）
+    unit_water_max: 185
+    unit_cement_min: 270
+    slump: 18
+    air:
+    - 4.5
+    - 1.5
+    chloride_max: 0.3
+    asr: 区分A（無害）の骨材 または アルカリ総量 3.0kg/m³ 以下
+    curing_days: 5
+  rebar:
+    D10-D16: SD295
+    D19-D25: SD345
+  cover_min:
+    wall_in: 40
+    wall_out: 50
+    slab: 30
+    roof_top: 40
+    earth_contact: 50
+    foundation: 70
+  cover_design:
+    wall_in: 50
+    wall_out: 60
+    slab: 40
+    roof_top: 50
+    earth_contact: 60
+    foundation: 80
+  rebar_spec:
+    std: JIS G 3112
+    lap: D16 以下 重ね継手
+    weld: D19 以上 ガス圧接
+    spacer: 土に接する部分・外壁屋外側はコンクリート製
+    opening: 人通口・スリーブ・床点検口 縦横 2-D13＋斜め 2-D13（構造設計者が確定）
+  wall_bars: D13@200 ダブル
+  slab_bars: D13@200 ダブル（上下端）
+  local_thick: []
+glazing:
+  frame: 樹脂サッシ（トリプルガラス対応・FIX）
+  build_1f: 外 防犯合わせ（CP・UVカット中間膜 60mil）8.8 + Ar16 + 4 + Ar16 + Low-E 5
+  build_2f: 外 防犯合わせ（CP・UVカット中間膜 60mil）8.8 + Ar16 + 4 + Ar16 + Low-E 5
+  low_e: 2
+  ug: 0.6
+  uw: 0.9
+  types:
+    gain:
+      name: 日射取得型 Low-E トリプル
+      g: 0.45
+      tv: 0.62
+    shield:
+      name: 遮熱型 Low-E トリプル
+      g: 0.28
+      tv: 0.5
+  side_type:
+    S: gain
+    N: gain
+    E: shield
+    W: shield
+  quad:
+    labels:
+    - AW-LS
+    - AW-LW
+    name: Low-E クアッド（Kr）
+    build_1f: 外 防犯合わせ（CP・UVカット中間膜 60mil）8.8 + Kr12 + 4 + Kr12 + 4 + Kr12 + Low-E 5
+    low_e: 3
+    ug: 0.35
+    uw: 0.65
+    types:
+      gain:
+        name: 日射取得型 Low-E クアッド
+        g: 0.4
+        tv: 0.56
+      shield:
+        name: 遮熱型 Low-E クアッド
+        g: 0.25
+        tv: 0.45
+  tuv: 0.01
+uv_shading:
+  type: 外付け電動スクリーン（ZIP型・両側レールで生地を保持・日射/風センサー連動、寝室は完全遮光の生地）
+  sides:
+  - S
+  - E
+  - W
+  months:
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  fc: 0.15
+  box:
+    h: 200
+    d: 150
+  extra_windows: []
+interior:
+  principles:
+  - すばらしいデザインは安全であるべき — 子どもの頭・指が挟まるすき間、転落・転倒・衝突・感電・絞首の危険をつくらない
+  - 清掃とメンテナンスが簡易であるべき — ほこりが溜まる凹凸・目地・溝をつくらず、頻繁な手入れを要する素材・機構を使わない
+  guard_height: 1100
+  head_gap:
+  - 100
+  - 230
+  finger_gap:
+  - 8
+  - 25
+  stair:
+    max_slope: 0.857
+    step_rule:
+    - 550
+    - 650
+    max_nosing_gap: 30
+  corner_r: 10
+  furniture: 突っ張り（床・天井）＋家具自体の構造で転倒を防ぐ。RC 壁には固定しない（外断熱の躯体に穴をあけない）
+  child_lock_h: 1400
+wifi:
+  standard: Wi-Fi 7（6GHz/5GHz）天井埋込 AP・PoE＋・有線バックホール（Cat6A）。住人用 SSID は 5/6GHz のみ（2.4GHz は IoT 用の非公開 SSID だけ）
+  freq_mhz: 5500
+  loss:
+    wall: 25.0
+    partition: 4.0
+    door: 4.0
+    stair: 6.0
+    glass_door: 3.0
+    glass: 3.0
+    slab: 30.0
+  rx_h: 1200
+  ap_h: 2800
+  eirp_range:
+  - 6
+  - 20
+  premium:
+    dbm: -55
+    measure_dbm: -60
+    rooms:
+    - 1F リビング・ダイニング
+    - 1F キッチン
+    - 1F ジム
+    - 1F 主寝室
+    - 2F 居室A
+    - 2F 居室B
+    - 2F 居室C
+    - 2F 居室D
+    - 2F 図書室
+    - 2F シアター
+    wired:
+    - 2F 居室A
+    - 2F 居室B
+    - 2F 居室C
+    - 2F 居室D
+    - 1F リビング・ダイニング
+    - 2F シアター
+  quiet:
+    median:
+    - -70
+    - -65
+    p90_max: -62
+    min: -75
+    measure:
+    - -70
+    - -64
+    target_dbm: -67
+    rooms:
+    - 1F 洗面・脱衣
+    - 1F 浴室
+    - 1F ランドリー
+    - 1F トイレ（手洗い付）
+    - 2F トイレ（手洗い付）
+    note: 携帯電話の電波は抑えない（施主の指示の対象外）。壁内の電波減衰材は使わない
+  general:
+    dbm: -67
+    cover: 0.9
+    min: -75
+  aps:
+  - id: AP1-1
+    floor: 1F
+    xy:
+    - 4750
+    - 2750
+    eirp: 6
+    role: リビング・ダイニング
+    via:
+    - C3
+  - id: AP1-2
+    floor: 1F
+    xy:
+    - 3750
+    - 6750
+    eirp: 19
+    role: キッチン
+    via:
+    - C3
+  - id: AP1-3
+    floor: 1F
+    xy:
+    - 7250
+    - 7750
+    eirp: 6
+    role: 廊下（北）
+    via:
+    - C3
+    - C5
+  - id: AP1-4
+    floor: 1F
+    xy:
+    - 7750
+    - 3750
+    eirp: 20
+    role: 玄関ホール
+    via:
+    - C3
+    - C6
+  - id: AP1-5
+    floor: 1F
+    xy:
+    - 8750
+    - 1750
+    eirp: 20
+    role: ジム
+    via:
+    - C3
+    - C4
+  - id: AP1-6
+    floor: 1F
+    xy:
+    - 10750
+    - 10750
+    eirp: 6
+    role: 主寝室
+    via:
+    - C3
+    - C4
+    - C7
+  - id: AP1-7
+    floor: 1F
+    xy:
+    - 9250
+    - 7750
+    eirp: 6
+    role: 廊下（東）
+    via:
+    - C3
+    - C4
+    - C7
+  - id: AP2-1
+    floor: 2F
+    xy:
+    - 2700
+    - 1900
+    eirp: 14
+    role: 図書室
+    via: []
+  - id: AP2-3
+    floor: 2F
+    xy:
+    - 7750
+    - 3250
+    eirp: 14
+    role: 居室A
+    via:
+    - C8
+    - C13
+  - id: AP2-4
+    floor: 2F
+    xy:
+    - 6250
+    - 4250
+    eirp: 19
+    role: ホール（2F）
+    via:
+    - C8
+    - C13
+  - id: AP2-5
+    floor: 2F
+    xy:
+    - 10250
+    - 3250
+    eirp: 9
+    role: シアター
+    via:
+    - C8
+    - C9
+  - id: AP2-6
+    floor: 2F
+    xy:
+    - 1250
+    - 10750
+    eirp: 20
+    role: 居室B
+    via:
+    - C12
+  - id: AP2-7
+    floor: 2F
+    xy:
+    - 3250
+    - 10750
+    eirp: 20
+    role: 居室C
+    via:
+    - C12
+  - id: AP2-8
+    floor: 2F
+    xy:
+    - 10750
+    - 10750
+    eirp: 6
+    role: 居室D
+    via:
+    - C8
+    - C10
+  ssid_vlan:
+  - - 10
+    - 住人
+    - 5/6GHz の SSID（WPA3）
+  - - 20
+    - 制御（IoT）
+    - 2.4GHz の非公開 SSID・機器ごとの鍵（スクリーン・照明・ロボット等）
+  - - 30
+    - 防犯
+    - 有線のみ（カメラ・NVR・門のインターホン）
+  - - 40
+    - 来客
+    - 5GHz の SSID・端末間の通信を遮断
+  - - 99
+    - 管理
+    - 有線のみ（スイッチ・AP の管理）
+  rack:
+    id: MC-6
+    xy:
+    - 3100
+    - 6650
+    floor: 2F
+    equipment:
+    - パッチパネル Cat6A 48 口×2
+    - ルーター（WAN1 光・WAN2 5G/LTE 自動切替。警備の LTE とは別）
+    - PoE スイッチ 24 口（2.5G・802.3bt・給電 740W 以上）
+    - 有線用スイッチ 24 口（10G アップリンク）
+    - ONU
+    - KNX/Matter ゲートウェイ
+    - NVR
+    - UPS 1.5kVA
+    poe_budget_w: 740
+    poe_loads:
+    - - AP
+      - 18
+      - 30
+    - - カメラ
+      - 4
+      - 15
+    - - 門のインターホン
+      - 1
+      - 15
+    - - 予備
+      - 3
+      - 30
+    ups:
+      kva: 1.5
+      load_kw: 0.6
+      min_runtime_min: 15
+      note: 切替時の瞬断用。長い停電は屋外蓄電池 OB-1 の特定負荷（ネットワーク・警備）から給電
+  entry:
+    route: lifeline.comm
+    pit_sleeve: SL-C1
+    sleeve_xy:
+    - 7600
+    - -245
+    conduit: 地中 φ50×2（1 本は予備で 2 社目の回線用）
+    pullbox: 門の塀の通信用プルボックス（電力盤とは別区画・下端 FGL+1
+    200 以上）: null
+  riser:
+    id: SL-C2
+    xy:
+    - 5800
+    - 5900
+    dia: 100
+    n: 4
+    spare: 2
+    from: DS-1（PS・DS）の天井
+    to: 2F 機械室（MC-6 へ天井内）
+  cable:
+    type: Cat6A U/FTP LSZH
+    per_ap: 2
+    spare_pf: 予備 PF φ28 を各経路 1 本（呼び線入り）
+    slack_m: 3.0
+    detour: 1.1
+    max_m: 90
+    ceiling_h: 2900
+    rack_h: 2000
+    support: J フック（天井懐 約 380mm）。LGS は天井内で越え、水回りの天井内は通さない
+  sleeves:
+  - id: SL-C3
+    floor: 1F
+    wall: X2
+    xy:
+    - 5400
+    - 6300
+    to: キッチン・LD→DS-1（PS・DS）側
+  - id: SL-C4
+    floor: 1F
+    wall: X3
+    xy:
+    - 8200
+    - 4500
+    to: ジム→廊下（中央）側
+  - id: SL-C5
+    floor: 1F
+    wall: Y3
+    xy:
+    - 7400
+    - 7100
+    to: 廊下（中央）→廊下（北）
+  - id: SL-C6
+    floor: 1F
+    wall: Y2
+    xy:
+    - 6200
+    - 4925
+    to: 玄関ホール→PS・DS・廊下（中央）側
+  - id: SL-C7
+    floor: 1F
+    wall: Y3
+    xy:
+    - 9200
+    - 7100
+    to: ジム側→廊下（東）の天井内→主寝室・AP1-7（v6.9）
+  - id: SL-C8
+    floor: 2F
+    wall: X2
+    xy:
+    - 5400
+    - 7550
+    to: 廊下（北西）→廊下（北）側
+  - id: SL-C9
+    floor: 2F
+    wall: X3
+    xy:
+    - 8200
+    - 3000
+    to: 居室A→シアター
+  - id: SL-C10
+    floor: 2F
+    wall: X3
+    xy:
+    - 8200
+    - 9000
+    to: 階段（吹抜）側→居室D（v6.9・居室D が X3 まで広がり直接入る）
+  - id: SL-C12
+    floor: 2F
+    wall: Y3
+    xy:
+    - 1500
+    - 7100
+    to: 機械室→廊下（北西）→居室B・C
+  - id: SL-C13
+    floor: 2F
+    wall: Y2
+    xy:
+    - 6200
+    - 4925
+    to: PS・DS→ホール（2F）→居室A
+  sleeve_spec:
+    dia: 100
+    n: 2
+    z: 2950
+    pitch: 150
+    edge_clear: 300
+  lan_outlets:
+  - id: LAN-A
+    floor: 2F
+    room: 居室A
+    xy:
+    - 7950
+    - 2300
+    z: 800
+    n: 2
+    where: 東の RC（X3 面。机の位置）
+  - id: LAN-B
+    floor: 2F
+    room: 居室B
+    xy:
+    - 2450
+    - 11000
+    z: 800
+    n: 2
+    where: 東の LGS（机の位置）
+  - id: LAN-C
+    floor: 2F
+    room: 居室C
+    xy:
+    - 5200
+    - 11000
+    z: 800
+    n: 2
+    where: 東の RC（X2 面。机の位置）
+  - id: LAN-D
+    floor: 2F
+    room: 居室D
+    xy:
+    - 8300
+    - 9800
+    z: 800
+    n: 2
+    where: 西の X3 RC 面（v6.9。扉の軌跡 y≦9
+    650 の北・ワードローブの南）: null
+  - id: LAN-L1
+    floor: 1F
+    room: リビング・ダイニング
+    xy:
+    - 5200
+    - 1000
+    z: 300
+    n: 4
+    where: サイドボード L-S1 の背面（X2 の RC に打込み）
+  - id: LAN-L2
+    floor: 1F
+    room: リビング・ダイニング
+    xy:
+    - 300
+    - 2800
+    z: 1100
+    n: 2
+    where: リビング収納 LDK-C2 の中
+  - id: LAN-T1
+    floor: 2F
+    room: シアター
+    xy:
+    - 12500
+    - 150
+    z: 300
+    n: 4
+    where: AV ボード TH-A の背面（南の RC に打込み）
+  - id: LAN-T2
+    floor: 2F
+    room: シアター
+    xy:
+    - 12500
+    - 3300
+    z: 2900
+    n: 1
+    where: 天井（プロジェクター用）
+  lan_note: 机の高さか家具の背面に置き、コードを床に這わせない（掃除ロボットの規則に合う）。RC の口は打設前に位置を決め CD φ28 で天井懐へ上げる
+smart:
+  bus: KNX（有線）＋ Matter over Thread/Wi-Fi（ゲートウェイ）
+  api: ローカル API（ゲートウェイ）＋ HEMS（ECHONET Lite）
+  safety: 強風・凍結・火災・停電時は自動制御・手元スイッチが bot の指令より優先
+  lighting_schedule:
+  - - 0
+    - 2200
+    - 10
+  - - 5
+    - 2200
+    - 10
+  - - 6
+    - 3000
+    - 50
+  - - 8
+    - 5000
+    - 100
+  - - 16
+    - 4500
+    - 100
+  - - 18
+    - 3000
+    - 70
+  - - 20
+    - 2700
+    - 40
+  - - 22
+    - 2200
+    - 15
+  - - 24
+    - 2200
+    - 10
+  screen_winter_night:
+    months:
+    - 12
+    - 1
+    - 2
+    - 3
+    from: 日没
+    to: 日の出
+    target: LDK 南窓・西窓の ZIP スクリーン
+    reason: 断熱と防犯
+  robots:
+    floors:
+    - 1F
+    - 2F
+    dock: 自動ゴミ収集・給排水直結（水拭き）
+    max_step: 5
+    under_clear:
+    - 0
+    - 250
+vehicle_security:
+  gate: 電動シャッターゲート W8,400・H2,200（巻取り式・目隠し・施錠・開閉センサー・こじ開け検知、停電時は内側から手動）＋人用門扉 W1,200（電気錠）。RC 塀 H2.2＋忍び返し（v5.6）
+  bollards:
+    n: 0
+    note: いったん廃案（v5.5 は 3 本、docs/history/site_v55.json）
+    setback: 1200
+    d: 220
+    h: 800
+  wheel_stop: 前向き駐車（車の前面＝CAN 配線の多いヘッドライト側を敷地の奥へ）
+  key_box: 電波遮断キーボックス（玄関ホールの収納内、外壁から5m 以上・RC 壁の内側）
+  camera: 赤外線カメラ（940nm・不可視光、虫を寄せない）門・カーポート各2台、録画は機械室・異常時は bot へ通知
+  sensor: 塀の内側に赤外線ビームセンサー、門・ボラードの状態を制御基盤に集約
+lifestyle:
+  bedrooms:
+  - 居室A
+  - 居室B
+  - 居室C
+  - 居室D
+  - 主寝室
+  co2_target: 800
+  co2_outdoor: 420
+  co2_sleep_m3h: 0.014
+  night:
+  - 22
+  - 6
+  bedroom_setpoint: 室ごとに温度を設定（初期値は全室目標の下限 = 夏25℃・冬20℃、±2℃の範囲で変更可）
+  blackout: 寝室の外付けスクリーンは完全遮光の生地（開口率0%）
+  filter: 全熱交換の給気フィルター ePM1 70%以上（PM2.5 を除去）、CO2・PM2.5・VOC センサーを各寝室と LDK に
+  water: 家全体の浄水フィルター（機械室）＋台所に逆浸透膜（RO）浄水器
+  measure: ジムに測定コーナー（体組成計・血圧計）、睡眠・活動の記録を bot に集約。エピゲノム検査は医療機関で定期測定
+  sauna: false
+security:
+  safe_room: なし（v4.44 WIC 撤去）
+  safe_door: 鋼製防犯扉（CP）・内側からのみ施錠・外から解錠不可
+  delivery_box:
+    x:
+    - 2445
+    - 3045
+    d: 600
+  intercom_x: -55
+  cameras:
+  - - -1500
+    - -1500
+  - - 14000
+    - -1500
+  - - -1500
+    - 13800
+  - - 14000
+    - 13800
+  - - 45
+    - -10500
+  - - 13445
+    - -10500
+  - - 4990
+    - -4500
+  - - 13790
+    - -4500
+exterior_lighting:
+  cct: 2200
+  cutoff: full
+  sensor: true
+  bollard_h: 600
+  spacing: 6000
+  approach_lights: false
+exterior:
+  carport: model.json の carport（既定 C6）を使う
+  canopy:
+    z: 2900
+    t: 150
+    south:
+      x:
+      - -1245
+      - 10400
+      depth: 2000
+    west:
+      y:
+      - -245
+      - 4500
+      depth: 1000
+    accent_x:
+    - 5300
+    - 8300
+    structure: 鋼製ブラケット @1,500（テーパー H 形鋼）＋断熱パッド（熱橋を切る）＋鋼板屋根 1/100
+    lights:
+      k: 2200
+      pitch: 3000
+      w: 3
+    downpipes:
+    - - -1100
+      - 4450
+    - - 10350
+      - -300
+  gate_vehicle: 8400
+  gate_person: 1200
+  gate_setback: 1500
+  gate_person_x:
+  - 145
+  - 1345
+  gate_vehicle_x:
+  - 5190
+  - 13590
+  carport_origin:
+  - 4990
+  - -10445
+  parking_pave:
+    west_margin: 0
+    east_margin: 0
+    top_margin: 0
+    nw_chamfer: 0
+    finish: 土間コンクリート
+  garbage_box:
+    w: 1600
+    d: 800
+    h: 1200
+    rect:
+    - -1855
+    - -11945
+    - -255
+    - -11145
+    door: S
+  approach:
+    line:
+    - - 745
+      - -10645
+    - - 745
+      - -3745
+    - - 6500
+      - -3745
+    - - 6500
+      - -3145
+    width: 1200
+    finish: 透水しないインターロッキング（外せる）
+utilities:
+  note: 給排水の位置は仮置き（要確認）。壁・塀の基礎はスリーブ貫通（要確認）。給水・汚水は土間コンクリートの下を通さない（管路帯＝砂利、門前は外せるインターロッキング）
+  levels:
+    fgl: GL+450（仮定）
+    gate_gl: 門の辺の外 GL±0（仮定）
+    fl1: 1FL=GL+1,500
+    cover_min: 300
+    final_invert: 最終桝の管底 約GL-320（建物出口 GL+100＝基礎立上りのスリーブ。汚1〜汚2 は 2/100、以降 1/100）
+  water:
+    dia: φ25（口径は水道局協議で決める）
+    meter:
+    - 14345
+    - -11900
+    line:
+    - - 14345
+      - -11900
+    - - 14345
+      - -1500
+    - - 12200
+      - -1500
+    - - 12200
+      - -245
+    sleeve:
+      from: 0
+      to: 1
+      pipe: VU φ75
+      pits:
+      - - 14345
+        - -11500
+      - - 14345
+        - -10300
+    entry_z: 150
+  sewer:
+    pipe: 塩ビ φ150
+    slope: 1/100
+    line:
+    - - 5600
+      - -245
+    - - 5600
+      - -3700
+    - - 4545
+      - -3700
+    - - 4545
+      - -11900
+    manholes:
+    - - 5600
+      - -745
+    - - 5600
+      - -3700
+    - - 4545
+      - -3700
+    - - 4545
+      - -7800
+    - - 4545
+      - -11900
+    final:
+    - 4545
+    - -11900
+    exit_invert: 100
+    slopes:
+    - 0.02
+    - 0.02
+    - 0.01
+    - 0.01
+    - 0.01
+    backflow: 汚1
+  strip:
+    w: 600
+    finish: 防草シート＋砂利（外せる）
+    forecourt: 外せるインターロッキング
+  storm:
+    pipe: φ150
+    slope: 1/100
+    lines:
+      west:
+      - - -1100
+        - 4450
+      - - -1700
+        - 4450
+      - - -1700
+        - -11900
+      east:
+      - - 10350
+        - -300
+      - - 10350
+        - -3900
+      - - 14045
+        - -3900
+      - - 14045
+        - -11900
+    manholes:
+    - - -1700
+      - 4450
+    - - -1700
+      - -3700
+    - - 10350
+      - -3900
+    - - 14045
+      - -3900
+    - - 14045
+      - -7800
+    finals:
+    - - -1700
+      - -11900
+    - - 14045
+      - -11900
+finish:
+  exterior: '外断熱100＋外装塗装（ベース #F5EFE3、頂部帯 #4F5B2A）、腰壁 FGL〜1FL（GL+1,500）は二丁掛タイル #4F5B2A、玄関まわり・2FL見切り #B8892D（色はいずれも仮定）'
+  roof: 外断熱防水（シート防水）。太陽光は設けない（庭のソーラーパーゴラに設置）
+  interior: 床 浮き床・フローリング／壁 化粧壁（直貼り）／天井 PB EP
+colors:
+  base: '#F5EFE3'
+  assort: '#4F5B2A'
+  accent: '#B8892D'
+  dotcon: '#D8C9A8'
+  fence_range:
+  - '#FFF8F0'
+  - '#ECE7D1'
+  fence: '#F0EAD7'
+  fence_shades:
+  - '#F2ECDA'
+  - '#F1EBD8'
+  - '#EFEAD7'
+  - '#EEE9D5'
+  - '#EDE8D3'
+  concrete: '#A8A49B'
+  porous_concrete: '#B3AFA6'
+  tile_joint: '#8E8A7E'
+  roof_sheet: '#C9CBC8'
+  steel_frame: '#3C3B37'
+  pv: '#11151C'
+  pv_frame: '#2A2C30'
+  planter: '#8C8577'
+  soil: '#4A3B2C'
+  garbage_box: '#6E6A60'
+  fixture: '#3A332B'
+  camera: '#E8E8E4'
+  neighbor: '#E6E3DC'
+  asphalt: '#55565A'
+  gravel: '#B5B0A5'
+  interlocking: '#B7AE9F'
+  water: '#2E3B33'
+  glass: '#8FA3A0'
+  stainless: '#B8B8B4'
+  bollard: '#C9C9C6'
+  ground_wild: '#7C7A72'
+  interior_door: '#73614D'
+  lamp: '#FFB45A'
+facade_zones:
+  tile:
+    z:
+    - 450
+    - 1500
+    color: assort
+  top_band:
+    z:
+    - 8000
+    - 8950
+    color: assort
+  floor_line:
+    z:
+    - 4840
+    - 4960
+    projection: 10
+    color: accent
+  entrance:
+    x:
+    - 5300
+    - 8300
+    z:
+    - 1500
+    - 4000
+    side: S
+    color: accent
+  coping:
+    z:
+    - 8950
+    - 9000
+    overhang: 20
+  window_frame:
+    face: 60
+    depth: 70
+materials:
+  base:
+    color: base
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  assort:
+    color: assort
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  accent:
+    color: accent
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  tile:
+    color: assort
+    roughness: 0.35
+  assort_metal:
+    color: assort
+    roughness: 0.35
+    coat: 0.2
+  assort_frame:
+    color: assort
+    roughness: 0.5
+  gate_panel:
+    color: assort
+    roughness: 0.35
+    coat: 0.2
+  accent_door:
+    color: accent
+    roughness: 0.4
+    coat: 0.3
+  concrete:
+    color: concrete
+    roughness: 0.8
+    texture: concrete
+    tile_m: 2.0
+  concrete_broom:
+    color: concrete
+    roughness: 0.9
+    texture: concrete
+    tile_m: 2.0
+  porous_concrete:
+    color: porous_concrete
+    roughness: 0.95
+    texture: porous
+    tile_m: 1.0
+  dotcon:
+    color: dotcon
+    roughness: 0.92
+    texture: dotcon
+    tile_m: 0.6
+  gravel:
+    color: gravel
+    roughness: 1.0
+    texture: gravel
+    tile_m: 1.0
+  interlocking:
+    color: interlocking
+    roughness: 0.85
+  fence_1:
+    color: fence_1
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  fence_2:
+    color: fence_2
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  fence_3:
+    color: fence_3
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  fence_4:
+    color: fence_4
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  fence_5:
+    color: fence_5
+    roughness: 0.85
+    texture: stucco
+    tile_m: 2.0
+  glass:
+    color: glass
+    roughness: 0.02
+  roof_sheet:
+    color: roof_sheet
+    roughness: 0.6
+  steel_frame:
+    color: steel_frame
+    roughness: 0.45
+    coat: 0.1
+  pv:
+    color: pv
+    roughness: 0.08
+    coat: 1.0
+  pv_frame:
+    color: pv_frame
+    roughness: 0.35
+    metallic: 0.8
+  planter:
+    color: planter
+    roughness: 0.5
+  soil:
+    color: soil
+    roughness: 1.0
+    texture: soil
+    tile_m: 1.0
+  garbage_box:
+    color: garbage_box
+    roughness: 0.5
+  stainless:
+    color: stainless
+    roughness: 0.3
+    metallic: 1.0
+  bollard:
+    color: bollard
+    roughness: 0.3
+    metallic: 1.0
+  fixture:
+    color: fixture
+    roughness: 0.45
+  lamp_2200k:
+    color: lamp
+    roughness: 0.4
+    emissive: true
+  camera:
+    color: camera
+    roughness: 0.4
+  neighbor:
+    color: neighbor
+    roughness: 0.9
+  asphalt:
+    color: asphalt
+    roughness: 0.85
+    texture: asphalt
+    tile_m: 3.0
+  ground_wild:
+    color: ground_wild
+    roughness: 1.0
+    texture: grass
+    tile_m: 4.0
+  water:
+    color: water
+    roughness: 0.05
+  interior_door:
+    color: interior_door
+    roughness: 0.6
+cg:
+  resolution:
+  - 1920
+  - 1080
+  samples: 128
+  time_limit: 420
+  eye_h: 1550
+  view_transform: Khronos PBR Neutral
+  exposure:
+    day: 0.0
+    dusk: -2.0
+  sky_strength:
+    day: 1.0
+    dusk: 1.0
+  lamp_strength: 150
+  room_strength: 3.0
+  textures:
+    stucco: white_stucco
+    concrete: concrete_wall_008
+    porous: gravel_concrete
+    dotcon: gravel_embedded_concrete
+    gravel: gravel_floor_02
+    asphalt: asphalt_02
+    grass: sparse_grass
+    soil: brown_mud_02
+  hdri:
+    day: kloofendal_48d_partly_cloudy_puresky
+    dusk: qwantani_dusk_2_puresky
+  cuts:
+    C01:
+      file: C01_south_gate
+      title: 門の辺の外から門まわり
+      cam:
+      - 8000
+      - -16500
+      - eye
+      target:
+      - 8000
+      - -9000
+      - 1700
+      lens: 22
+      when: 2026-10-24T11:30
+    C01b:
+      file: C01b_southeast_check
+      title: 南東角からの確認
+      cam:
+      - 17000
+      - -16000
+      - eye
+      target:
+      - 7000
+      - -10000
+      - 900
+      lens: 35
+      when: 2026-10-24T11:30
+      res:
+      - 1600
+      - 900
+    C02:
+      file: C02_aerial
+      title: 南東上空からの全景
+      cam:
+      - 70000
+      - -62000
+      - 42000
+      target:
+      - -3000
+      - 0
+      - 0
+      lens: 35
+      when: 2026-10-24T14:00
+    C03:
+      file: C03_approach
+      title: 門から玄関へのアプローチ
+      cam:
+      - 1300
+      - -10000
+      - 1600
+      target:
+      - 7650
+      - -3145
+      - 2500
+      lens: 22
+      when: 2026-10-24T10:30
+    C04:
+      file: C04_pergola_garden
+      title: 西の帯から建物
+      cam:
+      - -1500
+      - -4000
+      - 1600
+      target:
+      - 3000
+      - 3000
+      - 2500
+      lens: 20
+      when: 2026-05-15T12:00
+    C05:
+      file: C05_east_road
+      title: 東から建物と塀
+      cam:
+      - 34200
+      - -9000
+      - eye
+      target:
+      - 12000
+      - 6000
+      - 2800
+      lens: 24
+      when: 2026-10-24T09:30
+    C06:
+      file: C06_dusk
+      title: 夕景
+      cam:
+      - 24800
+      - -13000
+      - 2300
+      target:
+      - 9000
+      - 0
+      - 3000
+      lens: 24
+      when: 2026-06-21T19:10
+      kind: dusk
+      samples: 192
+      time_limit: 480
+interior_palette:
+  wall_paint:
+    color: '#F5F1E6'
+    roughness: 0.9
+  ceiling_paint:
+    color: '#F6F5F1'
+    roughness: 0.95
+  floor_oak:
+    color: '#F7E4C4'
+    roughness: 0.45
+    coat: 0.15
+    tex: floor
+    tile_m: 1.7
+    bump: 0.15
+  floor_sheet:
+    color: '#CED9E2'
+    roughness: 0.5
+    tex: marble
+    tile_m: 1.5
+    var: 0.03
+  floor_tile_genkan:
+    color: '#9BA3A8'
+    roughness: 0.7
+  floor_rubber:
+    color: '#9BA3A8'
+    roughness: 0.85
+    tex: rubber
+    tile_m: 2.0
+    var: 0.06
+  floor_carpet:
+    color: '#917440'
+    roughness: 1.0
+  floor_machine:
+    color: '#C2C9CC'
+    roughness: 0.6
+  wall_iv2:
+    color: '#F3EEDD'
+    roughness: 0.9
+  wall_w1:
+    color: '#080C0F'
+    roughness: 0.92
+  wall_w2:
+    color: '#212A31'
+    roughness: 0.92
+  wall_w3:
+    color: '#3E4C58'
+    roughness: 0.92
+  wall_w4:
+    color: '#43433F'
+    roughness: 0.92
+  wall_w5:
+    color: '#383B3D'
+    roughness: 0.92
+  stair_riser:
+    color: '#383B3D'
+    roughness: 0.7
+  wall_theater:
+    color: '#080C0F'
+    roughness: 1.0
+  ceiling_theater:
+    color: '#212A31'
+    roughness: 1.0
+  wainscot_gym:
+    color: '#383B3D'
+    roughness: 0.6
+  wainscot:
+    color: '#43433F'
+    roughness: 0.5
+  wet_panel:
+    color: '#F5F1E6'
+    roughness: 0.35
+  door_oak:
+    color: '#C8B394'
+    roughness: 0.55
+    tex: oak
+    tile_m: 1.83
+  kamachi:
+    color: '#E9E3D6'
+    roughness: 0.35
+  nosing:
+    color: '#917440'
+    roughness: 0.5
+  handrail:
+    color: '#B08A5E'
+    roughness: 0.5
+    tex: oak
+    tile_m: 1.83
+  case_ash:
+    color: '#DCCFB9'
+    roughness: 0.55
+    tex: ash
+    tile_m: 1.0
+  case_oak:
+    color: '#C2A07A'
+    roughness: 0.5
+    tex: oak
+    tile_m: 1.83
+  plinth:
+    color: '#6E665A'
+    roughness: 0.7
+  olive_case:
+    color: '#5E6A3C'
+    roughness: 0.6
+  countertop:
+    color: '#ECE7DD'
+    roughness: 0.3
+  solid_surface:
+    color: '#EEEAE2'
+    roughness: 0.3
+  sill_oak:
+    color: '#B89670'
+    roughness: 0.45
+    coat: 0.25
+    tex: oak
+    tile_m: 1.83
+    bump: 0.1
+  sill_panel:
+    color: '#383B3D'
+    roughness: 0.85
+  osb:
+    color: '#C9A878'
+    roughness: 0.45
+    coat: 0.3
+    tex: osb
+    tile_m: 2.51
+    bump: 0.25
+  stainless_paint:
+    color: '#B8B8B4'
+    roughness: 0.35
+    metallic: 0.6
+  steel_black:
+    color: '#1F1E1C'
+    roughness: 0.45
+    coat: 0.2
+  chair_frame:
+    color: '#2B2622'
+    roughness: 0.4
+    coat: 0.2
+  chair_wood:
+    color: '#4A3F38'
+    roughness: 0.5
+    coat: 0.2
+    tex: plywood
+    tile_m: 0.5
+    bump: 0.1
+  glide:
+    color: '#2A2A2A'
+    roughness: 0.6
+  sofa_olive:
+    color: '#56603A'
+    roughness: 0.95
+    tex: wool
+    tile_m: 0.27
+    sheen: 0.3
+  cushion:
+    color: '#C29A3E'
+    roughness: 0.95
+    tex: linen
+    tile_m: 0.27
+    sheen: 0.3
+  throw:
+    color: '#B8892D'
+    roughness: 0.95
+    tex: linen
+    tile_m: 0.27
+    sheen: 0.3
+  duvet:
+    color: '#E7E0D2'
+    roughness: 0.95
+    tex: linen
+    tile_m: 0.27
+  mattress:
+    color: '#F2EFE8'
+    roughness: 0.95
+    tex: linen
+    tile_m: 0.27
+  pillow:
+    color: '#F4F1EA'
+    roughness: 0.95
+    tex: linen
+    tile_m: 0.27
+  ceramic:
+    color: '#F5F4F0'
+    roughness: 0.15
+  seat:
+    color: '#F1F0EC'
+    roughness: 0.3
+  tub:
+    color: '#F1EFEA'
+    roughness: 0.25
+  appliance_white:
+    color: '#EDEDEA'
+    roughness: 0.4
+  machine:
+    color: '#C9C8C2'
+    roughness: 0.6
+  ih_glass:
+    color: '#16171A'
+    roughness: 0.08
+    coat: 1.0
+  glass_dark:
+    color: '#1A1C1F'
+    roughness: 0.1
+    coat: 0.5
+  mirror:
+    color: '#E8ECEC'
+    roughness: 0.02
+    metallic: 1.0
+  backpanel:
+    color: '#EFEBE3'
+    roughness: 0.4
+  leaf:
+    color: '#5D6B3A'
+    roughness: 0.6
+    sss: 0.1
+  pot:
+    color: '#C8BFAE'
+    roughness: 0.8
+  trunk:
+    color: '#6B5A45'
+    roughness: 0.9
+  book_a:
+    color: '#E3D9C3'
+    roughness: 0.8
+  book_b:
+    color: '#4F5B2A'
+    roughness: 0.8
+  book_c:
+    color: '#B8892D'
+    roughness: 0.8
+  book_d:
+    color: '#8C3B2E'
+    roughness: 0.8
+  book_e:
+    color: '#3E4A5A'
+    roughness: 0.8
+  gym_frame:
+    color: '#7D828A'
+    roughness: 0.45
+    metallic: 0.15
+  gym_pad:
+    color: '#56603A'
+    roughness: 0.7
+  zip_fabric:
+    color: '#4A4F3E'
+    roughness: 0.95
+    open_ratio: 0.05
+  zip_blackout:
+    color: '#3E423A'
+    roughness: 0.95
+  skirt:
+    color: '#383B3D'
+    roughness: 0.8
+  skirt_theater:
+    color: '#F3EEDD'
+    roughness: 1.0
+  joint:
+    color: '#8A7F70'
+    roughness: 0.8
+  theater_case:
+    color: '#4E4A44'
+    roughness: 0.6
+  screen:
+    color: '#F4F4F2'
+    roughness: 1.0
+  art:
+    color: '#B8892D'
+    roughness: 0.9
+  art_olive:
+    color: '#4F5B2A'
+    roughness: 0.9
+  art_bg:
+    color: '#E7E0D2'
+    roughness: 0.9
+  lamp_trim:
+    color: '#F2F2EE'
+    roughness: 0.4
+  lamp_face:
+    color: '#FFFFFF'
+    roughness: 0.3
+    emissive: true
+  line_body:
+    color: '#F4F3EF'
+    roughness: 0.45
+  line_face:
+    color: '#FFFFFF'
+    roughness: 0.3
+    emissive: true
+  foot_face:
+    color: '#FFF4E0'
+    roughness: 0.3
+    emissive: true
+  foot_plate:
+    color: '#EFEBE2'
+    roughness: 0.4
+  glass_door:
+    color: '#EBF2F0'
+    roughness: 0.0
+    transmission: 1.0
+    ior: 1.52
+  glass_band:
+    color: '#F2F2EE'
+    roughness: 0.6
+  gd_frame:
+    color: '#8E8D88'
+    roughness: 0.45
+  glass_clear:
+    color: '#F2F5F4'
+    roughness: 0.02
+    transmission: 1.0
+    ior: 1.5
+interior_color_plan:
+  owner_order: 壁の50%〜70%において、アイボリー、オフホワイト系の色味を使用すること
+  walls_dark:
+    W1: '#080C0F'
+    W2: '#212A31'
+    W3: '#3E4C58'
+    W4: '#43433F'
+    W5: '#383B3D'
+  floors:
+    F1: '#917440'
+    F2: '#F7E4C4'
+    F3: '#CED9E2'
+    F4: '#C2C9CC'
+    F5: '#9BA3A8'
+  light:
+    IV1: '#F5F1E6'
+    IV2: '#F3EEDD'
+  ceiling:
+    C2: '#F6F5F1'
+    theater: W2
+  materials:
+    IV1: wall_paint
+    IV2: wall_iv2
+    W1: wall_w1
+    W2: wall_w2
+    W3: wall_w3
+    W4: wall_w4
+    W5: wall_w5
+  share:
+    min: 0.5
+    max: 0.7
+    target: 0.6
+    target_tol: 0.05
+  safe_mm: 600
+  rooms:
+  - key: 玄関土間
+    light: IV1
+    dark: W4
+    mode: wainscot
+    h: 1000
+    floor: F5
+  - key: 玄関収納
+    light: IV1
+    dark: W4
+    mode: wainscot
+    h: 1000
+    floor: F5
+  - key: 式台
+    light: IV1
+    dark: W4
+    mode: wainscot
+    h: 1000
+    floor: F2
+  - key: 通路
+    light: IV1
+    dark: W3
+    mode: faces
+    circ: true
+    light_share: 0.63
+    floor: F2
+  - key: トイレ
+    light: IV1
+    dark: W4
+    mode: wainscot
+    h: 1000
+    floor: F3
+  - key: ジム
+    light: IV1
+    dark: W5
+    mode: wainscot
+    h: 1200
+    floor: F5
+  - key: 階段
+    light: IV1
+    dark: W3
+    mode: faces
+    circ: true
+    stair: true
+    light_share: 0.63
+    floor: F2
+  - key: ホール
+    light: IV1
+    dark: W3
+    mode: faces
+    circ: true
+    light_share: 0.63
+    floor: F2
+  - key: 廊下
+    light: IV1
+    dark: W3
+    mode: faces
+    circ: true
+    light_share: 0.63
+    floor: F2
+  - key: 機械室
+    light: IV1
+    dark: W3
+    mode: faces
+    light_share: 0.67
+    floor: F4
+  - key: ランドリー
+    light: IV1
+    dark: W5
+    mode: faces
+    panel: wet_panel
+    light_share: 0.67
+    floor: F3
+  - key: 洗面
+    light: IV1
+    dark: W5
+    mode: faces
+    panel: wet_panel
+    light_share: 0.67
+    floor: F3
+  - key: 脱衣所
+    light: IV1
+    dark: W5
+    mode: faces
+    panel: wet_panel
+    light_share: 0.67
+    floor: F3
+  - key: 浴室
+    light: IV1
+    dark: W5
+    mode: faces
+    panel: wet_panel
+    light_share: 0.6
+    floor: F3
+  - key: シャワー
+    light: IV1
+    dark: W5
+    mode: faces
+    panel: wet_panel
+    light_share: 0.6
+    floor: F3
+  - key: WIC
+    light: IV1
+    dark: W4
+    mode: faces
+    light_share: 0.63
+    floor: F2
+  - key: ファミリー
+    light: IV1
+    dark: W4
+    mode: faces
+    light_share: 0.63
+    floor: F2
+  - key: 収納
+    light: IV1
+    dark: W4
+    mode: faces
+    light_share: 0.63
+    floor: F2
+  - key: シアター
+    light: IV2
+    dark: W1
+    mode: faces
+    light_share: 0.52
+    floor: F1
+  - key: 前室
+    light: IV1
+    dark: W1
+    mode: faces
+    light_share: 0.62
+    floor: F1
+  - key: 主寝室
+    light: IV2
+    dark: W2
+    mode: faces
+    light_share: 0.58
+    floor: F2
+  - key: 図書室
+    light: IV2
+    dark: W3
+    mode: faces
+    light_share: 0.53
+    floor: F2
+  - key: 居室
+    light: IV2
+    dark: W4
+    mode: faces
+    light_share: 0.62
+    floor: F2
+  - key: キッチン
+    light: IV1
+    dark: W4
+    mode: faces
+    light_share: 0.6
+    floor: F2
+  - key: リビング
+    light: IV1
+    dark: W3
+    mode: faces
+    light_share: 0.58
+    floor: F2
+  - key: ''
+    light: IV1
+    dark: W4
+    mode: faces
+    light_share: 0.62
+    floor: F2
+receptacles:
+  version: v7.0
+  basis: 内線規程 JEAC 8001（2016・2022）資料 3605-10 住宅のコンセント施設数（推奨・任意規定。原本で版・数値を要確認）
+  multiplier: 2.5
+  rounding: ceil
+  ports_per_unit: 2
+  bands_m2:
+  - - 7.5
+    - 2
+  - - 10
+    - 3
+  - - 13
+    - 4
+  - - 17
+    - 5
+  - - 20
+    - 6
+  over20:
+    base: 6
+    step_m2: 3.5
+  classes:
+    居室（広さ別）:
+      rooms:
+      - リビング・ダイニング
+      - 主寝室
+      - 居室A
+      - 居室B
+      - 居室C
+      - 居室D
+      - 図書室
+      - ジム
+      - シアター
+      std: band
+    台所:
+      rooms:
+      - キッチン
+      std: 6
+    洗面・脱衣所:
+      rooms:
+      - 洗面・脱衣
+      - ランドリー
+      std: 2
+    トイレ（便座は専用に分離）:
+      rooms:
+      - トイレ（手洗い付）
+      std: 1
+    玄関:
+      rooms:
+      - 玄関ホール
+      std: 1
+      min_area: 1.0
+    廊下:
+      prefix:
+      - 廊下
+      - ホール
+      std: 1
+      min_area: 2.0
+    廊下に準ずる（保守用）:
+      rooms:
+      - 機械室
+      std: 1
+  heights:
+    general: 250
+    counter: 1100
+    island: 650
+  counter_rooms:
+  - キッチン
+  - 洗面・脱衣
+  - ランドリー
+  - トイレ（手洗い付）
+  rules:
+    corner: 150
+    opening: 150
+    swing_buffer: 100
+    inset: 60
+    ps: 300
+    hatch: 300
+    sleeve: 300
+    furniture: 80
+    tall_h: 1500
+    low_bottom: 400
+    top_max_1100: 950
+    wet: 450
+    spacing_same_z: 450
+    anchor_max: 1000
+    lan_max: 500
+    window_below: 300
+  anchor_ok:
+  - L-S1
+  - TH-A
+  - LB-B1
+  - G-B1
+  - 1MB-B1
+  - 1MB-N1
+  - A-B1
+  - B-B1
+  - C-B1
+  - D-B1
+  wet_points:
+  - floor: 1F
+    room: 洗面・脱衣
+    xy:
+    - - 5025
+      - 9750
+    - - 5025
+      - 10550
+  - floor: 1F
+    room: ランドリー
+    xy:
+    - - 2700
+      - 7425
+  - floor: 1F
+    room: キッチン
+    xy:
+    - - 3100
+      - 4650
+  - floor: 1F
+    room: トイレ（手洗い付）
+    xy:
+    - - 11200
+      - 7350
+  - floor: 2F
+    room: トイレ（手洗い付）
+    xy:
+    - - 11200
+      - 7350
+  casework:
+    KB-W:
+      floor: 1F
+      axis: x
+      y: 6950
+      x:
+      - 1600
+      - 4200
+      z: 1100
+      avoid_x:
+      - 1900
+      - 2350
+    K-I1:
+      floor: 1F
+      axis: y
+      x:
+      - 1300
+      - 3700
+      y:
+      - 4150
+      - 5150
+      z: 650
+  anchors:
+  - floor: 1F
+    room: リビング・ダイニング
+    name: TV・サイドボード L-S1
+    xy:
+    - 5300
+    - 1000
+  - floor: 1F
+    room: リビング・ダイニング
+    name: 窓辺カウンター LDK-C1
+    xy:
+    - 3000
+    - 100
+  - floor: 1F
+    room: 主寝室
+    name: ベッド頭 西
+    xy:
+    - 11100
+    - 12200
+  - floor: 1F
+    room: 主寝室
+    name: ベッド頭 東
+    xy:
+    - 12600
+    - 11900
+  - floor: 1F
+    room: 主寝室
+    name: チェスト 1MB-C1
+    xy:
+    - 10400
+    - 8850
+  - floor: 1F
+    room: 主寝室
+    name: 机・作業（西）
+    xy:
+    - 8300
+    - 9500
+  - floor: 2F
+    room: 居室A
+    name: ベッド頭
+    xy:
+    - 7000
+    - 3725
+  - floor: 2F
+    room: 居室A
+    name: 机（LAN-A）
+    xy:
+    - 8000
+    - 2300
+  - floor: 2F
+    room: 居室A
+    name: チェスト
+    xy:
+    - 5500
+    - 2100
+  - floor: 2F
+    room: 居室B
+    name: ベッド頭
+    xy:
+    - 1150
+    - 12200
+  - floor: 2F
+    room: 居室B
+    name: 机（LAN-B）
+    xy:
+    - 2550
+    - 11000
+  - floor: 2F
+    room: 居室B
+    name: チェスト
+    xy:
+    - 1700
+    - 12200
+  - floor: 2F
+    room: 居室C
+    name: ベッド頭
+    xy:
+    - 4250
+    - 12200
+  - floor: 2F
+    room: 居室C
+    name: 机（LAN-C）
+    xy:
+    - 5300
+    - 11000
+  - floor: 2F
+    room: 居室C
+    name: チェスト
+    xy:
+    - 3700
+    - 12200
+  - floor: 2F
+    room: 居室D
+    name: ベッド頭 西
+    xy:
+    - 11550
+    - 12200
+  - floor: 2F
+    room: 居室D
+    name: ベッド頭 東
+    xy:
+    - 12600
+    - 10100
+  - floor: 2F
+    room: 居室D
+    name: 机（LAN-D）
+    xy:
+    - 8300
+    - 9800
+  - floor: 2F
+    room: 居室D
+    name: チェスト
+    xy:
+    - 11050
+    - 12200
+  - floor: 2F
+    room: シアター
+    name: AV ボード 西
+    xy:
+    - 8300
+    - 300
+  - floor: 2F
+    room: シアター
+    name: AV ボード 東
+    xy:
+    - 12600
+    - 300
+  - floor: 2F
+    room: シアター
+    name: 前列ソファ 西
+    xy:
+    - 8300
+    - 2700
+  - floor: 2F
+    room: シアター
+    name: 前列ソファ 東
+    xy:
+    - 12600
+    - 2700
+  - floor: 2F
+    room: シアター
+    name: 後列ソファ 西
+    xy:
+    - 8300
+    - 3900
+  - floor: 2F
+    room: シアター
+    name: 後列ソファ 東
+    xy:
+    - 12600
+    - 3900
+  - floor: 2F
+    room: 図書室
+    name: ベンチ LB-B1
+    xy:
+    - 1800
+    - 100
+  - floor: 2F
+    room: 図書室
+    name: 閲覧台 LB-T1
+    xy:
+    - 100
+    - 1500
+  - floor: 2F
+    room: 図書室
+    name: 机・読書（東）
+    xy:
+    - 4950
+    - 3725
+  - floor: 1F
+    room: ジム
+    name: 測定カウンター J-K1
+    xy:
+    - 12600
+    - 5000
+  - floor: 1F
+    room: ジム
+    name: ベンチ
+    xy:
+    - 12600
+    - 3000
+  - floor: 1F
+    room: 洗面・脱衣
+    name: 洗面カウンター 南端
+    xy:
+    - 5300
+    - 9250
+  - floor: 1F
+    room: 洗面・脱衣
+    name: 洗面カウンター 北端
+    xy:
+    - 5300
+    - 11050
+  - floor: 1F
+    room: ランドリー
+    name: 作業カウンター R-SK
+    xy:
+    - 2300
+    - 7200
+  lan_exempt:
+  - LAN-L2
+  - LAN-T2
+  circuit_groups:
+    1F:
+    - - 玄関ホール
+      - 廊下（中央）
+    - - 廊下（北）
+      - 廊下（東）
+    2F:
+    - - 廊下（西）
+      - 機械室
+    - - 廊下（北西）
+      - 廊下（北）
+    - - ホール（2F）
+      - 廊下（東）
+  circuit_max: 8
+  breaker:
+    general: MCB 20A 1P（100V）
+    wet: ELB 20A 15mA 0.1s（100V）
+    main: 主幹 ELB 3P 60A（単相 3 線・従量電灯 C 12kVA）
+  cable:
+    panel_xy:
+    - 5175
+    - 6300
+    riser_xy:
+    - 5800
+    - 5900
+    ceiling_m: 2.9
+    panel_z_m: 1.35
+    story_m: 3.4
+    detour: 1.1
+    slack_m: 0.3
+    home: VVF 2.6mm-3C（接地線入り）
+    chain: VVF 2.0mm-3C（接地線入り）
+    r_ohm_km:
+      home: 3.39
+      chain: 5.65
+    vd_current_a: 15
+    vd_max_v: 3.5
+  panel:
+    id: MC-4
+    note: 一般 28＋専用 24＋既存想定（照明・空調・外構ほか）で 60 回路級。現行の矩形 250×600×H900 に収まるかは実施設計で確認（要確認）。spec の MC-4 の寸法は変えない
+  codes:
+    リビング・ダイニング: LDK
+    キッチン: KIT
+    ランドリー: LDY
+    洗面・脱衣: WSH
+    玄関ホール: GNH
+    廊下（中央）: CRC
+    廊下（北）: CRN
+    ジム: GYM
+    廊下（東）: CRT
+    トイレ（手洗い付）: TLH
+    主寝室: MBR
+    図書室: LIB
+    廊下（西）: CRW
+    機械室: MCH
+    廊下（北西）: CNW
+    居室A: RMA
+    居室B: RMB
+    居室C: RMC
+    居室D: RMD
+    ホール（2F）: HL2
+    シアター: THR
+lighting:
+  policy: 主照明は天井直付けの棒状（ライン）LED、埋込ダウンライトは弱い補助灯（溝・コーブ・吊りなし）
+  maintenance_factor: 0.8
+  refl_table:
+    IV1: 0.88
+    IV2: 0.854
+    C2: 0.912
+    W1: 0.003
+    W2: 0.022
+    W3: 0.069
+    W4: 0.056
+    W5: 0.043
+    F1: 0.189
+    F2: 0.792
+    F3: 0.682
+    F4: 0.576
+    F5: 0.36
+  efficacy_lm_per_w: 120
+  line:
+    width: 50
+    height: 60
+    drop: 60
+    classes_lm_per_m:
+    - 600
+    - 800
+    - 1000
+    - 1200
+    - 1600
+    - 2000
+    - 2500
+    - 3000
+    - 3500
+    kelvin:
+    - 2200
+    - 5000
+    ra: 90
+    dimming: DALI-2 DT8（製品未確定）
+    row_pitch: 2000
+    end_clear: 500
+    hole_clear: 150
+    cut_unit: 300
+  downlight:
+    max_lm: 250
+    kelvin:
+    - 2200
+    - 3000
+    ra: 90
+    min_from_line: 450
+    min_from_wall: 400
+    pitch: 1800
+  foot:
+    height_from_tread: 300
+    every_steps: 2
+    lm: 40
+    kelvin: 2200
+    battery_min: 30
+    plate:
+    - 70
+    - 120
+    protrude: 2
+  targets_lx:
+    通路（トイレ前）: 100
+    未割当: 100
+    リビング: 300
+    キッチン: 300
+    玄関土間: 200
+    階段: 150
+    ホール: 200
+    ジム: 500
+    トイレ: 200
+    機械室: 200
+    ランドリー: 300
+    クローゼット: 200
+    洗面: 300
+    脱衣所: 300
+    浴室: 200
+    シャワー: 200
+    廊下: 100
+    居室: 200
+    WIC: 200
+    シアター: 200
+    前室: 100
+    図書室: 300
+    主寝室: 200
+  foot_line:
+    height: 300
+    base_lm_per_m: 20
+    warn_lm_per_m: 30
+    floor_fraction: 0.15
+    warn_radius:
+      corner: 600
+      door_extra: 300
+      stair: 600
+    door_margin: 50
+    min_piece: 200
+    target_lx:
+    - 1
+    - 3
+    battery_min: 30
+    status: 製品未確定（遠藤照明 Linear series 第一候補。型番・DALI 対応・防塵等級・光束は要確認）
+  no_line_rooms:
+  - 収納
+  - 式台
+  - PS-
+  - PS・DS
+  - 階段
+  storage_light:
+    ids:
+    - L-K1
+    - G-S1
+    - H-S2
+    lm: 250
+    kelvin: 3000
+    off_s: 30
+  channels:
+    L:
+    - - 0
+      - 2200
+      - 0
+    - - 6
+      - 3000
+      - 0
+    - - 6
+      - 3000
+      - 50
+    - - 8
+      - 5000
+      - 100
+    - - 16
+      - 4500
+      - 100
+    - - 18
+      - 3000
+      - 70
+    - - 20
+      - 2700
+      - 40
+    - - 22
+      - 2200
+      - 10
+    - - 22
+      - 2200
+      - 0
+    - - 24
+      - 2200
+      - 0
+    D:
+    - - 0
+      - 2200
+      - 10
+    - - 6
+      - 2200
+      - 10
+    - - 6
+      - 2200
+      - 0
+    - - 16
+      - 2200
+      - 0
+    - - 16
+      - 2700
+      - 50
+    - - 18
+      - 2700
+      - 50
+    - - 18
+      - 2700
+      - 70
+    - - 20
+      - 2700
+      - 70
+    - - 20
+      - 2200
+      - 70
+    - - 22
+      - 2200
+      - 40
+    - - 22
+      - 2200
+      - 30
+    - - 24
+      - 2200
+      - 10
+    F:
+    - - 0
+      - 2200
+      - 30
+    - - 6
+      - 2200
+      - 30
+    - - 6
+      - 2200
+      - 0
+    - - 22
+      - 2200
+      - 0
+    - - 22
+      - 2200
+      - 30
+    - - 24
+      - 2200
+      - 30
+  dali:
+    systems_per_floor: 3
+    devices_per_system: 64
+    groups_per_system: 16
+    gateway: KNX-DALI ゲートウェイ（型番未選定）
+  product:
+    candidate: 遠藤照明 Linear series（直付・拡散・調光調色 Synca）
+    status: 製品未確定（型番・DALI 対応・防塵等級は要確認）
+    alt: Zumtobel SLOTLIGHT infinity II
+  hex:
+    tested: true
+    adopted: false
+    product: Nanoleaf Shapes Hexagons
+    checked: '2026-10-25'
+    reason: 実在するが壁用・装飾用。天井へのテープ取付不可（落下は保証外）、1枚 100lm・Ra80 で LDK 300lx に 217〜270 枚、継ぎ目と段差が総延長約 150m 残り清掃性に反する
+glass_doors:
+  glass: 合わせ強化ガラス（強化5＋中間膜0.76＋強化5 ≒ 10.8）
+  thickness: 10.8
+  frame: アルミ押出四方框 見付25・焼付塗装
+  band_z:
+  - - 850
+    - 1000
+  - - 1400
+    - 1550
+  head: 2100
+  gap_to_wall: 30
+  GD-1:
+    wall: X2
+    u:
+    - 2250
+    - 3450
+    side: W
+    dir: 1
+    leaf:
+    - 2225
+    - 3475
+    fixed: null
+    note: LD 側（西）の壁面に上吊り片引き（閉 y2175〜3425、開 y3425〜4675。v5.2 は LD が y4
+    700 までなので開口を v5.1 の相対位置から 100 北へ寄せず南へ 100 寄せ、開いた戸先と Y2 の間 25 を確保）。v5.0 ホール↔LD: null
+  GD-2:
+    wall: Y2
+    u:
+    - 7000
+    - 8100
+    side: S
+    dir: -1
+    leaf:
+    - 6975
+    - 8125
+    fixed: null
+    note: v5.2 ホール↔廊下（中央）。扉はホール側（南）の面、開くと x4900〜5800
+ldk_sill_counter:
+  depth: 1000
+  z: 700
+  top: sill_oak
+  t: 40
+  panel: sill_panel
+  edge_r: 10
+condensation:
+  t_out: -4.0
+  t_in: 21.0
+  rh: 60
+  margin_k: 2.0
+  parts:
+    ガラス中央:
+    - 0.954
+    - 0.956
+    ガラス下部（よどみ）:
+    - 0.93
+    - 0.933
+    ガラス下端（ウォームエッジ・よどみ）:
+    - 0.759
+    - 0.783
+    樹脂枠:
+    - 0.872
+    - 0.879
+    開口の見込み（RC・外断熱 30 返し）:
+    - 0.85
+    - 0.85
+    台・RC 腰壁・RC の角:
+    - 0.99
+    - 0.99
+kitchen_open:
+  knife: locked_case
+  knife_case_z:
+  - 1250
+  - 1550
+  shelf_max_z: 1550
+  aisle_min: 1100
+  pantry_door: removed
+  pot_rack: false
+  knife_z: 1600
+  shelf_gap_min: 230
+  under_clear_min: 250
+stairs:
+  s1:
+    risers: 20
+    tread: 250
+lifeline:
+  note: 引込位置・電柱・公共桝・深さはすべて仮置き（要確認）。道路内工事は各事業者・道路管理者の手続き（道路占用）による
+  power:
+    pole_note: 南側道路の電柱から地中引込（電柱位置は要確認）。新しい境界内に引込柱は立てない
+    entry:
+    - 1945
+    - -12245
+    switchboard:
+    - 1645
+    - -10745
+    - 2245
+    - -10745
+    switchboard_min_h: 1200
+    trunk:
+    - - 1945
+      - -10745
+    - - 1945
+      - -4900
+    - - 7900
+      - -4900
+    - - 7900
+      - -245
+    trunk_conduit: PE φ65×2（1本予備）
+    hh:
+    - - 1945
+      - -10745
+    - - 1945
+      - -7945
+    battery_feed:
+    - - 2890
+      - -7945
+    - - 1945
+      - -7945
+    pv_carport_note: カーポートは柱に PCS（直流配線を短くする）
+    pcs:
+      carport:
+      - 4990
+      - -10445
+      battery:
+      - 3415
+      - -8645
+    panels_floor: 2F
+    panels:
+      main:
+      - 5175
+      - 6300
+      essential:
+      - 4550
+      - 6825
+    essential_loads:
+    - 排煙機
+    - 排水ポンプ
+    - 冷蔵庫
+    - ネットワーク・警備
+    - 各階照明1回路
+    - HP空調1系統
+    - HP給湯
+    - IH 1口
+  comm:
+    line:
+    - - 1645
+      - -12245
+    - - 1645
+      - -4600
+    - - 7600
+      - -4600
+    - - 7600
+      - -245
+    conduit: 別管 φ50×2（1本予備）
+    onu: 機械室のラック（E-01 の AP 集線と同じ）。LTE 予備回線は現計画どおり
+  gas: ガス引込なし（オール電化）
+  depths:
+    power_parking_m: 0.6
+    power_other_m: 0.6
+    comm_m: 0.6
+    water_m: 0.45
+    sewer_final_invert_m: 0.43
+  sections:
+  - name: 門前
+    at:
+    - 1945
+    - -11500
+  - name: 駐車場下
+    at:
+    - 9390
+    - -7500
+  - name: 東の帯
+    at:
+    - 14200
+    - -6000
+  - name: 西の帯
+    at:
+    - -1700
+    - 0
+theater_sound:
+  source_db: 100
+  rc_rw: 55
+  furring_add_db: 8
+  target_db: 35
+battery:
+  location: outdoor
+  id: OB-1
+  units:
+  - id: OB-1a
+    rect:
+    - 3040
+    - -6945
+    - 3790
+    - -5845
+    kwh: 21
+    pcs: true
+  - id: OB-1b
+    rect:
+    - 3040
+    - -5545
+    - 3790
+    - -4445
+    kwh: 21
+  rect:
+  - 3040
+  - -6945
+  - 3790
+  - -4445
+  pad:
+  - 2890
+  - -7045
+  - 3890
+  - -4345
+  base_z: 1200
+  height: 1450
+  step:
+  - 2290
+  - -6945
+  - 2890
+  - -4445
+  guard:
+  - - 4440
+    - -9545
+  - - 4440
+    - -6345
+  nominal_kwh: 42
+  dod: 0.9
+  soh_eol: 0.8
+  eff: 0.95
+  temp_factor: 0.95
+  pcs_kw: 9.9
+  reserve_kwh: 21.0
+  forecast_full_charge: true
+  emergency_fixed_kwh: 6.1
+  design:
+    days: 2
+    mode: D
+    basis: eol_cold
+  target:
+    mode: D
+    hours_no_sun_new: 72.5
+    hours_no_sun_eol: 51.7
+    hours_no_sun_eol_cold: 48.4
+    hours_reserve: 29.4
+  smoke_backup:
+    id: MC-9
+    minutes: 30
+  clearances:
+    carport: 1000
+    fence: 300
+    building: 3000
+    water: 200
+  feed_cross_allowed: []
+  profile_assumptions:
+    server_kw: 0.13
+    winter_heat_kwh_day: 37
+    winter_hum_kwh_day: 14
+    ev_kwh_day_future: 5
+  disaster_items:
+  - - HP空調 1系統・弱 18℃
+    - 7.4
+  - - 照明（弱）
+    - 1.0
+  - - 冷蔵庫
+    - 1.2
+  - - 通信・警備・サーバー
+    - 3.0
+  - - 換気 1系統
+    - 2.9
+  - - 給湯（減）
+    - 1.5
+  - - IH 1口
+    - 1.5
+  minimum_items:
+  - - 照明（弱）
+    - 0.8
+  - - 冷蔵庫
+    - 1.2
+  - - 通信・警備・サーバー
+    - 3.0
+  - - 換気 1系統
+    - 2.9
+  - - 給湯（減）
+    - 1.0
+  - - IH 1口
+    - 1.6
+  december_share: 0.055
+  cloudy_ratio: 0.2
+pv_self:
+  export: surplus
+  grid: 低圧・逆潮流あり（余剰売電）。系統連系の保護は電力会社との協議で決める
+  priority:
+  - 家の負荷
+  - 給湯の昼沸き上げ
+  - 暖房期の躯体蓄熱
+  - 蓄電池（停電予約 21kWh より上）
+  - 将来の EV
+  - 売電（余剰）
+  pcs_limit_kw: 49.5
+  pcs_kw:
+    carport: 9.5
+    battery: 9.9
+  grid_margin_kw: 0.1
+  hot_water_day: true
+  heat_shift: 0.3
+  day_window:
+  - 10
+  - 15
+  t_month:
+  - 3.5
+  - 4.5
+  - 8.0
+  - 13.5
+  - 18.0
+  - 21.5
+  - 25.5
+  - 26.5
+  - 22.5
+  - 16.5
+  - 10.5
+  - 5.5
+mech_rooms:
+  floor: 2F
+  rect:
+  - 100
+  - 4925
+  - 5300
+  - 7000
+  doors:
+  - id: MD-1
+    room: 機械室
+    floor: 2F
+    wall: LGS（y4875）
+    axis: x
+    c: 4875
+    u:
+    - 4100
+    - 5100
+    swing: 1
+    w: 1000
+    name: 鋼製遮音・気密扉（Ts-35・下枠エアタイト・施錠）内開き
+  aisle_min: 900
+  ps_m:
+  - 100
+  - 6550
+  - 550
+  - 7000
+  equipment:
+  - - MC-1
+    - 機械室
+    - 全館空調・全熱交換ユニット（天吊り型・分割搬入型）
+    - - 150
+      - 4975
+      - 2450
+      - 5875
+    - 800
+    - 2300
+    - 250
+  - - MC-3
+    - 機械室
+    - 排煙機（西系統）（天吊り）
+    - - 2550
+      - 4975
+      - 3500
+      - 5875
+    - 900
+    - 2200
+    - 120
+  - - MC-7
+    - 機械室
+    - 排煙機（東系統）（天吊り）
+    - - 3600
+      - 4975
+      - 4550
+      - 5875
+    - 900
+    - 2200
+    - 120
+  - - MC-2
+    - 機械室
+    - 全館調湿ユニット（デシカント加湿・除湿、床置き・ドレンパン）
+    - - 650
+      - 6050
+      - 1950
+      - 6950
+    - 1800
+    - 0
+    - 180
+  - - MC-8
+    - 機械室
+    - 浄水器（ドレンパン・漏水センサ付き）
+    - - 2050
+      - 6300
+      - 2700
+      - 6950
+    - 1500
+    - 0
+    - 150
+  - - MC-6
+    - 機械室
+    - ネットワークラック（防振マット。パッチパネル・ルーター・PoE スイッチ・有線用スイッチ・ONU・KNX/Matter GW・NVR・UPS）
+    - - 2800
+      - 6350
+      - 3400
+      - 6950
+    - 2000
+    - 0
+    - 200
+  - - MC-5
+    - 機械室
+    - 特定負荷分電盤（壁掛け、北の Y3 RC 面）
+    - - 4250
+      - 6700
+      - 4850
+      - 6950
+    - 900
+    - 900
+    - 50
+  - - MC-4
+    - 機械室
+    - 主分電盤（壁掛け、東の X2 RC 面）
+    - - 5050
+      - 6000
+      - 5300
+      - 6600
+    - 900
+    - 900
+    - 60
+  - - MC-9
+    - 機械室
+    - 排煙用予備電源盤（蓄電池内蔵・30 分以上、壁掛け、北の Y3 RC 面）
+    - - 3550
+      - 6700
+      - 4150
+      - 6950
+    - 900
+    - 900
+    - 80
+  sleeves:
+  - - SX-1
+    - X2 RC
+    - - 5400
+      - 5300
+    - 300
+    - 2950
+    - 空調 給気（東系統、DS 経由）
+    - 2F
+  - - SX-2
+    - X2 RC
+    - - 5400
+      - 5800
+    - 300
+    - 2950
+    - 空調 還気（東系統）
+    - 2F
+  - - SX-3
+    - X2 RC
+    - - 5400
+      - 6400
+    - 400
+    - 2700
+    - 排煙 吸込み（東系統）
+    - 2F
+  - - SX-4
+    - LGS（機械室南 y4875）
+    - - 2500
+      - 4875
+    - 250
+    - 2950
+    - 給気（2F 南の室：図書室（v6.6 統合））
+    - 2F
+  - - SX-5
+    - Y3 RC
+    - - 2500
+      - 7100
+    - 250
+    - 2950
+    - 給気（2F 北の室：居室B・C）
+    - 2F
+  - - SX-6
+    - X3 RC
+    - - 8200
+      - 6100
+    - 250
+    - 2950
+    - 給気（ジム、DS→廊下（中央）天井→）
+  - - SX-7
+    - X3 RC
+    - - 8200
+      - 5700
+    - 250
+    - 2950
+    - 還気（ジム）
+  - - SX-8
+    - X3 RC
+    - - 8200
+      - 5300
+    - 400
+    - 2700
+    - 排煙 吸込み（ジム）
+  - - SF-1
+    - 2F スラブ
+    - - 5700
+      - 5600
+    - 54
+    - 0
+    - 屋外蓄電池 OB-1→特定負荷分電盤 MC-5 の幹線（DS 内。耐火充填）
+    - 2F
+  - - SF-2
+    - 2F スラブ
+    - - 6200
+      - 5600
+    - 50
+    - 0
+    - 給水 立上り（ピット→DS→浄水器）
+    - 2F
+  - - SF-3
+    - 2F スラブ
+    - - 12400
+      - 7400
+    - 125
+    - 0
+    - 汚水 立管 φ100（PS-T。2F トイレ→1F PS-T→ピット CO-2。耐火・遮音の充填）
+    - 2F
+  - - SR1
+    - RF スラブ（屋上フード）
+    - - 3025
+      - 5425
+    - 400
+    - 0
+    - 排煙吐出（西系統、MC-3 の上）
+    - RF
+  - - SR2
+    - RF スラブ（屋上フード）
+    - - 4075
+      - 5425
+    - 400
+    - 0
+    - 排煙吐出（東系統、MC-7 の上）
+    - RF
+  - - SR3
+    - RF スラブ（屋上フード）
+    - - 600
+      - 5200
+    - 250
+    - 0
+    - OA（外気取入れ。フードの向きは排気と反対）
+    - RF
+  - - SR4
+    - RF スラブ（屋上フード）
+    - - 4800
+      - 5200
+    - 250
+    - 0
+    - EA（排気。OA から 4.2m）
+    - RF
+  slab_openings:
+  - - SO-1
+    - 2F
+    - - 150
+      - 6600
+      - 500
+      - 6950
+laundry:
+  floor: 1F
+  route: ランドリー（1F 北西）で乾燥まで完結。ファミリークローゼットは設けない（候補＝未割当（1F 北）、廊下（北）経由 4m）。階段は使わない
+  load_kg_per_day: 10
+  machines:
+    name: ヒートポンプ式ドラム式洗濯乾燥機（洗12kg／乾6kg）
+    qty: 2
+    dry_kg_per_cycle: 6
+    cycle_h: 3
+    circuits: 2
+  backup:
+    poles: 2
+    kg: 5
+    dehumidifier_l_per_day: 18
+    vent_m3h: 100
+    rh_alarm: 65
+  quiet_until: 22
+  note: 要確認 Q5（ランドリー 9.60m² の配分）。2階にランドリー・洗濯機置場・物干しは置かない
+long_life:
+  pit:
+    floor_top: 0
+    slab_bottom: 1280
+    manway:
+      w: 600
+      z:
+      - 200
+      - 900
+    sump:
+    - 7400
+    - 300
+    - 8000
+    - 900
+  manways:
+  - - MH-1
+    - X2
+    - 1500
+    - 2100
+    - WS
+    - CS
+  - - MH-2
+    - X2
+    - 5800
+    - 6400
+    - WS
+    - CM
+  - - MH-3
+    - X2
+    - 9500
+    - 10100
+    - WN
+    - CN
+  - - MH-4
+    - X3
+    - 1000
+    - 1600
+    - CS
+    - ES
+  - - MH-5
+    - X3
+    - 5800
+    - 6400
+    - CM
+    - ES
+  - - MH-6
+    - X3
+    - 9500
+    - 10100
+    - CN
+    - EN
+  - - MH-7
+    - Y2
+    - 7100
+    - 7700
+    - CS
+    - CM
+  - - MH-8
+    - Y3
+    - 2200
+    - 2800
+    - WS
+    - WN
+  - - MH-9
+    - Y3
+    - 7100
+    - 7700
+    - CM
+    - CN
+  - - MH-10
+    - Y3
+    - 10900
+    - 11500
+    - ES
+    - EN
+  floor_hatches:
+  - - FH-1
+    - PS・DS
+    - - 5850
+      - 5825
+      - 6250
+      - 6225
+    - 600角・ステンレス枠・床材落とし込み・気密・鍵
+  - - FH-2
+    - 階段
+    - - 6900
+      - 9250
+      - 7500
+      - 9850
+    - 600角・同・防水パッキン（階段下収納の床）
+  - - FH-3
+    - トイレ（手洗い付）
+    - - 11000
+      - 7900
+      - 11600
+      - 8500
+    - 600角・同（v6.8: トイレの床。耐水の床材を落とし込む。v6.9 は南東のトイレへ）
+  ceiling_hatches:
+  - - CH-1
+    - 廊下（西）
+    - - 3750
+      - 4150
+      - 4200
+      - 4600
+    - 450角・額縁なし・目地3・マグネット
+  - - CH-2
+    - 廊下（北西）
+    - - 2400
+      - 7400
+      - 2850
+      - 7850
+    - 450角・額縁なし・目地3・マグネット
+  - - CH-3
+    - 廊下（東）
+    - - 9300
+      - 7210
+      - 9750
+      - 7660
+    - 450角・額縁なし・目地3・マグネット
+  - - CH-4
+    - ホール（2F）
+    - - 5750
+      - 4000
+      - 6200
+      - 4450
+    - 450角・額縁なし・目地3・マグネット（ダンパー点検）
+  - - CH-5
+    - 前室・機材（シアター）
+    - - 9900
+      - 6200
+      - 10350
+      - 6650
+    - 450角・額縁なし・目地3・マグネット（前室の天井。音響ロックのため気密）
+  ps:
+  - - DS-1
+    - PS・DS
+    - - 5500
+      - 5025
+      - 6300
+      - 6900
+    - +x
+    - 2F 機械室→X2 スリーブ→DS→1F 天井内・2F 東・RF の空調ダクト・給水立上り・特定負荷の電線管
+  - - PS-T
+    - トイレ（手洗い付）
+    - - 12200
+      - 7200
+      - 12600
+      - 7600
+    - -x
+    - 2F トイレ・1F トイレの排水・通気（v6.9 はトイレの南東隅＝Y3 の RC と東の外壁 RC の入隅へ移設。v6.8: トイレの北西隅＝X3 と北の外壁 RC の入隅へ移設。通気は PS 内 2F 天井下の通気弁。v6.8 再確認 §74.4）
+  - - PS-M
+    - キッチン
+    - - 100
+      - 6550
+      - 550
+      - 7000
+    - +x
+    - 2F 機械室の調湿ユニット・浄水器・床排水のドレン（1F キッチン北西隅のトール収納 KB-P 内）
+  cleanouts:
+  - - CO-2
+    - 12400
+    - 7400
+    - EN
+    - PS-T の下端
+  - - CO-3
+    - 450
+    - 6800
+    - WS
+    - PS-M の下端（キッチン北西隅）
+  - - CO-4
+    - 5600
+    - 12000
+    - CN
+    - 主管の上流端
+  - - CO-5
+    - 5600
+    - 600
+    - CS
+    - 主管の出口の手前
+  - - CO-6
+    - 1700
+    - 11800
+    - WN
+    - 浴室の枝管の上流端
+  - - CO-7
+    - 460
+    - 7900
+    - WN
+    - ランドリーの枝管（洗濯機パン）
+  sleeves:
+  - - SL-P1
+    - S
+    - 5600
+    - 200
+    - 100
+    - 汚水 出口（管底・つば付き止水。玄関ポーチ x6
+    - 200 から 600）
+  - - SL-P2
+    - Y2
+    - 5600
+    - 200
+    - 161
+    - 汚水 主管（管底）
+  - - SL-P3
+    - Y3
+    - 5600
+    - 200
+    - 221
+    - 汚水 主管（管底）
+  - - SL-P4
+    - X2
+    - 4600
+    - 125
+    - 450
+    - キッチン（島・KB-P）の枝管（中心）
+  - - SL-P5
+    - X2
+    - 11000
+    - 125
+    - 450
+    - 浴室・洗面・脱衣の枝管（中心）
+  - - SL-P6
+    - X2
+    - 7900
+    - 125
+    - 450
+    - ランドリー（洗濯機パン）の枝管（中心）
+  - - SL-P7
+    - S
+    - 12200
+    - 75
+    - 150
+    - 給水 引込（中心・つば付き止水）
+  - - SL-P8
+    - Y2
+    - 6200
+    - 100
+    - 300
+    - 給水 幹 CS→CM（中心）
+  - - SL-P9
+    - X3
+    - 2500
+    - 150
+    - 700
+    - 給水・給湯 さや管束 ES→CS（中心）
+  - - SL-P10
+    - Y3
+    - 6300
+    - 150
+    - 700
+    - 給水・給湯 さや管束 CM→CN（中心）
+  - - SL-P11
+    - X2
+    - 5200
+    - 150
+    - 700
+    - 給水・給湯 さや管束 CM→WS（中心）
+  - - SL-P12
+    - Y3
+    - 1000
+    - 150
+    - 700
+    - 給水・給湯 さや管束 WS→WN（中心）
+  - - SL-P13
+    - S
+    - 7700
+    - 75
+    - 800
+    - 釜場の排水ポンプ 吐出（→雨水、中心）
+  - - SL-P14
+    - Y3
+    - 9500
+    - 100
+    - 300
+    - 給水 幹 ES→EN（予備スリーブ・ピット区画の連結）
+  - - SL-P15
+    - X3
+    - 11700
+    - 125
+    - 450
+    - PS-T の枝管 EN→CN（中心。v6.8・v6.9 は東の外壁沿いから）
+  main:
+  - - 5600
+    - 12000
+  - - 5600
+    - 0
+  branches:
+  - - - 12400
+      - 7400
+    - - 12400
+      - 11700
+    - - 5600
+      - 11700
+  - - - 450
+      - 6800
+    - - 450
+      - 4600
+    - - 5600
+      - 4600
+  - - - 1700
+      - 11800
+    - - 1700
+      - 11000
+    - - 5600
+      - 11000
+  - - - 460
+      - 7900
+    - - 5600
+      - 7900
+  water_pit:
+  - - 12200
+    - 0
+  - - 12200
+    - 2500
+  - - 6200
+    - 2500
+  - - 6200
+    - 5600
+  headers:
+  - - HD-1
+    - 1F
+    - - 6150
+      - 5025
+      - 6850
+      - 5125
+    - 収納（PS 東）東の壁（廊下側の戸から点検）FL+300〜900
+  - - HD-2
+    - 2F
+    - - 6150
+      - 5025
+      - 6850
+      - 5125
+    - 2F 収納（PS 東）東の壁（廊下側の戸から点検）
+  energy:
+    tb:
+    - - パラペット・屋根外周
+      - 0.1
+      - perimeter
+    - - 外断熱の下端（FGL）・基礎
+      - 0.3
+      - perimeter
+    - - 窓まわり
+      - 0.05
+      - window_perimeter
+    - - ZIP ボックス
+      - 0.02
+      - window_top
+    chi:
+      value: 0.05
+      n: 13
+      note: 庇のブラケット（南9・西4）
+    nu:
+      N: 0.341
+      E: 0.512
+      S: 0.434
+      W: 0.504
+      top: 1.0
+    f_win: 0.93
+    ref:
+      ua: 0.87
+      heat_eff: 2.6
+      cool_eff: 2.4
+      vent_w_per_m3h: 0.3
+      hw_cop_design: 3.3
+      hw_gas_eff: 0.78
+      light_factor: 1.6
+    primary_mj_per_kwh: 9.76
+    grade:
+      ua:
+      - 0.6
+      - 0.46
+      - 0.26
+      eta_ac: 2.8
+      bei6: 0.8
+  maintenance:
+    years: 30
+    items:
+    - - MP-01
+      - 基礎・床下ピット（人通口・止水）
+      - 構造
+      - 5
+      - null
+      - 0
+      - null
+      - ''
+    - - MP-02
+      - 躯体 RC（壁・床・はり・パラペット）
+      - 構造
+      - 5
+      - null
+      - 15
+      - null
+      - ひび割れ・はく離の補修（中性化の測定を含む）
+    - - MP-03
+      - 外装（外断熱の仕上げ塗装）
+      - 雨水
+      - 5
+      - null
+      - 15
+      - null
+      - 塗替え（足場共）
+    - - MP-04
+      - 腰壁タイル（打診）
+      - 雨水
+      - 10
+      - null
+      - 0
+      - null
+      - ''
+    - - MP-05
+      - 屋根（外断熱シート防水・笠木）
+      - 雨水
+      - 5
+      - null
+      - 20
+      - null
+      - 防水の改修（かぶせ）
+    - - MP-06
+      - ルーフドレン・雨どい・縦樋
+      - 雨水
+      - 1
+      - null
+      - 25
+      - null
+      - 縦樋・ドレンの交換
+    - - MP-07
+      - 開口部（FIX 窓・玄関・シーリング）
+      - 雨水
+      - 5
+      - null
+      - 12
+      - null
+      - シーリング打替え
+    - - MP-08
+      - 給水・給湯管（ヘッダー・バルブ・さや管）
+      - 給排水
+      - 5
+      - null
+      - 15
+      - null
+      - ヘッダー・バルブの交換
+    - - MP-09
+      - 排水管（掃除口・桝・PS、高圧洗浄）
+      - 給排水
+      - 5
+      - null
+      - 0
+      - null
+      - ''
+    - - MP-10
+      - 排水ポンプ・逆流防止弁
+      - 給排水
+      - 1
+      - null
+      - 12
+      - null
+      - ポンプ・弁の交換
+    - - MP-11
+      - 屋外の給水管・汚水管・桝・さや管（管路帯）
+      - 給排水
+      - 5
+      - null
+      - 0
+      - null
+      - ''
+    - - MP-12
+      - 給湯機（HP）
+      - 任意
+      - 1
+      - null
+      - 15
+      - null
+      - 交換
+    - - MP-13
+      - 全館空調・全熱交換換気（2 系統）
+      - 任意
+      - 1
+      - null
+      - 15
+      - null
+      - 機器の交換（2 系統）
+    - - MP-14
+      - 太陽光 PCS・蓄電池
+      - 任意
+      - 1
+      - null
+      - 15
+      - null
+      - PCS の交換（蓄電池 OB-1 42kWh は 18 年ごとの交換を資産計画で積立）
+    - - MP-15
+      - 外構（塀・舗装・桝の蓋・貯留槽）
+      - 任意
+      - 1
+      - null
+      - 10
+      - null
+      - 補修
+passage_check:
+  min: 1200
+  rooms:
+  - - 1F
+    - リビング・ダイニング
+  - - 1F
+    - キッチン
+  portals:
+    GD-1（LD 側）:
+    - 4400
+    - 2900
+    テーブル北:
+    - 2750
+    - 3000
+    窓辺の収納前（西）:
+    - 1300
+    - 1800
+    アイランド北:
+    - 2500
+    - 5750
+    アイランド東:
+    - 4500
+    - 4650
+gym_sound:
+  wall_rw: 55
+  door_rw: 45
+  target_db: 48
+genkan:
+  doma_x0: 5500
+  doma_x1: 7150
+  step: 180
+  porch_x:
+  - 5900
+  - 7100
+  bench: null
+  porch_rect:
+  - 5650
+  - -3145
+  - 7400
+  - -245
