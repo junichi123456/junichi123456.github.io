@@ -1,4 +1,4 @@
-# 設備・仕上・照明などの数値（v9.6 委託用）。形は model.json が正。食い違うときは SPEC.md 1.3 の優先順位に従う
+# 設備・仕上・照明などの数値（現行案の参考値）。要求ではない。要求は SPEC.md
 requirements:
   indoor:
     summer_t:

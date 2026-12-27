@@ -1,6 +1,6 @@
-"""v9.6 他 AI・他社への委託用パッケージ（study/handoff_v96/）の model.json・params.yaml を書き出す。
+"""v9.7 委託仕様書（study/handoff_v97/SPEC.md）に添える参考例 example/model.json・params.yaml を書き出す。
 元: 改訂案 v9.5（study/layout_v95.py の案 A）＋ v9.0 の家具・ジム機器 ＋ v9.1 のカーポート C6。既存ファイルは読むだけ。
-使い方: python3 study/handoff_v96_export.py   （約 80 秒）"""
+使い方: python3 study/handoff_v97_export.py   （約 80 秒）"""
 import json
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "study"), str(ROOT / "src")]
-OUT = ROOT / "study" / "handoff_v96"
+OUT = ROOT / "study" / "handoff_v97" / "example"
 FL = {"1F": 1500, "2F": 4900}
 N_SHIFT = 475                      # v9.4 でジム北の壁面が y6,525→7,000 に動いた分（北の壁に付く機器を追従させる）
 KEEP = ["requirements", "structure", "glazing", "uv_shading", "interior", "wifi", "smart", "vehicle_security", "lifestyle", "security",
@@ -19,6 +19,20 @@ KEEP = ["requirements", "structure", "glazing", "uv_shading", "interior", "wifi"
 
 def n(v):
     return int(v) if float(v).is_integer() else round(float(v), 3)
+
+
+ROLE = {"玄関土間": "entrance", "リビング・ダイニング": "ldk", "キッチン": "ldk", "ジム": "gym", "シアター": "theater", "図書室": "library", "主寝室": "bedroom_main",
+        "ランドリー": "laundry", "浴室": "bath", "洗面・脱衣": "wash", "機械室": "mech", "階段": "stair", "PS・DS": "shaft"}
+
+
+def role(name):
+    """check.py が使う役割。室名が変わっても判定できるようにする"""
+    if name in ROLE:
+        return ROLE[name]
+    for k, v in (("居室", "bedroom"), ("トイレ", "toilet"), ("廊下", "corridor"), ("収納", "storage"), ("前室", "buffer")):
+        if name.startswith(k):
+            return v
+    return "other"
 
 
 def r4(r):
@@ -36,7 +50,7 @@ def main():
 
     rooms = {}
     for r in h.rooms:
-        e = rooms.setdefault((r.floor, r.name), dict(floor=r.floor, name=r.name, habitable=bool(r.habitable), kind=getattr(r, "kind", ""), rects=[]))
+        e = rooms.setdefault((r.floor, r.name), dict(floor=r.floor, name=r.name, role=role(r.name), habitable=bool(r.habitable), kind=getattr(r, "kind", ""), rects=[]))
         e["rects"].append(r4(r.rect))
     for e in rooms.values():
         e["area_m2"] = round(sum((x1 - x0) * (y1 - y0) for x0, y0, x1, y1 in e["rects"]) / 1e6, 4)
@@ -76,7 +90,7 @@ def main():
             rect[3] += N_SHIFT
         pr = prods[key]
         items[id_] = dict(id=id_, floor=fl, room=room, name=f"{pr['name']}（{pr['model']}）", rect=rect, bottom=z, h=pr["H"], front=front, kg=pr.get("kg"),
-                          source="v9.0" + ("・北へ475（v9.6 で追従、未承認）" if rect[1] != [x for x in fv["items"] if x[0] == id_][0][5][1] else ""))
+                          source="v9.0" + ("・北へ475（追従、未承認）" if rect[1] != [x for x in fv["items"] if x[0] == id_][0][5][1] else ""))
 
     rec = S["receptacles"]
     recs = [dict(id=i["id"], floor=i["floor"], room=i["room"], xy=i["xy"], z=i["z"], side=i.get("side"), type="一般") for i in rec["items"]]
@@ -104,13 +118,14 @@ def main():
         battery_C6=dict(units=[mv(u["rect"]) for u in b["units"]], pad=mv(b["pad"]), step=mv(b["step"])))
 
     model = dict(
-        schema="kawazanyo-handoff/1", version="v9.6", based_on="v9.5 案A", units="mm",
+        schema="kawazanyo-handoff/2", version="v9.7", based_on="v9.5 案A", units="mm",
         coordinate="原点＝X1・Y1 の壁芯交点。+x 東、+y 北。z は GL±0 基準、sill・head・bottom・h は各階 FL 基準。u は壁の軸方向の絶対座標",
         grid=dict(x=dict(zip(h.gx_names, map(n, h.gx))), y=dict(zip(h.gy_names, map(n, h.gy)))),
         levels=dict(GL=0, FGL=h.fgl, FL1=1500, FL2=4900, RF=8300, parapet_top=8900, story_height=3400, ceiling_height=2800),
         shell=dict(rc_t=200, insulation=125, cladding=20, slab_t=220, base_slab_t=350, exterior_face=[-245, -245, 12945, 12545]),
         site=dict(note="標準仮定敷地 S0（実在しない）", rect=[-2245, -12245, 14945, 14545], area_m2=460.52, gate_line_y=-10745, fence_t=150, fence_h=2200,
-                  gate_vehicle_x=[5190, 13590], gate_person_x=[145, 1345]),
+                  gate_vehicle_x=[5190, 13590], gate_person_x=[145, 1345], coverage_max_pct=60, far_max_pct=200),
+        floor_area_m2={"1F": 156.21, "2F": 156.21}, building_area_m2=246.267, daylight_k=3.0,
         rooms=list(rooms.values()), walls=walls,
         stair=dict(rect=[5500, 8300, 8000, 12200], risers=20, riser=170, tread=250, flight_width=1200, flight1_x=[5500, 6700], flight2_x=[6800, 8000],
                    landing=[5500, 10550, 8000, 12200], up="西の flight を北へ 10 段（蹴上）→踊場→東の flight を南へ 10 段"),
@@ -141,7 +156,7 @@ def main():
     P["receptacles"] = {k: v for k, v in P["receptacles"].items() if k not in ("items", "dedicated", "cost_unit_yen")}
     P["genkan"] = dict(doma_x0=5500, doma_x1=7150, step=S["genkan"]["step"], porch_x=[5900, 7100], bench=None, porch_rect=r4(h.porch))
     P["cg"].pop("site", None)
-    (OUT / "params.yaml").write_text("# 設備・仕上・照明などの数値（v9.6 委託用）。形は model.json が正。食い違うときは SPEC.md 1.3 の優先順位に従う\n"
+    (OUT / "params.yaml").write_text("# 設備・仕上・照明などの数値（現行案の参考値）。要求ではない。要求は SPEC.md\n"
                                      + yaml.safe_dump(P, allow_unicode=True, sort_keys=False, width=180), encoding="utf-8")
     print("rooms", len(rooms), "walls", len(walls), "furniture", len(items), "rec", len(recs), len(ded))
 

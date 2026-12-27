@@ -107,7 +107,7 @@ def plan(M, fl, out):
         dim(a, b, -1150, "y")
     dim(e[0], e[2], -1700, "x")
     dim(e[1], e[3], -1650, "y")
-    ax.set_title(f"{fl} 平面図（{M['version']}・{M['based_on']}）  単位 mm", fontsize=11)
+    ax.set_title(f"{fl} 平面図（参考例：現行案）  単位 mm", fontsize=11)
     ax.set_xlim(-2900, 15600), ax.set_ylim(-2900, 15200), ax.set_aspect("equal"), ax.axis("off")
     save(fig, out / f"plan_{fl}")
 
@@ -152,7 +152,7 @@ def save(fig, base):
 
 if __name__ == "__main__":
     M = json.loads(Path(sys.argv[1] if len(sys.argv) > 1 else HERE / "model.json").read_text(encoding="utf-8"))
-    out = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE / "reference"
+    out = Path(sys.argv[2]) if len(sys.argv) > 2 else HERE
     out.mkdir(parents=True, exist_ok=True)
     plan(M, "1F", out), plan(M, "2F", out), site(M, out)
     print("出力:", out)
